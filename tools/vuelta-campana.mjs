@@ -5,7 +5,7 @@
  * clics hasta uno de sus finales, contra un servidor propio con un `--dataRoot` temporal (no
  * toca tu partida):
  *
- *   portada → «Jugar sin conexión» → Tessa → la pelea del muelle y «Saltar la prueba» → el tablón
+ *   portada → «Jugar en el Gremio» → Tessa → la pelea del muelle y «Saltar la prueba» → el tablón
  *   → «Añadir una campaña» con tu archivo (el informe del tablón sale en el registro) → empezarla
  *   → cada hito, a clics (escenas, charlas, viajes, tableros, peleas, tiradas) → un final.
  *
@@ -328,7 +328,7 @@ try {
     number('Atascos (rescatados con un comando)', bot.blocks.length);
     // Los turnos con el gancho van aparte (su número, abajo): pueden ser de la vuelta, no del juego.
     number('Lo que se ve mal (etiquetas en crudo, ventanas encima, escenas tarde)', bot.oddities.filter(o => o.kind !== 'gancho').length);
-    number('Tiempo de «Jugar sin conexión» a la primera decisión', bot.firstDecisionAt ? clock(bot.firstDecisionAt - clicked) : 'sin decidir');
+    number('Tiempo de «Jugar en el Gremio» a la primera decisión', bot.firstDecisionAt ? clock(bot.firstDecisionAt - clicked) : 'sin decidir');
     number('Días de campaña', v.day);
     number('Pasos (clics)', bot.steps.length);
     number('Peleas, escenas con decisión, sucesos, charlas, viajes y tiradas',

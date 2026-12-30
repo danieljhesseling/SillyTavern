@@ -4,7 +4,7 @@
  * entero (J2.1: el muelle, la charla con Tomás y Brunilda). Contra un servidor propio con un
  * `--dataRoot` temporal, como `e2e-gremio.mjs`:
  *
- *   título → Jugar sin conexión → tu personaje (eso no se salta) → en el muelle, «Saltar la
+ *   título → Jugar en el Gremio → tu personaje (eso no se salta) → en el muelle, «Saltar la
  *   prueba» → «Mejor la juego» no toca nada → «Saltarla» deja la partida como si se hubiera
  *   ganado: el prólogo hecho sin contarse, el hilo en el tablón, sin ratas que pelear, con el
  *   botín de las ratas y el tablón abierto.
@@ -148,8 +148,8 @@ try {
     }
     await page.waitForSelector('#game-shell', { timeout: 90000 });
 
-    // 1. Jugar sin conexión: el personaje se hace igual; saltar la prueba no salta esto.
-    const offline = page.locator('#game-shell .gs-menu-btn').filter({ hasText: 'Jugar sin conexión' });
+    // 1. Jugar en el Gremio: el personaje se hace igual; saltar la prueba no salta esto.
+    const offline = page.locator('#game-shell .gs-menu-btn').filter({ hasText: 'Jugar en el Gremio' });
     await until(async () => await offline.count() === 1, 30000);
     await offline.click();
     const creator = await page.waitForSelector('.hc-root', { timeout: 120000 }).then(() => true).catch(() => false);

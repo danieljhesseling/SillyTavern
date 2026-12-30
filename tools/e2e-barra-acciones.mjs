@@ -3,7 +3,7 @@
  * La barra de acciones de D&D 2024 (tanda 10, wiki/maquetas/ENCARGO_COMBATE_VTT.md), en un
  * navegador de verdad contra un servidor propio con un `--dataRoot` temporal:
  *
- *   título → Jugar sin conexión → Nerea, guerrera → la bodega del gremio. Antes de pelear se le
+ *   título → Jugar en el Gremio → Nerea, guerrera → la bodega del gremio. Antes de pelear se le
  *   da una espada corta (ligera, Molestar), una daga (para la otra mano) y dos pociones. En su
  *   turno:
  *
@@ -248,7 +248,7 @@ try {
     await page.waitForSelector('#game-shell', { timeout: 120000 });
 
     // 1. Nerea, guerrera, al gremio.
-    const offline = page.locator('#game-shell .gs-menu-btn').filter({ hasText: 'Jugar sin conexión' });
+    const offline = page.locator('#game-shell .gs-menu-btn').filter({ hasText: 'Jugar en el Gremio' });
     await until(async () => await offline.count() === 1, 60000);
     await offline.click();
     await page.waitForSelector('.hc-root', { timeout: 120000 });

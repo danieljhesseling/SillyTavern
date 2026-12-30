@@ -240,7 +240,7 @@ try {
     });
 
     // --- 1387, sin modelo: «Partida nueva», un mundo hecho, Relajado y Ulrich ---------------
-    await page.locator('.gs-menu-btn').filter({ hasText: 'Partida nueva' }).first().click();
+    await page.locator('.gs-menu-btn').filter({ hasText: 'Crear / Importar campaña' }).first().click();
     await page.waitForSelector('.tl-door-grid', { timeout: 20000 });
     await page.locator('.tl-door-card').nth(1).click();
     await page.waitForSelector('.tl-root', { timeout: 20000 });
@@ -286,7 +286,7 @@ try {
     // --- Ganar en el cuarto de la posada: la escena siguiente espera al panel de victoria ----
     await dropToasts();
     // Tanda 10: ya no hay «Iniciar combate»: la pelea se abre sola al ver el tablero (la decisión,
-    // «Pelear» y «Empezar»). Esta partida no es «Jugar sin conexión» y tiene pestañas: al tablero
+    // «Pelear» y «Empezar»). Esta partida no es «Jugar en el Gremio» y tiene pestañas: al tablero
     // se va con la suya, como quien juega así (sin conexión lo lleva «Continuar»).
     await page.locator('#game-shell .gs-scene-btn[data-scene="combat"]:not([disabled])').first().click({ timeout: 3000 }).catch(() => {});
     const canFight = await entrarEnLaPelea(page, { ms: 25000 });
@@ -556,14 +556,14 @@ try {
         && !season.others.some((/** @type {string} */ piece) => heardSeasons.includes(piece)), JSON.stringify({ now: season.now, told: season.told }));
 
     // === El prólogo del gremio, con sus escenas en la ventana (D-J39, D-J40, D-J36) ============
-    // Otra pestaña, limpia: «Jugar sin conexión», Tessa, y el muelle de Puerto Alba.
+    // Otra pestaña, limpia: «Jugar en el Gremio», Tessa, y el muelle de Puerto Alba.
     page = await newPage();
     await page.goto(`${BASE}/`, { waitUntil: 'domcontentloaded' });
     if (await page.locator('text=Welcome to SillyTavern!').waitFor({ state: 'visible', timeout: 15000 }).then(() => true).catch(() => false)) {
         await page.click('.popup-button-ok');
     }
     await page.waitForSelector('#game-shell', { timeout: 90000 });
-    await page.locator('#game-shell .gs-menu-btn').filter({ hasText: 'Jugar sin conexión' }).click({ timeout: 30000 });
+    await page.locator('#game-shell .gs-menu-btn').filter({ hasText: 'Jugar en el Gremio' }).click({ timeout: 30000 });
     // El mismo servidor guarda al héroe de la primera parte (1387), así que «¿Quién entra?»
     // pregunta antes si viene un veterano (idea 179). Aquí se hace una nueva: «Uno nuevo».
     await page.waitForSelector('.hc-root, dialog[open] .vt-card.vt-new', { timeout: 120000 });

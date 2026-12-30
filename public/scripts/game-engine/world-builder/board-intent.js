@@ -25,6 +25,8 @@
  * Ver wiki/ROADMAP_PROFUNDIDAD.md, R6.
  */
 
+import { roomForFullCover } from './shapes.js';
+
 /** Lo que pide cada clase de encargo. Las claves son las de `CONTRACT_KINDS`. */
 export const PURPOSES = {
     cull: { label: 'Limpiar', note: 'Todo el sitio, sala a sala.' },
@@ -170,7 +172,7 @@ function floorsOf(grid, room) {
  * @returns {Map<string, number>}
  */
 export function walkFrom(grid, from) {
-    const blocked = new Set(['#', 'v', 'L']);
+    const blocked = new Set(['#', 'v', 'L', 'C']);
     /** @type {Map<string, number>} */
     const seen = new Map([[`${from.x},${from.y}`, 0]]);
     const queue = [from];
@@ -210,7 +212,7 @@ export function dressRooms({ grid, rooms, site, random }) {
             const wanted = room.width * room.height >= 42 ? count : Math.floor(count / 2);
             for (let i = 0; i < wanted && open.length > 0; i++) {
                 const spot = open.splice(Math.floor(random() * open.length) % open.length, 1)[0];
-                grid[spot.y][spot.x] = char;
+                grid[spot.y][spot.x] = char === 'C' && !roomForFullCover(grid, spot.x, spot.y) ? 'c' : char;
                 done++;
             }
         }
@@ -236,11 +238,11 @@ export function coverBigRooms({ grid, rooms, random }) {
         const has = floorsOf(grid, room).length > 0 && [...Array(room.height).keys()]
             .some(dy => [...Array(room.width).keys()].some(dx => ['c', 'C', 'T', 'k'].includes(grid[room.y + dy]?.[room.x + dx] ?? '')));
         if (has) continue;
-        // La cobertura no corta el paso (se anda por ella), así que vale cualquier suelo.
+        // La baja se cruza (cuesta más); la alta corta el paso: solo donde se le puede dar la vuelta.
         const open = floorsOf(grid, room);
         if (open.length === 0) continue;
         const spot = open[Math.floor(random() * open.length) % open.length];
-        grid[spot.y][spot.x] = random() < 0.5 ? 'c' : 'C';
+        grid[spot.y][spot.x] = random() < 0.5 || !roomForFullCover(grid, spot.x, spot.y) ? 'c' : 'C';
         placed++;
     }
     return placed;

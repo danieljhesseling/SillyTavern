@@ -89,6 +89,9 @@ import {
     OBJECTIVE_LEFT_KEY,
 } from './keys.js';
 import { recordNoticeProgress } from '../game-engine/campaign/notice-board.js';
+import { commanderOf, systemOn } from '../game-engine/campaign/parked.js';
+import { fallenChoice, outcomeChoice, prepFor, wardHere } from '../game-engine/campaign/board-prep.js';
+import { noteSceneChoices, sceneChoices } from './greetings.js';
 import { markRankExamCleared } from '../game-engine/campaign/guild-progression.js';
 import {
     combatEncounter, currentBoardName, currentLocationName, dynamicCombatBoard, partyMembers, setCombatBoardSelection,
@@ -1569,7 +1572,8 @@ export function wakeRoomEnemies(board, room) {
  * @param {any} board El tablero abierto.
  */
 function joinBoardWard(board) {
-    const ward = board?.ward;
+    // D-J66: con `if`, solo si se eligió que viniera.
+    const ward = wardHere(board, sceneChoices());
     const name = String(ward?.name ?? '').trim();
     // Si ya va con el grupo (Ireena, una vez reclutada), se protege a la del grupo.
     if (!name || partyMembers.some(m => /** @type {any} */ (m).boardWard === board.name || (!m.dead && String(m.name).toLowerCase() === name.toLowerCase()))) return;
@@ -1598,6 +1602,9 @@ function joinBoardWard(board) {
 function boardWardsLeave(reason) {
     const wards = partyMembers.filter(m => /** @type {any} */ (m).boardWard);
     if (wards.length === 0) return;
+    // D-J66: quien cae se recuerda: la escena siguiente lo sabe.
+    const fallen = wards.filter(m => m.dead || (Number(m.hp) || 0) <= 0).map(m => fallenChoice(m.name));
+    if (fallen.length > 0) noteSceneChoices(fallen);
     for (const contract of new Set(wards.map(m => String(m.guest?.contractId ?? '')))) {
         dismissGuests(contract, reason === 'victory' ? 'cumplido' : 'perdido');
     }
@@ -1791,14 +1798,14 @@ export function startCombat(template, count, gridWidth = 50, gridHeight = 50, op
  * turno: existian en el encuentro y no actuaban nunca.
  *
  * @param {import('../dnd-system.js').EnemyInstance[]} newEnemies
- * @param {{enemiesFirst?: boolean, brawl?: import('../game-engine/combat/brawl.js').Brawl|null, surprised?: boolean}} [options] J12.2: os han
+ * @param {{enemiesFirst?: boolean, brawl?: import('../game-engine/combat/brawl.js').Brawl|null, surprised?: boolean, foesSeen?: boolean}} [options] J12.2: os han
  *   pillado huyendo o escondidos, y empiezan ellos, tire lo que tire cada uno. J12.7: `brawl`, la
  *   bandera de una pelea sin muertes, puesta antes del primer golpe; quien mira un duelo no tira
  *   iniciativa y va como «fuera» (nadie le pega). E2.3: `surprised`, el grupo sorprendido (2024): tira
  *   la iniciativa con desventaja.
  * @returns {string} El orden de iniciativa, ya escrito.
  */
-function beginEncounterWith(newEnemies, { enemiesFirst = false, brawl = null, surprised = false } = {}) {
+function beginEncounterWith(newEnemies, { enemiesFirst = false, brawl = null, surprised = false, foesSeen = false } = {}) {
     // Idea 200: la pelea se cuenta aquí, por donde pasan todas (el botón y la ficha del
     // tablero, una sala que se abre, `/fight`). Contada solo en `startCombat`, la bodega
     // salía en el final como «0 combates: 1 ganados».
@@ -1825,7 +1832,7 @@ function beginEncounterWith(newEnemies, { enemiesFirst = false, brawl = null, su
     // Ideas 39 y 41: la moral del grupo y quien vigila mueven la iniciativa de todos.
     const morale = partyMorale();
     const sentinel = withJob(partyMembers, 'centinela') ? 1 : 0;
-    const commanderTactics = chat_metadata?.commander?.background === 'veterano' ? 1 : 0;
+    const commanderTactics = commanderOf(chat_metadata)?.background === 'veterano' ? 1 : 0;
     // Quien ha muerto ya no pelea (idea 36): antes seguía tirando iniciativa, y un descanso
     // lo ponía en pie otra vez.
     for (const m of partyMembers.filter(member => !member.dead && !brawl?.watching.includes(String(member.id)))) {
@@ -1852,7 +1859,7 @@ function beginEncounterWith(newEnemies, { enemiesFirst = false, brawl = null, su
 
     const enemies = [...combatEncounter.enemies, ...newEnemies];
     for (const e of enemies) {
-        const init = rollInitiative({ id: e.instanceId, name: e.name, dexterity: e.dexterity || 10, enemy: true }, initiativeRows);
+        const init = rollInitiative({ id: e.instanceId, name: e.name, dexterity: e.dexterity || 10, enemy: true, surprised: foesSeen }, initiativeRows);
         turnEntries.push({ id: e.instanceId, name: e.name, initiative: init, isEnemy: true });
     }
 
@@ -1978,7 +1985,9 @@ export function startWaitingFight(awake, { enemiesFirst = false, said = '', surp
     }
     setCombatLogEntries([]);
     postCombatNarration(said || `[COMBAT] Empieza el combate del tablero: ${waitingSummary(fighting)}.`);
-    beginEncounterWith(enemies, { enemiesFirst, surprised });
+    const prep = prepFor(getActiveBoardContext().board, sceneChoices());
+    beginEncounterWith(enemies, { enemiesFirst, surprised, foesSeen: prep.ready });
+    if (prep.ready) postCombatNarration(`🏮 [COMBAT] ${prep.readyWhy || 'Los veis venir'}: ellos tiran la iniciativa con desventaja.`);
     if (nightAmbush) {
         /** @type {any} */ (combatEncounter).nightAmbush = true;
         saveCombatState();
@@ -2336,6 +2345,10 @@ export function endCombat(reason = 'ended', { said = '', told = '' } = {}) {
         const cheering = partyMembers.filter(m => String(m.id) !== String(partyMembers[0]?.id) && (Number(m.hp) || 0) > 0);
         if (cheering.length > 0) bark(cheering[Math.floor(Math.random() * cheering.length)], 'victory');
 
+        // D-J66: cómo se ganó, antes de mover el hilo, para que la escena que se abre ya lo sepa.
+        if (currentBoardName && !/** @type {any} */ (combatEncounter).nightAmbush) {
+            noteSceneChoices([outcomeChoice(currentBoardName, /** @type {any} */ (combatEncounter).talkedDown ? 'hablado' : 'peleado')]);
+        }
         // El hilo: ganar aqui, y a quien se ha derrotado.
         for (const fallen of combatEncounter.enemies.filter(e => (e.currentHp || 0) <= 0)) {
             notePlot({ kind: 'defeat', enemy: String(fallen.name) });
@@ -2487,7 +2500,7 @@ export function endCombat(reason = 'ended', { said = '', told = '' } = {}) {
         }
     }
 
-    if (reason === 'victory' && chat_metadata) {
+    if (reason === 'victory' && chat_metadata && systemOn('notices')) {
         const examRes = markRankExamCleared(chat_metadata[GUILD_PROGRESSION_KEY], { arenaName: endedBoardName });
         if (examRes.cleared) {
             chat_metadata[GUILD_PROGRESSION_KEY] = examRes.state;

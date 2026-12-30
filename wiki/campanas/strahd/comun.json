@@ -1626,7 +1626,15 @@
             {
               "id": "ireena",
               "text": "propio: ¿Por qué te preocupa tanto tu hermana?",
-              "next": "ireena"
+              "next": "ireena",
+              "if": [
+                {
+                  "said": "padre"
+                },
+                {
+                  "said": "carta"
+                }
+              ]
             },
             {
               "id": "carta",
@@ -1634,7 +1642,8 @@
               "if": {
                 "item": "Carta de Kolyan Indirovich"
               },
-              "next": "carta"
+              "next": "carta",
+              "hidden": true
             },
             {
               "id": "bruja",
@@ -1665,12 +1674,22 @@
             {
               "id": "elfo",
               "text": "propio: Los míos viven siglos. He visto a otros como ese conde.",
-              "if": {
-                "species": [
-                  "Elfo",
-                  "Media elfa"
-                ]
-              },
+              "if": [
+                {
+                  "species": [
+                    "Elfo",
+                    "Media elfa"
+                  ],
+                  "said": "padre"
+                },
+                {
+                  "species": [
+                    "Elfo",
+                    "Media elfa"
+                  ],
+                  "said": "ireena"
+                }
+              ],
               "next": "elfo"
             },
             {
@@ -1705,7 +1724,7 @@
         {
           "id": "padre",
           "mood": "triste",
-          "line": "propio: Murió hace tres días. El corazón no le aguantó tantas noches con los lobos arañando la puerta. Y no encuentro a nadie que me ayude a llevar el ataúd a la iglesia.",
+          "line": "propio: Murió hace tres días. El corazón no le aguantó tantas noches con los lobos arañando la puerta. Y no encuentro a nadie que me ayude a llevar el ataúd a la iglesia. Y ahora solo quedo yo para cuidar de mi hermana, Ireena.",
           "journal": "propio: Kolyan, el burgomaestre de la aldea, murió hace tres días. Ismark no encuentra quien le ayude a enterrarlo.",
           "effects": [
             {
@@ -1900,7 +1919,8 @@
                   "bond": 1
                 }
               ],
-              "next": "ajos"
+              "next": "ajos",
+              "hidden": true
             },
             {
               "id": "vigilo",

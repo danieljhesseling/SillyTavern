@@ -43,6 +43,7 @@ import { renderCombatActionBar, releaseCombatActionBar } from '../combat-vtt/act
 import { holdRedraw } from '../combat-vtt/fx.js';
 // D-J62: el modo guiado, sin la fila de acciones libres.
 import { guidedRow } from '../../campaign/guided-mode.js';
+import { systemOn } from '../../campaign/parked.js';
 
 /**
  * @typedef {import('./scene-director.js').SceneName} SceneName
@@ -433,7 +434,7 @@ function renderTitleMenu(menu) {
     }
     // J4 de ROADMAP_SIN_CONEXION: jugar sin conexión, antes que empezar otra.
     if (options?.onOffline) {
-        item('Jugar en el Gremio', 'fa-dungeon', 'Modo un jugador: campañas guiadas, semiabiertas y mundos abiertos con tu gremio. Sin IA.',
+        item('Jugar en el Gremio', 'fa-dungeon', 'Tu personaje, un gremio y su campaña. Sin IA: lo cuenta el juego.',
             () => options?.onOffline?.());
     }
     item('Crear / Importar campaña', 'fa-wand-sparkles', 'Desde plantilla, con IA o importando un libro.',
@@ -482,7 +483,7 @@ function renderSavedGames(menu, games) {
         list.appendChild(el('div', 'gs-saves-empty', 'Buscando tus partidas…'));
     } else if (games.length === 0) {
         list.appendChild(el('div', 'gs-saves-empty',
-            'Todavía no hay ninguna partida guardada. Empieza una con «Jugar sin conexión» o «Partida nueva».'));
+            'Todavía no hay ninguna partida guardada. Empieza una con «Jugar en el Gremio».'));
     }
     for (const game of games ?? []) {
         const card = el('div', `gs-save${game.unstarted ? ' gs-save-unstarted' : ''}`);
@@ -1595,10 +1596,10 @@ function openShortcutsGuide() {
     const grid = el('div', 'gs-shortcuts-grid');
     const rows = [
         ['D', 'Abrir el Diario'],
-        ['M', 'Abrir el Mapa / Overworld'],
+        ['M', 'Abrir el Mapa'],
         ['G', 'Ver el Grupo y fichas'],
-        ['S', 'Panel de Supervivencia y Crafteo'],
-        ['C', 'Recentrar cámara en el Overworld'],
+        ...(systemOn('survival') ? [['S', 'Panel de Supervivencia y Crafteo']] : []),
+        ...(systemOn('overworld') ? [['C', 'Recentrar la cámara del mapa']] : []),
         ['1–9', 'Elegir opción o acción rápida'],
         ['?', 'Abrir esta guía de atajos'],
         ['Esc', 'Cerrar ventana / Pausa'],

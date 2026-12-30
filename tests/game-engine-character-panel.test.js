@@ -22,7 +22,7 @@ describe('Hoja de personaje rediseñada (4 pestañas + Supervivencia)', () => {
         expect(panelSrc).toContain('Engarzar runa');
         expect(panelSrc).toContain('safeSlotIcon');
         expect(panelSrc).toContain('fa-khanda');
-        expect(sheetSrc).toContain('survival: { vitals, temperature, ailments }');
+        expect(sheetSrc).toContain("survival: systemOn('survival') ? { vitals, temperature, ailments } : null");
         expect(sheetSrc).toContain('onOpenSurvival:');
         expect(cssSrc).toContain('.ch-banner');
         expect(cssSrc).toContain('.ch-vitals-strip');

@@ -29,13 +29,14 @@ charla:
           next: noche
         - id: marinero
           text: 'He pasado muchas noches de guardia en un barco. Puedo velar una.'
-          if: { background: marinero }
+          if: [{ background: marinero, said: lista }, { background: marinero, milestone: { id: lo-que-no-se-cuenta, is: done } }]
           tag: Marinero
           effects: [{ attitude: 1 }]
           next: guardia
         - id: cama
           text: 'Una cama para esta noche.'
           reply: { text: 'La del fondo, la que da al mar. Si oyes algo, no te asomes.', mood: triste }
+          next: inicio
         - id: adios
           text: 'Nada más, Maite.'
           end: true
@@ -125,6 +126,7 @@ charla:
       options:
         - id: siempre
           text: '¿Siempre? En el cementerio hay cruces de antes de la galerna.'
+          if: { milestone: { id: la-tumba-de-mateo, is: done } }
           check:
             skill: insight
             dc: 13
@@ -258,6 +260,7 @@ charla:
           next: galerna
         - id: tres
           text: '¿Quién bajó al Bajo la primavera siguiente?'
+          if: [{ said: galerna }, { milestone: { id: las-viudas-de-la-galerna, is: open } }, { milestone: { id: las-viudas-de-la-galerna, is: done } }]
           check:
             skill: persuasion
             dc: 15
@@ -326,6 +329,7 @@ charla:
           next: piedras
         - id: mateo
           text: '¿Ayudaste tú a Lucio a enterrar a su padre?'
+          if: [{ milestone: { id: la-tumba-de-mateo, is: open } }, { milestone: { id: la-tumba-de-mateo, is: done } }]
           check:
             skill: insight
             dc: 12
@@ -453,9 +457,11 @@ charla:
       options:
         - id: bajamar
           text: '¿Cuándo es la bajamar grande?'
+          if: [{ milestone: { id: el-diario-del-cura, is: done } }, { milestone: { id: la-bajamar, is: open } }]
           next: bajamar
         - id: cinco
           text: 'Usted vio entrar a alguien en el Bajo hace treinta años.'
+          if: [{ milestone: { id: las-viudas-de-la-galerna, is: done } }, { milestone: { id: el-diario-del-cura, is: done } }]
           check:
             skill: insight
             dc: 13
@@ -574,7 +580,7 @@ charla:
               next: no-pregunto
         - id: soldado
           text: 'Necesito que me arregles el arma. He visto lo que sube del agua.'
-          if: { class: Soldado }
+          if: { class: Soldado, milestone: { id: la-vela, is: done } }
           tag: Soldado
           reply: { text: '¡Eso es un encargo! ¡Pum! Contra lo que sube, mejor un bichero que una espada: lo apartas sin acercarte.', mood: alegre }
           next: inicio

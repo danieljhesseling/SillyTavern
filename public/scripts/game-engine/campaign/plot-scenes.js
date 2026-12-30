@@ -468,6 +468,7 @@ export function chooseInScene(scene, index, optionId, { hero = null, world = {},
  * @property {string[]} take Lo que hay que quitarle.
  * @property {Array<{who: string, amount: number}>} bonds Los vínculos que cambian.
  * @property {number} time Los ratos del día que se van.
+ * @property {boolean} untilNight D-J66: se espera a que caiga la noche.
  * @property {string[]} milestones Los hitos que se cumplen: `{kind: 'milestone', id}` al hilo.
  * @property {string[]} reveal Los sitios que un rumor pone en el mapa.
  * @property {string[]} clues Lo que se apunta en el Diario.
@@ -499,7 +500,7 @@ export function applySceneEffects(effects, game = {}) {
     let items = listOf(game.items);
     const rumors = readRumors(game.rumors);
     /** @type {Omit<SceneApplied, 'attitudes'|'rumorsHeard'|'rumorsHeardOn'|'gold'|'goldChange'|'items'>} */
-    const out = { give: [], take: [], bonds: [], time: 0, milestones: [], reveal: [], clues: [], heard: [], notes: [], moves: /** @type {Array<{kind: 'board'|'go', name: string}>} */ ([]) };
+    const out = { give: [], take: [], bonds: [], time: 0, untilNight: false, milestones: [], reveal: [], clues: [], heard: [], notes: [], moves: /** @type {Array<{kind: 'board'|'go', name: string}>} */ ([]) };
     const note = (/** @type {string} */ said) => {
         if (text(said)) out.notes.push(text(said));
     };
@@ -579,6 +580,12 @@ export function applySceneEffects(effects, game = {}) {
                 break;
             }
             case 'time':
+                // D-J66: «hasta la noche» no es un rato más: quien llama mira el reloj.
+                if (/** @type {any} */ (effect).until === 'night') {
+                    out.untilNight = true;
+                    note('Esperáis a que caiga la noche.');
+                    break;
+                }
                 out.time += 1;
                 note(describeDialogueEffect({ kind: 'time' }));
                 break;

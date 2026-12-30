@@ -4,7 +4,7 @@
  * misiones se añade desde el tablón del gremio, se comprueba antes de jugarla y se juega
  * entera. Contra un servidor propio con un `--dataRoot` temporal, como `e2e-importar-campana.mjs`:
  *
- *   título → Jugar sin conexión → tu personaje → saltar la prueba → el tablón →
+ *   título → Jugar en el Gremio → tu personaje → saltar la prueba → el tablón →
  *   pegar la campaña corta de [[GEM_CREAR_CAMPANA]] (`buildShortExamplePack`: sin tableros, sin
  *   bestiario, sin finales) → «Añadida al tablón», con el informe (J5.6): se puede jugar, y lo
  *   que ha puesto el juego (tableros con la semilla, bichos del bestiario, textos del narrador) →
@@ -334,7 +334,7 @@ try {
     await page.waitForSelector('#game-shell', { timeout: 90000 });
 
     // 1. Al gremio: el personaje, y la prueba saltada.
-    const offline = page.locator('#game-shell .gs-menu-btn').filter({ hasText: 'Jugar sin conexión' });
+    const offline = page.locator('#game-shell .gs-menu-btn').filter({ hasText: 'Jugar en el Gremio' });
     await until(async () => await offline.count() === 1, 30000);
     await offline.click();
     await page.waitForSelector('.hc-root', { timeout: 120000 });

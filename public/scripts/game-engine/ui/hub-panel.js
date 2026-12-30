@@ -12,6 +12,7 @@
 import { firstArt, loadPixelManifest } from './pixel-art.js';
 import { resolveGender } from '../campaign/grammar.js';
 import { HUB_NEXT_HERO_GOLD, HUB_KEPT_NOTE, HUB_SEED_TRAIT } from '../campaign/hub.js';
+import { systemOn } from '../campaign/parked.js';
 import { recruitLine } from '../campaign/weekly-mercenaries.js';
 
 /** @param {string} value @returns {JQuery} */
@@ -611,7 +612,7 @@ export async function openHubBoard({ Popup, POPUP_TYPE, cards, heroes = [], onIm
     }));
 
     // G4: generar un mundo abierto nuevo y añadirlo directamente a este tablón (100 % sin IA).
-    grid.append(openWorldTile(async () => {
+    if (systemOn('openWorld')) grid.append(openWorldTile(async () => {
         const [{ openOpenWorldCreator }, { generateOpenWorld }, { getCompendium }] = await Promise.all([
             import('./open-world-creator.js'),
             import('../world-builder/open-world-generator.js'),

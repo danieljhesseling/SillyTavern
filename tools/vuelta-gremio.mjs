@@ -3,7 +3,7 @@
  * La vuelta del gremio (J16.2 de wiki/ROADMAP_SIN_CONEXION.md), a clics y sin escribir nada,
  * contra un servidor propio con un `--dataRoot` temporal:
  *
- *   portada → «Jugar sin conexión» → Tessa → el prólogo entero (el ratero del muelle, Tomás,
+ *   portada → «Jugar en el Gremio» → Tessa → el prólogo entero (el ratero del muelle, Tomás,
  *   Brunilda y la bodega) → contratar un mercenario → el tablón → 1387, sus dos primeros hitos
  *   → «Volver al gremio» → el tablón → La Maldición de Strahd, con la misma Tessa, hasta su
  *   primer hito.
@@ -241,7 +241,7 @@ try {
     console.log('\n--- los números (sección 6 del plan) ---');
     number('Campañas en una misma partida', `${[in1387, inStrahd].filter(Boolean).length}, con el mismo gremio y la misma Tessa`);
     number('Campañas en el tablón', boardCards.length);
-    number('Tiempo de «Jugar sin conexión» a la primera decisión', firstDecision ? clock(firstDecision) : 'sin decidir');
+    number('Tiempo de «Jugar en el Gremio» a la primera decisión', firstDecision ? clock(firstDecision) : 'sin decidir');
     number('Silencios en la vuelta', bot.silences.length);
     number('Atascos (rescatados con un comando)', bot.blocks.length);
     number('Pasos (clics)', bot.steps.length);

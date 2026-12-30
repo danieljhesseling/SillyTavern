@@ -3,7 +3,7 @@
  * J5.9 de ROADMAP_SIN_CONEXION: el taller de campañas del gremio, de verdad, en el navegador.
  * Contra un servidor propio con un `--dataRoot` temporal, como `e2e-importar-campana.mjs`:
  *
- *   título → Jugar sin conexión → tu personaje → saltar la prueba → el tablón: «Taller de
+ *   título → Jugar en el Gremio → tu personaje → saltar la prueba → el tablón: «Taller de
  *   campañas» al lado de «Añadir una campaña» → el taller →
  *   una ronda rota: dice el archivo, la línea, la línea tal cual y el arreglo →
  *   las rondas de 1387 (wiki/guiones/1387, con su README y sus dudas, que no se leen): se
@@ -171,7 +171,7 @@ try {
     await page.waitForSelector('#game-shell', { timeout: 90000 });
 
     // 1. Al gremio, con la prueba saltada.
-    const offline = page.locator('#game-shell .gs-menu-btn').filter({ hasText: 'Jugar sin conexión' });
+    const offline = page.locator('#game-shell .gs-menu-btn').filter({ hasText: 'Jugar en el Gremio' });
     await until(async () => await offline.count() === 1, 30000);
     await offline.click();
     await page.waitForSelector('.hc-root', { timeout: 120000 });

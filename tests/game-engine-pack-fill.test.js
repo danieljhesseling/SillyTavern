@@ -420,6 +420,25 @@ describe('J5.2: las trampas de un tablero (traps)', () => {
     });
 });
 
+describe('una campaña escrita cuando la cobertura alta se pisaba', () => {
+    test('quien espera subido en ella la convierte en baja; las demás se quedan', () => {
+        const { pack } = fillPackGaps({
+            version: 1,
+            world: { name: 'El patio', synopsis: 'x' },
+            locations: [{ name: 'El patio', type: 'ruins' }],
+            bestiary: [{ name: 'Bandido', hp: 11, ac: 12 }],
+            boards: [{
+                id: 'patio', name: 'El patio', locationName: 'El patio',
+                map: ['########', '#..C...#', '#......#', '#....C.#', '########'],
+                partyStart: [{ x: 1, y: 1 }], enemies: [{ name: 'Bandido', x: 5, y: 3 }],
+            }],
+            quests: [{ id: 'q', name: 'El patio', boardId: 'patio', objectives: [{ type: 'eliminate_all', label: 'L' }] }],
+        }, { compendium: compendium() });
+        expect(pack.boards[0].map).toEqual(['########', '#..C...#', '#......#', '#....c.#', '########']);
+        expect(validatePack(pack).errors).toEqual([]);
+    });
+});
+
 describe('J5.3: un tablero de la semilla siempre se puede jugar', () => {
     test('un cofre de la semilla tapando la única puerta de una sala no deja a nadie encerrado', () => {
         // «La cripta de prueba 24» ponía un cofre justo detrás de la puerta de la sala del fondo:

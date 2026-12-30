@@ -3,7 +3,7 @@
  * Las peleas que se pueden evitar (J12.2, J8.5 y J12.6 de ROADMAP_SIN_CONEXION), en un navegador
  * de verdad contra un servidor propio con un `--dataRoot` temporal, como `e2e-combate.mjs`:
  *
- *   título → Jugar sin conexión → Bran, bardo → saltar la prueba (J2.3) → el tablón: 1387 → el
+ *   título → Jugar en el Gremio → Bran, bardo → saltar la prueba (J2.3) → el tablón: 1387 → el
  *   cuarto de la posada, con Torres y sus guardias esperando →
  *   J12.2: junto a «Iniciar combate», «Evitar la pelea»: su ventana de novela visual, con Torres
  *   en la placa, «Pelear» y tres salidas (hablar, pagar, saltar por la ventana), cada una con su
@@ -286,7 +286,7 @@ try {
     await page.waitForSelector('#game-shell', { timeout: 90000 });
 
     // 1. Bran, bardo: sabe hablar.
-    const offline = page.locator('#game-shell .gs-menu-btn').filter({ hasText: 'Jugar sin conexión' });
+    const offline = page.locator('#game-shell .gs-menu-btn').filter({ hasText: 'Jugar en el Gremio' });
     await until(async () => await offline.count() === 1, 30000);
     await offline.click();
     await page.waitForSelector('.hc-root', { timeout: 120000 });

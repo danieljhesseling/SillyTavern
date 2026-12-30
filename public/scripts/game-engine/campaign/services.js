@@ -19,6 +19,7 @@
  */
 
 import { DIRECT_SOCIAL_BUTTONS } from './invitations.js';
+import { systemOn } from './parked.js';
 
 /** Lo que trae cada tipo de localidad cuando la localidad no dice nada. */
 export const SERVICES_BY_TYPE = {
@@ -113,10 +114,11 @@ export function serviceActions({
             actions.push(action('inn-room', 'Dormir en una habitación',
                 `Descanso largo privado, con puerta. ${INN_PRICES.room * heads} de oro.`, INN_PRICES.room * heads));
             actions.push(action('inn-suite', 'Suite de la posada',
-                `Descanso largo + Bien descansado (+5 PG temp.) y vitales al 100 %. ${INN_PRICES.suite * heads} de oro.`, INN_PRICES.suite * heads));
+                `Descanso largo, cena para todos y Bien descansado (+5 PG temp.). ${INN_PRICES.suite * heads} de oro.`, INN_PRICES.suite * heads));
             actions.push(action('inn-meal', 'Comer caliente',
                 `Restaura hambre y sed de todo el grupo. ${INN_PRICES.meal * heads} de oro.`, INN_PRICES.meal * heads));
-            actions.push(action('inn-provisions', 'Raciones de viaje',
+            // Son recursos de la supervivencia: con ella aparcada, comprarlos no servía de nada.
+            if (systemOn('survival')) actions.push(action('inn-provisions', 'Raciones de viaje',
                 `Para el camino: +3 bayas, +3 agua pura y +2 carne cruda en la mochila. ${INN_PRICES.provisions} de oro.`, INN_PRICES.provisions));
             // Tanda 22 (D-J63): «Invitar a una ronda a X» era otro botón directo para subir el
             // rango; como en Persona, se queda con alguien desde su saludo. Se esconde con los

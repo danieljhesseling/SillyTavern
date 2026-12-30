@@ -26,8 +26,9 @@ describe('lo que se hace en cada uno (L3 y compañía)', () => {
         const cards = serviceActions({ ...base, companions: [{ id: '7', name: 'Bruna' }], rumors: 2, innkeeper: 'Giles' });
         const inn = cards.find(c => c.id === 'posada');
         // Tanda 22 (D-J63): «Invitar a una ronda a X» se esconde con los botones directos de tu gente.
+        // D-J65: y las raciones (recursos de la supervivencia), con ella aparcada (`parked.js`).
         expect(DIRECT_SOCIAL_BUTTONS).toBe(false);
-        expect(inn?.actions.map(a => a.id)).toEqual(['inn-common', 'inn-room', 'inn-suite', 'inn-meal', 'inn-provisions', 'inn-rumor', 'inn-talk']);
+        expect(inn?.actions.map(a => a.id)).toEqual(['inn-common', 'inn-room', 'inn-suite', 'inn-meal', 'inn-rumor', 'inn-talk']);
         expect(inn?.actions.find(a => a.id === 'inn-room')?.cost).toBe(INN_PRICES.room * 2);
     });
 

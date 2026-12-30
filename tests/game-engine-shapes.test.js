@@ -31,8 +31,8 @@ describe('los trozos de suelo', () => {
         expect(floodRegions(grid)[0]).toHaveLength(2);
     });
 
-    test('pero la cobertura sí: se pisa, aunque estorbe', () => {
-        const grid = gridFrom(['####', '#Cc#', '####']);
+    test('la cobertura baja sí se pisa, aunque estorbe; la alta no: se está detrás', () => {
+        const grid = gridFrom(['#####', '#Cc.#', '#####']);
         expect(floodRegions(grid)[0]).toHaveLength(2);
     });
 });

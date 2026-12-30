@@ -536,6 +536,27 @@ function buildSectionSchemas() {
                         y: { type: 'integer' },
                         hp: { type: 'integer', description: 'Su vida. Sin ella, la de alguien que no pelea.' },
                         gender: { type: 'string', enum: ['Hombre', 'Mujer'] },
+                        if: {
+                            type: 'object',
+                            description: 'Opcional (D-J66): solo está si se eligió esa opción en una escena anterior.',
+                            properties: { chose: { anyOf: [{ type: 'string' }, { type: 'array', items: { type: 'string' } }] } },
+                        },
+                    },
+                },
+                prep: {
+                    type: 'array',
+                    description: 'Opcional (D-J66): lo que cambia en esta pelea por lo elegido en la escena de antes. '
+                        + 'Al ganarla queda apuntado tablero-<nombre>-hablado o tablero-<nombre>-peleado, y cae-<nombre> si cae a quien se protegía: '
+                        + 'la escena siguiente lo recuerda con un alt con chose.',
+                    items: {
+                        type: 'object',
+                        required: ['chose'],
+                        properties: {
+                            chose: { anyOf: [{ type: 'string' }, { type: 'array', items: { type: 'string' } }], description: 'El id de la opción.' },
+                            talk: { type: 'integer', minimum: 1, maximum: 5, description: 'Cuánto baja la CD de hablarles.' },
+                            ready: { type: 'boolean', description: 'Los veis venir: tiran la iniciativa con desventaja.' },
+                            why: { type: 'string', description: 'Por qué, en pocas palabras.' },
+                        },
                     },
                 },
                 // J12.8 a J12.12: el tablero hecho de un mapa dibujado. Lo escribe

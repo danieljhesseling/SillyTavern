@@ -83,6 +83,7 @@ import { petTricks } from './pet.js';
 import { learnAbility, neededComponents, supplyTakerFor } from './magic.js';
 import { hireMercenary } from './contracts.js';
 import { feedPartyFromTavern, readPartySurvival, savePartySurvival } from './survival.js';
+import { systemOn } from '../game-engine/campaign/parked.js';
 import { addResources } from '../game-engine/campaign/survival-resources.js';
 import { moralReactionFor } from '../game-engine/campaign/party-banter.js';
 import { openGuild, guildProgressionView, openGuildNoticeBoard } from './hub.js';
@@ -377,7 +378,7 @@ function shopHere() {
     const season = currentSeason();
     const stance = magicStance(ruler);
     // SK4.3: economía dinámica regional conectada al estado real del Overworld.
-    const owState = chat_metadata?.[OVERWORLD_STATE_KEY];
+    const owState = systemOn('overworld') ? chat_metadata?.[OVERWORLD_STATE_KEY] : null;
     const clearedPoisCount = Array.isArray(owState?.pois)
         ? owState.pois.filter((/** @type {any} */ p) => Boolean(p?.cleared)).length
         : 0;
@@ -601,7 +602,7 @@ export function buildServiceCards() {
     // Idea 89: dia de fiesta, la comida corre a cuenta del pueblo.
     const feast = festivalHere();
     const boardCard = cards.find(card => card.id === 'tablon');
-    if (boardCard && !boardCard.actions.some(a => a.id === 'notice-board')) {
+    if (systemOn('notices') && boardCard && !boardCard.actions.some(a => a.id === 'notice-board')) {
         boardCard.actions.unshift({
             id: 'notice-board',
             label: 'Tablón de anuncios',
@@ -615,7 +616,7 @@ export function buildServiceCards() {
     if (feast && meal) Object.assign(meal, { cost: 0, enabled: !combatEncounter.active, label: 'Comer caliente (gratis: es fiesta)', detail: `Hoy es ${feast.name}.` });
     // J14.3: la posada, más barata si quien os aprecia os la rebaja (Osric) o por privilegio de rango (G1).
     const innOff = favorDiscount(favorsHere(), 'posada');
-    const rankDisc = guildProgressionView().discount;
+    const rankDisc = systemOn('notices') ? guildProgressionView().discount : 0;
     const totalInnDisc = Math.min(0.35, Math.max(innOff.discount, rankDisc));
     const discSource = innOff.discount >= rankDisc ? innOff.who : `rango ${guildProgressionView().rank}`;
     for (const action of totalInnDisc > 0 ? innCard?.actions ?? [] : []) {
@@ -727,7 +728,7 @@ export function buildServiceCards() {
         const cheaper = forgeFavor.discount > 0 ? ` Más barato: ${forgeFavor.who} os consigue precio.` : '';
         smithy.actions.push({
             id: 'craft:capa', label: `[Trofeos] ${RECIPES.capa.label} (${withFavor(RECIPES.capa.gold, 'herreria')} de oro y dos pieles)`,
-            detail: `Forja de trofeos de monstruo (el equipo de campo está en Supervivencia). ${cloak.reason || RECIPES.capa.note}${cheaper}`, enabled: !combatEncounter.active && cloak.ok, cost: 0,
+            detail: `Forja de trofeos de monstruo${systemOn('survival') ? ' (el equipo de campo está en Supervivencia)' : ''}. ${cloak.reason || RECIPES.capa.note}${cheaper}`, enabled: !combatEncounter.active && cloak.ok, cost: 0,
         });
         for (const extra of /** @type {const} */ ([
             { key: 'capa_sigilo', mats: 'dos fibras' },
@@ -968,8 +969,8 @@ export async function runService(actionId) {
             anyM.tempHp = Math.max(Number(anyM.tempHp) || 0, 5);
         }
         savePartyState();
-        postCombatNarration(`🛏️ [POSADA] Suite de la posada (${action.cost} de oro): vitales al 100 % y Bien descansado (+5 PG temp.).`);
-        toastr.success('Vitales al 100 % y Bien descansado (+5 PG temporales).', 'Suite de la posada');
+        postCombatNarration(`🛏️ [POSADA] Suite de la posada (${action.cost} de oro): cena, baño y Bien descansado (+5 PG temp.).`);
+        toastr.success('Cena, baño y Bien descansado (+5 PG temporales).', 'Suite de la posada');
     } else if (actionId === 'inn-provisions') {
         const survival = readPartySurvival();
         survival.resources = addResources(survival.resources, { bayas: 3, agua_pura: 3, carne_cruda: 2 });
@@ -1338,6 +1339,6 @@ export function townAmbientReaction(npcName) {
         wanted,
         latestDeed,
         legendaryEquipped,
-        guildRank: guildProgressionView().rank,
+        guildRank: systemOn('notices') ? guildProgressionView().rank : '',
     });
 }

@@ -374,6 +374,8 @@ export function buildGuionPack(g, catalogue) {
         routes: (l.caminos ?? []).map((/** @type {any} */ r) => ({
             to: placeName(r.a),
             days: Number(r.dias) || 1,
+            // Un tramo corto, en partes del día: dentro de una bahía no se tarda un día en cruzar la calle.
+            ...(Number(r.franjas) > 0 ? { franjas: Number(r.franjas) } : {}),
             // Idea 74: «estaciones: [invierno]» es un camino que solo se pasa entonces.
             ...(listOf(r.estaciones).length > 0 ? { seasons: listOf(r.estaciones) } : {}),
             // Idea 130: «barco: true» es un pasaje por mar.

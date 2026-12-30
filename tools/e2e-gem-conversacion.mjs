@@ -4,7 +4,7 @@
  * ([[GEM_CREAR_CAMPANA]], su muestra: `buildConversationSamplePack` de `gem-guide.js`) se pega en
  * «Añadir una campaña» y su primera escena se juega como una conversación de novela visual:
  *
- *   título → Jugar sin conexión → tu personaje → saltar la prueba → el tablón → pegar la muestra →
+ *   título → Jugar en el Gremio → tu personaje → saltar la prueba → el tablón → pegar la muestra →
  *   «Añadida al tablón», lista para jugar → empezarla → la primera escena, sin narrador (D-J60):
  *   la gente hablando, cada uno con su placa y su retrato (o la
  *   silueta, si aún no está dibujado), con su cara. El farero sale como «El farero» hasta que la

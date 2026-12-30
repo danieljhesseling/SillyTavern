@@ -90,7 +90,7 @@ try {
     await page.waitForSelector('#game-shell', { timeout: 90000 });
     await page.waitForTimeout(1500);
 
-    const newGame = page.locator('.gs-menu-btn').filter({ hasText: 'Partida nueva' });
+    const newGame = page.locator('.gs-menu-btn').filter({ hasText: 'Crear / Importar campaña' });
     check('el título ofrece empezar una partida nueva', await newGame.count() === 1);
     // UX: el título no enseña la cabecera de la partida; el escenario ocupa el alto y el pie
     // se queda abajo (sin cabecera, la rejilla pierde una fila).

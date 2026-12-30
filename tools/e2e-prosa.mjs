@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * El texto del motor, en prosa (J13.1 y J18.10 de wiki/ROADMAP_SIN_CONEXION.md): un tramo corto
- * de «Jugar sin conexión» jugado con el ratón, mirando lo que se lee en la caja de la novela.
+ * de «Jugar en el Gremio» jugado con el ratón, mirando lo que se lee en la caja de la novela.
  *
  *   título → tu personaje → el prólogo (el ratero del muelle, Tomás, Brunilda y la bodega)
  *   → el gremio: contratar a un mercenario y aceptar un encargo del tablón
@@ -346,7 +346,7 @@ try {
         await page.click('.popup-button-ok');
     }
     await page.waitForSelector('#game-shell', { timeout: 90000 });
-    const offline = page.locator('#game-shell .gs-menu-btn').filter({ hasText: 'Jugar sin conexión' });
+    const offline = page.locator('#game-shell .gs-menu-btn').filter({ hasText: 'Jugar en el Gremio' });
     await until(async () => await offline.count() === 1, 30000);
     await offline.click();
     await page.waitForSelector('.hc-root, dialog[open] .vt-card.vt-new', { timeout: 120000 });

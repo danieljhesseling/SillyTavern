@@ -1417,6 +1417,7 @@ export function renderTownScene(panel, town, ctx) {
         const talkName = place.keeper?.name ? shownName(place.keeper.name) : 'el interlocutor';
         btnTalk.appendChild(document.createTextNode(` Hablar con ${talkName}`));
         btnTalk.title = primeTalkAct.label || `Hablar con ${talkName}`;
+        btnTalk.dataset.action = String(primeTalkAct.id ?? '');
         btnTalk.addEventListener('click', () => primeTalkAct.run());
         talkCard.appendChild(btnTalk);
     }
@@ -1498,6 +1499,11 @@ export function renderTownScene(panel, town, ctx) {
 
                 if (isTradeStyle) {
                     const card = el('div', `gs-trade-card ${!act.enabled ? 'disabled' : ''} ${isMission ? 'gs-act-mission' : ''}`);
+                    card.dataset.action = String(act.id ?? '');
+                    // Una tarjeta no es un botón: que se pueda usar con el teclado y la lea el lector.
+                    card.setAttribute('role', 'button');
+                    card.setAttribute('aria-disabled', String(!act.enabled));
+                    card.tabIndex = act.enabled ? 0 : -1;
 
                     const cardTop = el('div', '');
                     const nameRow = el('div', 'gs-trade-name-row');
@@ -1529,6 +1535,12 @@ export function renderTownScene(panel, town, ctx) {
 
                     if (act.enabled) {
                         card.addEventListener('click', () => act.run());
+                        card.addEventListener('keydown', (event) => {
+                            if (event.key !== 'Enter' && event.key !== ' ') return;
+                            event.preventDefault();
+                            event.stopPropagation();
+                            act.run();
+                        });
                     } else {
                         card.title = 'No disponible o falta oro';
                     }
@@ -1536,6 +1548,7 @@ export function renderTownScene(panel, town, ctx) {
                 } else {
                     const pill = button(`gs-act-pill ${isMission ? 'gs-act-mission' : ''}`);
                     pill.disabled = !act.enabled;
+                    pill.dataset.action = String(act.id ?? '');
                     pill.appendChild(el('div', 'gs-act-icon', '').appendChild(el('i', `fa-solid ${act.icon}`)).parentNode);
 
                     const body = el('div', 'gs-act-body');

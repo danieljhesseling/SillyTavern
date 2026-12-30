@@ -26,7 +26,7 @@ tablero:
   localidad: bosque-copiado
   mapa:
     - "##################"
-    - "#..C....b...C.vvv#"
+    - "#..C....b...c.vvv#"
     - "#.....C......vvvv#"
     - "#..b......C...vvv#"
     - "#.......c.....~vv#"

@@ -5,7 +5,7 @@
  * en un navegador de verdad contra un servidor propio (un `--dataRoot` limpio por escenario, siempre
  * en el mismo puerto):
  *
- *   - «muelle»: título → Jugar sin conexión → Tessa, guerrera → el muelle del prólogo (la novela,
+ *   - «muelle»: título → Jugar en el Gremio → Tessa, guerrera → el muelle del prólogo (la novela,
  *     la decisión, colocarse, la iniciativa) → su turno, a 1280×720, 1920×1080, 390×844 y 844×390
  *     (con ratón) → la pelea, ganada a clics desde la barra → el muelle sin pelea;
  *   - «movil»: lo mismo con Nerea, maga, en un teléfono (toques), de pie y tumbado;

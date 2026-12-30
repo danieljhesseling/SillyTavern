@@ -30,12 +30,15 @@ charla:
           next: carta
         - id: el-sello
           text: "¿Qué hace el sello, además de abrir la puerta?"
+          if: [{ said: que-dice }, { milestone: { id: m-notario, is: done } }]
           next: sello
         - id: la-catorce
           text: "¿Hay alguna cláusula que nadie lea?"
+          if: [{ said: que-dice }, { milestone: { id: m-notario, is: done } }]
           next: catorce
         - id: tiembla
           text: "Te tiembla la voz cuando hablas de Oramar."
+          if: [{ said: que-dice }, { said: la-catorce }]
           check:
             skill: insight
             dc: 13
@@ -184,7 +187,8 @@ charla:
           reply: { text: "Entonces conoces el camino aunque no lo sepas. Te lo enseño.", mood: alegre }
         - id: el-mapa
           text: "Alguien vendió una copia del mapa de las Sendas. Tú sabes quién."
-          if: { attitude: 1 }
+          if: { attitude: 1, milestone: { id: m-calzada, is: done } }
+          hidden: true
           next: mapa
         - id: adios
           text: "Me voy. Gracias por el rato."
@@ -238,6 +242,7 @@ charla:
           next: atalaya
         - id: oro
           text: "¿De dónde ha sacado la thane tanto oro este otoño?"
+          if: { milestone: { id: m-libro, is: done } }
           check:
             skill: persuasion
             dc: 14
@@ -246,7 +251,7 @@ charla:
               reply: { text: "Estante... no. Ese estante no existe. No me preguntes por ese estante.", mood: triste }
         - id: runas
           text: "¿Qué runas mueven al guardián de hierro de la Atalaya?"
-          if: { class: Mago }
+          if: [{ class: Mago, milestone: { id: m-libro, is: done } }, { class: Mago, milestone: { id: m-torre, is: done } }]
           effects: [{ clue: "Las runas del guardián de hierro se apagan un momento cada vez que recibe un golpe de trueno." }, { attitude: 1 }]
           reply: { text: "¡Runas de piedra y trueno! Con un golpe de trueno se apagan un instante. Estante treinta, legajo nueve. Nadie lo había preguntado nunca.", mood: alegre }
         - id: adios

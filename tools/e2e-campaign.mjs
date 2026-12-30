@@ -4129,7 +4129,7 @@ try {
     // «Partida nueva» con un mundo hecho es lo mismo.) Y desde el 2026-09-28, jugar sin
     // conexión (J0); y con partidas guardadas, antes que nada, «Continuar» (J0.5).
     check('con las seis cosas que se pueden hacer al abrirlo',
-        onTitle.buttons.join(' | ') === 'Continuar | Jugar sin conexión | Partida nueva | Cargar partida | Compendio | Opciones',
+        onTitle.buttons.join(' | ') === 'Continuar | Jugar en el Gremio | Crear / Importar campaña | Cargar partida | Compendio | Opciones',
         onTitle.buttons.join(' | '));
     check('y dice cuantas partidas hay guardadas, sin entrar',
         onTitle.hints.some(h => /\d+ partidas? guardadas?/.test(h)), JSON.stringify(onTitle.hints));
@@ -9712,7 +9712,7 @@ try {
     // Desde el título, «Partida nueva» con un mundo hecho: el mundo, el modo y un héroe hecho.
     await page.locator('.gs-pause-btn', { hasText: 'Salir al menu principal' }).click();
     await page.waitForTimeout(3000);
-    const newItem68 = page.locator('.gs-menu-btn').filter({ hasText: 'Partida nueva' });
+    const newItem68 = page.locator('.gs-menu-btn').filter({ hasText: 'Crear / Importar campaña' });
     const offered68 = await newItem68.count();
     await newItem68.first().click({ timeout: 8000 }).catch(() => {});
     await page.waitForSelector('.tl-door-grid', { timeout: 20000 }).catch(() => {});

@@ -4,7 +4,7 @@
  * como una mesa virtual, en un navegador de verdad contra un servidor propio con un `--dataRoot`
  * temporal, como `e2e-gremio.mjs`:
  *
- *   título → Jugar sin conexión → Tessa, guerrera → la pelea del muelle →
+ *   título → Jugar en el Gremio → Tessa, guerrera → la pelea del muelle →
  *   - el tablero llena la pantalla de juego, sin barras de desplazamiento, a 1280 × 720 y 1920 × 1080;
  *   - la capa del HUD no recibe clics, solo sus islas;
  *   - la iniciativa: caras de 26 px (su dibujo en pixel), barras de vida y el turno marcado; pulsar
@@ -139,7 +139,7 @@ async function intoFight(viewport, touch, hero) {
         await tap(page.locator('.popup-button-ok'));
     }
     await page.waitForSelector('#game-shell', { timeout: 90000 });
-    const offline = page.locator('#game-shell .gs-menu-btn').filter({ hasText: 'Jugar sin conexión' });
+    const offline = page.locator('#game-shell .gs-menu-btn').filter({ hasText: 'Jugar en el Gremio' });
     await until(async () => await offline.count() === 1, 30000);
     await tap(offline);
     // El mismo servidor guarda a la heroína de la primera vuelta: «¿Quién entra?» pregunta antes

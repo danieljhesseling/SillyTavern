@@ -319,6 +319,17 @@ encuentro:
     - { bicho: desvelado, cuantos: 3, en: [[6, 2], [10, 2], [14, 5]] }
   objetivo: { tipo: survive_rounds, rondas: 5 }
   paquete:
+    # D-J66: lo hablado en la escena de antes cambia la noche (`campaign/board-prep.js`).
+    prep:
+      - { chose: vela-hablar, talk: 3, why: 'como te enseñó Ciriaco' }
+      - { chose: vela-quienes, talk: 1, why: 'sabes que son vecinos' }
+      - { chose: vela-con-begona, talk: 2, why: 'Begoña les habla contigo' }
+      - { chose: vela-farol, ready: true, why: 'Con el farol los ves subir por los postes' }
+    ward: { name: Begoña Larrea, x: 8, y: 6, hp: 12, gender: Mujer, if: { chose: vela-con-begona } }
+    # Suben de uno en uno, por los postes, a los lados de la pasarela: la noche aprieta.
+    waves:
+      - { round: 2, names: [Desvelado], x: 9, y: 4, tell: 'Otra mano mojada se agarra al borde de la pasarela.' }
+      - { round: 4, names: [Desvelado], x: 9, y: 7, tell: 'Algo sube por el poste de atrás.' }
     avoid:
       - kind: hablar
         text: 'Sentarte en la silla de enea y hablarles del tiempo y de las redes, como dice Ciriaco'
@@ -327,7 +338,7 @@ encuentro:
         success:
           who: "Desvelado"
           text: "¿Va a llover mañana…? Hace tanto frío aquí abajo… Habla más. Habla hasta que amanezca."
-          effects: [{ standing: rezadoras, amount: 1 }]
+          effects: [{ standing: rezadoras, amount: 1 }, time]
         partial:
           who: "Desvelado"
           text: "Calla… otra vez calla… ¿Por qué te callas? Subimos un poco más… solo un poco."

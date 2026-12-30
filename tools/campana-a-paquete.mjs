@@ -228,7 +228,7 @@ if (!found.ok || plotErrors.length > 0) {
 const out = join(ROOT, 'public', 'mundos', `${id}.pack.json`);
 const written = `${JSON.stringify(pack, null, 2)}\n`;
 if (check) {
-    const now = existsSync(out) ? readFileSync(out, 'utf8') : '';
+    const now = existsSync(out) ? readFileSync(out, 'utf8').replace(/\r\n/g, '\n') : '';
     if (now !== written) {
         console.error(`${out} no es lo que sale de wiki/campanas/${id}: vuelve a generarlo sin --check.`);
         process.exit(1);

@@ -171,7 +171,24 @@ hito:
     beats:
       - who: Ciriaco Etxanobe
         mood: triste
-        text: '¿Te manda Maite? Ciriaco me llamo. Treinta años velando. Diez mil noches. Y esta noche no me tengo en pie.'
+        text: 'Tócame la frente. Ardiendo. Diez mil noches velando, y esta es la primera que no me tengo en pie. Tiene que sentarse otro.'
+      - who: Begoña Larrea
+        mood: triste
+        text: 'Yo también bajo. Te he traído yo hasta aquí, y no voy a pasar la noche en la cama contando las horas.'
+        options:
+          - id: vela-con-begona
+            text: 'Ven. Pero detrás de mí, y si te digo que corras, corres.'
+            effects:
+              - attitude: 1
+            reply:
+              who: Begoña Larrea
+              text: 'Llevo a catorce críos de excursión por los acantilados. Sé correr. Y sé hablar toda la noche, que es lo que hace falta.'
+          - id: vela-sin-begona
+            text: 'No. Si te pasa algo, ¿quién cuida mañana de tus alumnos?'
+            reply:
+              who: Begoña Larrea
+              mood: enfadado
+              text: 'Eso es jugar sucio. …Está bien. Pero mañana me lo cuentas todo.'
       - who: Ciriaco Etxanobe
         text: 'Te sientas en la última tabla del embarcadero viejo. Les hablas. Del tiempo, de las redes, de lo que sea. Si te callas, suben.'
         options:
@@ -179,6 +196,7 @@ hito:
             text: 'Me llevo un farol y el arma, por si acaso.'
             effects:
               - give: Farol de la Vela
+              - time: night
               - board: La Vela
             reply:
               who: Ciriaco Etxanobe
@@ -187,6 +205,7 @@ hito:
             text: 'Les hablaré, como haces tú.'
             effects:
               - attitude: 1
+              - time: night
               - board: La Vela
             reply:
               who: Ciriaco Etxanobe
@@ -195,6 +214,7 @@ hito:
           - id: vela-quienes
             text: '¿Quiénes son los que suben?'
             effects:
+              - time: night
               - board: La Vela
             reply:
               who: Ciriaco Etxanobe
@@ -228,6 +248,26 @@ hito:
       - who: Ciriaco Etxanobe
         mood: triste
         text: 'Anoche, en la Vela, la tercera que subió por el poste era Remedios. Mi mujer. Ahora ya lo sabes tú también.'
+        alt:
+          - if: { chose: tablero-la-vela-hablado }
+            mood: triste
+            text: 'Anoche te oí desde la cama. Hablaste hasta el gallo. La del pañuelo azul, la que se paró a escucharte, era Remedios. Mi mujer. Hacía años que no se iba tan tranquila.'
+          - if: { chose: tablero-la-vela-peleado }
+            mood: triste
+            text: 'Anoche los devolviste al agua a golpes. La del pañuelo azul era Remedios. Mi mujer. No te lo echo en cara: la primera noche, yo hice lo mismo.'
+      - who: Begoña Larrea
+        mood: triste
+        text: 'Sesenta y una cajas, y ni un muerto dentro. Los abuelos de mis alumnos están ahí abajo, en el agua.'
+        alt:
+          - if: { chose: cae-begona-larrea }
+            mood: triste
+            text: 'No me mires así. Me agarró de la muñeca y tiró, y todavía la tengo fría. Fui yo quien quiso bajar. Pero esta noche no me pidas que vuelva.'
+          - if: { chose: vela-con-begona }
+            mood: triste
+            text: 'Anoche apunté tres nombres en el cuaderno. No eran monstruos. Eran los abuelos de mis alumnos. Gracias por dejarme bajar.'
+          - if: { chose: vela-sin-begona }
+            mood: enfadado
+            text: 'Me quedé en casa, como me pediste, y no pegué ojo. Lo de anoche tendría que haberlo visto yo. Eran los abuelos de mis alumnos.'
       - who: Lucio Iturbe
         mood: enfadado
         text: '¡Fuera de la tumba de mi padre! Aquí no se acerca nadie.'

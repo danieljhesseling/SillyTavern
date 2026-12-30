@@ -8,7 +8,7 @@
  * que no dice nadie (un aviso del juego, la tirada, lo que cambia) va en un aviso pequeño fuera de
  * la caja.
  *
- *   «Jugar sin conexión» → el prólogo en sus ventanas (el muelle, Tomás, Brunilda) → la pelea del
+ *   «Jugar en el Gremio» → el prólogo en sus ventanas (el muelle, Tomás, Brunilda) → la pelea del
  *   muelle → «Saltar la prueba» y la escena del tablón (Brunilda) → el gremio: contratar a un
  *   mercenario y aceptar un encargo → la tienda → la posada: comer y dormir (un descanso) → el
  *   viaje al sitio del encargo → el tablón: 1387 (el viaje desde Puerto Alba) y su primera escena →
@@ -366,13 +366,13 @@ try {
         await page.waitForTimeout(900);
     };
 
-    // === 1. «Jugar sin conexión» y el prólogo en sus ventanas ======================================
+    // === 1. «Jugar en el Gremio» y el prólogo en sus ventanas ======================================
     await page.goto(`${BASE}/`, { waitUntil: 'domcontentloaded', timeout: 180000 });
     if (await page.locator('text=Welcome to SillyTavern!').waitFor({ state: 'visible', timeout: 20000 }).then(() => true).catch(() => false)) {
         await page.click('.popup-button-ok');
     }
     await page.waitForSelector('#game-shell', { timeout: 90000 });
-    const offline = page.locator('#game-shell .gs-menu-btn').filter({ hasText: 'Jugar sin conexión' });
+    const offline = page.locator('#game-shell .gs-menu-btn').filter({ hasText: 'Jugar en el Gremio' });
     await until(async () => await offline.count() === 1, 30000);
     await offline.click();
     await page.waitForSelector('.hc-root, dialog[open] .vt-card.vt-new', { timeout: 120000 });

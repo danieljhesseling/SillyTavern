@@ -45,6 +45,7 @@ import {
 import { openNoticeBoardPanel } from '../game-engine/ui/notice-board-panel.js';
 import { addResources } from '../game-engine/campaign/survival-resources.js';
 import { readSkillMastery, readPartySurvival, savePartySurvival } from './survival.js';
+import { commanderOf, focusedCampaigns, systemOn, withoutParkedChips } from '../game-engine/campaign/parked.js';
 import { hallShown } from './romance.js';
 import { retireTo, upgradeCost, describeGuild } from '../game-engine/campaign/guild.js';
 import { isShellOpen, refreshGameShell } from '../game-engine/ui/shell/game-shell.js';
@@ -247,7 +248,7 @@ export function hubChips() {
         const endgameUnlocked = hallCount > 0
             || Object.values(lastHub?.campaigns ?? {}).some((/** @type {any} */ c) => c?.finished)
             || partyMembers.some(m => m && !m.dead && (Number(m.level) || 1) >= 5);
-        const unlockedHallChips = endgameUnlocked ? HALL_CHIPS : HALL_CHIPS.filter(c => c.id !== 'hub-endgame');
+        const unlockedHallChips = withoutParkedChips(endgameUnlocked ? HALL_CHIPS : HALL_CHIPS.filter(c => c.id !== 'hub-endgame'));
         return [
             // J2.3: la prueba se puede saltar solo cuando ya se ha conocido a Brunilda y está
             // abierta (`la-prueba`), o si el gremio ya es veterano (segundo héroe/campaña).
@@ -422,7 +423,7 @@ export async function openHubCampaigns() {
     const leadLevel = Number(partyMembers.find(m => !m.guest)?.level) || 1;
     // J11.4: lo que el gremio recuerda decide qué se ofrece (y por qué, delante). J3.7: y las
     // que el rango aún no abre salen cerradas, con lo que falta. E8.1: las de tu tramo, primero.
-    const cards = sortByTier(lockCampaignCards(offeredCampaigns({
+    const cards = sortByTier(lockCampaignCards(focusedCampaigns(offeredCampaigns({
         // J3.6: con el establo del gremio, «A siete días de camino» en vez de nueve.
         cards: hubCampaignCards({
             worlds: worlds.map(row => journeyWithStable(row, getGuild(), partyMembers.length)),
@@ -432,7 +433,7 @@ export async function openHubCampaigns() {
         }),
         memory: guildMemoryOf({ memory: data?.metadata?.[GUILD_MEMORY_KEY], hub: readHub(data?.metadata?.hub) }),
         worlds: [...worlds, ...imported],
-    }), { renown, worlds: boardRows.rows }), leadLevel);
+    })), { renown, worlds: boardRows.rows }), leadLevel);
     // J1.6: arriba, quién va; tus personajes del gremio, para cambiarlo antes de salir.
     const heroes = hubHeroCards({ party: partyMembers, resting: data?.metadata?.[HUB_HEROES_KEY] });
     const { openHubBoard } = await import('../game-engine/ui/hub-panel.js');
@@ -570,7 +571,7 @@ export function seatPartyHero(incoming) {
     renderPartyMembers();
     renderLocationMapsPreview();
     const hero = partyMembers.find(m => String(m.id) === String(incoming?.id)) ?? partyMembers[0];
-    if (hero && !chat_metadata?.commander) setUserName(hero.name, { toastPersonaNameChange: false });
+    if (hero && !commanderOf(chat_metadata)) setUserName(hero.name, { toastPersonaNameChange: false });
     const line = swapLine(incoming, outgoing);
     postCombatNarration(`🏠 [GREMIO] ${line}`);
     if (isShellOpen()) refreshGameShell();
@@ -1359,14 +1360,15 @@ export function buildHallData() {
             .filter(([, c]) => c && !c.finished && c.chat)
             .map(([id, c]) => ({ id, name: String(c.name || c.worldName || id) }));
         // Las por empezar y las cerradas, en cuanto se saben las del tablón.
-        const offered = worlds.length > 0 ? lockCampaignCards(hubCampaignCards({ worlds, hub: lastHub }), { renown, worlds }) : [];
+        const offered = worlds.length > 0 ? lockCampaignCards(focusedCampaigns(hubCampaignCards({ worlds, hub: lastHub })), { renown, worlds }) : [];
         const open = offered.filter(c => c.state === 'nueva' && !c.locked).length;
         const locked = offered.filter(c => c.locked).length;
         return {
             ...(inProgress.length > 0 || offered.length > 0 ? { campaigns: { open, locked, inProgress } } : {}),
             rank: (() => {
-                const prog = guildProgressionView();
                 const legacy = guildRank(renown);
+                if (!systemOn('notices')) return legacy;
+                const prog = guildProgressionView();
                 return {
                     ...legacy,
                     id: prog.rank,
@@ -1385,6 +1387,7 @@ export function buildHallData() {
             // E5.2: quién está para salir, y si alguien ha vuelto con su informe.
             rest: { line: restHallLine() },
             noticeBoard: (() => {
+                if (!systemOn('notices')) return undefined;
                 const prog = readGuildProgression();
                 const view = guildProgressionView();
                 if (prog.activeNotice) return { line: `Activo: «${prog.activeNotice.title}» (${prog.activeNotice.rank})` };

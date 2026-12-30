@@ -5,7 +5,7 @@
  * de forma idéntica al servidor real sin tocar la red ni el disco físico.
  */
 
-import { describe, test, beforeEach } from 'node:test';
+import { describe, test, beforeEach } from '@jest/globals';
 import assert from 'node:assert/strict';
 import * as disco from '../public/scripts/sin-servidor/disco.js';
 import { responder, limpiarNombreArchivo } from '../public/scripts/sin-servidor/rutas.js';

@@ -3,7 +3,7 @@
  * La vuelta sin conexión de *La Maldición de Strahd*, de punta a punta (el hito M4 de
  * wiki/ROADMAP_SIN_CONEXION.md), contra un servidor propio con un `--dataRoot` temporal.
  *
- *   portada → «Jugar sin conexión» → Tessa → saltar la prueba → el tablón → Strahd → cada hito,
+ *   portada → «Jugar en el Gremio» → Tessa → saltar la prueba → el tablón → Strahd → cada hito,
  *   a clics (escenas, viajes, tableros, peleas) → uno de sus tres finales.
  *
  * Es la hermana de `tools/vuelta-1387.mjs` y la juega el mismo `tools/vuelta-bot.mjs`: mira la
@@ -573,7 +573,7 @@ try {
     number('El final', ending.title ? `${ending.title} (${ending.id})` : 'ninguno');
     number('Silencios en la vuelta sin modelo', bot.silences.length);
     number('Atascos (rescatados con un comando)', bot.blocks.length);
-    number('Tiempo de «Jugar sin conexión» a la primera decisión', bot.firstDecisionAt ? clock(bot.firstDecisionAt - clicked) : 'sin decidir');
+    number('Tiempo de «Jugar en el Gremio» a la primera decisión', bot.firstDecisionAt ? clock(bot.firstDecisionAt - clicked) : 'sin decidir');
     number('Días de campaña', v.day);
     number('Pasos (clics)', bot.steps.length);
     number('Peleas, escenas con decisión, sucesos, charlas, viajes y tiradas',

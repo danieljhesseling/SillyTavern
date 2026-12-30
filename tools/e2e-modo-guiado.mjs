@@ -3,7 +3,7 @@
  * D-J62, el modo guiado, jugado con el ratón contra un servidor propio con un `--dataRoot`
  * temporal, como las otras vueltas:
  *
- *   «Jugar sin conexión», Iria → el muelle (su escena y su pelea) → Puerto Alba sin la fila de
+ *   «Jugar en el Gremio», Iria → el muelle (su escena y su pelea) → Puerto Alba sin la fila de
  *   acciones libres, sin «Tirada», sin «Tableros de aquí» ni «Viajar»; lo que pide la historia
  *   («Hablar con Brunilda») → la escena de la prueba: «Ahora no» deja la bodega sin botón → en la
  *   Casa del Gremio, «Hablar con Brunilda» → «Bajo a la bodega»: la pelea con las ratas → el libro
@@ -300,7 +300,7 @@ try {
     check('el modo guiado sale encendido (`GUIDED_MODE.on`)', switchOn === true);
 
     // === 1. Iria, y el muelle ============================================================
-    await page.locator('#game-shell .gs-menu-btn').filter({ hasText: 'Jugar sin conexión' }).click({ timeout: 30000 });
+    await page.locator('#game-shell .gs-menu-btn').filter({ hasText: 'Jugar en el Gremio' }).click({ timeout: 30000 });
     await page.waitForSelector('.hc-root, dialog[open] .vt-card.vt-new', { timeout: 120000 });
     if (await page.locator('dialog[open] .vt-card.vt-new').count() > 0) await page.locator('dialog[open] .vt-card.vt-new').first().click();
     await page.waitForSelector('.hc-root', { timeout: 120000 });

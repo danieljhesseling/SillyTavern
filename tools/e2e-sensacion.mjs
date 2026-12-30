@@ -5,7 +5,7 @@
  * ataquen, así como una animación de dado»), en un navegador de verdad contra un servidor propio
  * con un `--dataRoot` temporal:
  *
- *   título → Jugar sin conexión → Nerea, guerrera → la pelea del muelle (el ratero) →
+ *   título → Jugar en el Gremio → Nerea, guerrera → la pelea del muelle (el ratero) →
  *   A. Nerea ataca con un 20 natural: se lanza, el d20 rueda y se para en oro («¡crítico!»), el
  *      daño sube de la ficha y solo entonces baja la vida; el panel de victoria y la novela, al
  *      acabar (antes, la pelea se acababa antes de que saliera la tirada).
@@ -259,7 +259,7 @@ try {
         await page.click('.popup-button-ok');
     }
     await page.waitForSelector('#game-shell', { timeout: 120000 });
-    const offline = page.locator('#game-shell .gs-menu-btn').filter({ hasText: 'Jugar sin conexión' });
+    const offline = page.locator('#game-shell .gs-menu-btn').filter({ hasText: 'Jugar en el Gremio' });
     await until(async () => await offline.count() === 1, 60000);
     await offline.click();
     await page.waitForSelector('.hc-root', { timeout: 120000 });

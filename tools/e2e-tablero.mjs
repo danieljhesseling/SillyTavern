@@ -3,7 +3,7 @@
  * El tablero en juego (J12.9 a J12.11, J19.5 y J19.6 de ROADMAP_SIN_CONEXION), en el navegador,
  * contra un servidor propio con un `--dataRoot` temporal, como `e2e-importar-campana.mjs`:
  *
- *   título → Jugar sin conexión → una maga → saltar la prueba → el tablón → «Añadir una
+ *   título → Jugar en el Gremio → una maga → saltar la prueba → el tablón → «Añadir una
  *   campaña» con el paquete de ejemplo, al que aquí se le ponen dos salas con nombre y nota y un
  *   altillo de 10 pies (lo que puede escribir el Gem, o el editor de mapas) → empezarla → en la
  *   planta baja del molino:
@@ -230,7 +230,7 @@ try {
     await page.waitForSelector('#game-shell', { timeout: 90000 });
 
     // 1. Al gremio: una maga, y la prueba saltada.
-    const offline = page.locator('#game-shell .gs-menu-btn').filter({ hasText: 'Jugar sin conexión' });
+    const offline = page.locator('#game-shell .gs-menu-btn').filter({ hasText: 'Jugar en el Gremio' });
     await until(async () => await offline.count() === 1, 30000);
     await offline.click();
     await page.waitForSelector('.hc-root', { timeout: 120000 });

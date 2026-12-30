@@ -109,7 +109,7 @@ try {
     check('se juega sin modelo: no hay proveedor conectado', offline === 'no_connection', String(offline));
 
     // --- 1387, como lo haría quien juega: «Partida nueva», un mundo hecho, Relajado y Ulrich.
-    await page.locator('.gs-menu-btn').filter({ hasText: 'Partida nueva' }).first().click();
+    await page.locator('.gs-menu-btn').filter({ hasText: 'Crear / Importar campaña' }).first().click();
     await page.waitForSelector('.tl-door-grid', { timeout: 20000 });
     await page.locator('.tl-door-card').nth(1).click();
     await page.waitForSelector('.tl-root', { timeout: 20000 });

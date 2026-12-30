@@ -206,6 +206,7 @@ charla:
           next: otro
         - id: de-donde-lobos
           text: "¿De dónde salen los lobos que parpadean?"
+          if: [{ milestone: { id: los-lobos-repetidos, is: open } }, { milestone: { id: los-lobos-repetidos, is: done } }]
           next: loba
         - id: llevame-loba
           text: "Llévame hasta la loba vieja."
@@ -216,7 +217,7 @@ charla:
           reply: { text: "¿Hasta la loba? Hasta la loba. Seguidme, y no piséis la vereda que os suene." }
         - id: huellas-al-reves
           text: "Las veredas copiadas se notan: las huellas van al revés."
-          if: { class: Explorador }
+          if: [{ class: Explorador, milestone: { id: los-lobos-repetidos, is: open } }, { class: Explorador, milestone: { id: los-lobos-repetidos, is: done } }]
           effects: [{ attitude: 1 }]
           reply: { mood: alegre, text: "¿Al revés? Al revés… ¡Es verdad! Treinta años aquí y nunca lo había visto." }
         - id: adios-florian
@@ -278,6 +279,7 @@ charla:
           next: rompi
         - id: donde-cuarta
           text: "¿Dónde está la cuarta torre?"
+          if: [{ said: quien-torres }, { milestone: { id: las-ruinas, is: done } }]
           effects: [{ rumor: r-torre-cuatro }]
           next: cuarta
         - id: copla-bardo

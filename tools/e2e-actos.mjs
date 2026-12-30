@@ -3,7 +3,7 @@
  * J10.7 de ROADMAP_SIN_CONEXION: una campaña hecha con la semilla tiene tres actos que se juegan.
  * Contra un servidor propio con un `--dataRoot` temporal, como `e2e-campana-gem.mjs`:
  *
- *   título → Jugar sin conexión → tu personaje → saltar la prueba → el tablón → «La costa que no
+ *   título → Jugar en el Gremio → tu personaje → saltar la prueba → el tablón → «La costa que no
  *   duerme» (sin paquete: su historia la escribe el juego) → empezarla →
  *   acto 1: el gancho, en su ventana → hablar con quien lo vio → ir a dos sitios de pista y
  *   examinar en cada uno lo que la historia esconde allí (la tirada sale bien a propósito) →
@@ -466,7 +466,7 @@ try {
     await page.waitForSelector('#game-shell', { timeout: 300000 });
 
     // ------------------------------------------------------------ al gremio
-    const offline = page.locator('#game-shell .gs-menu-btn').filter({ hasText: 'Jugar sin conexión' });
+    const offline = page.locator('#game-shell .gs-menu-btn').filter({ hasText: 'Jugar en el Gremio' });
     await until(async () => await offline.count() === 1, 30000);
     await offline.click();
     await page.waitForSelector('.hc-root', { timeout: 120000 });

@@ -15,6 +15,7 @@ import { takePrisoners, prisonerChips } from '../public/scripts/game-engine/camp
 import { buildCharacterSheet, formatRaceForGender } from '../public/scripts/game-engine/ui/shell/character-sheet.js';
 import { tickVitals } from '../public/scripts/game-engine/rules/survival-vitals.js';
 import { INN_PRICES, serviceActions } from '../public/scripts/game-engine/campaign/services.js';
+import { SYSTEMS } from '../public/scripts/game-engine/campaign/parked.js';
 import { MOUNTS, describeMounts } from '../public/scripts/game-engine/world/mounts.js';
 import { SELL_SHARE, PRICE_BY_KIND } from '../public/scripts/game-engine/campaign/shop.js';
 
@@ -242,11 +243,13 @@ describe('economía D&D 5e y submenús de taberna sin cortes', () => {
     test('services.js ofrece Suite y Raciones de viaje con precios D&D 5e', () => {
         expect(INN_PRICES.suite).toBe(8);
         expect(INN_PRICES.provisions).toBe(4);
+        SYSTEMS.survival.on = true;
         const cards = serviceActions({
             location: { services: ['posada'] },
             purse: 100,
             partySize: 2,
         });
+        SYSTEMS.survival.on = false;
         const inn = cards.find(c => c.id === 'posada');
         expect(inn?.actions.find(a => a.id === 'inn-suite')?.cost).toBe(16);
         expect(inn?.actions.find(a => a.id === 'inn-provisions')?.cost).toBe(4);

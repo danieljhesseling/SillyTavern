@@ -289,7 +289,8 @@ describe('el índice', () => {
 
     test('el escrito está al día con la carpeta (si no: node tools/pixel-manifest.mjs)', async () => {
         const written = readFileSync(new URL('../public/img/game-engine/pixel/manifest.json', import.meta.url), 'utf8');
-        expect(written).toBe(await pixelManifestText());
+        // Git en Windows lo saca con CRLF: eso no es estar atrasado.
+        expect(written.replace(/\r\n/g, '\n')).toBe(await pixelManifestText());
     });
 
     test('lista cada PNG de la carpeta', () => {

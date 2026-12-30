@@ -3,7 +3,7 @@
  * J12.7 de wiki/ROADMAP_SIN_CONEXION.md jugado sin conexión, desde el gremio y con el ratón,
  * contra un servidor propio con un `--dataRoot` temporal, como las otras vueltas:
  *
- *   «Jugar sin conexión», Tessa → saltar la prueba y contratar a Gerd → el pueblo, la taberna:
+ *   «Jugar en el Gremio», Tessa → saltar la prueba y contratar a Gerd → el pueblo, la taberna:
  *   por la mañana no hay con quién pelear (se dice por qué) → «Pasar el rato»: por la tarde,
  *   «Armar una pelea» y el duelo por dinero con Rosa la Remera →
  *   el duelo por 10 de oro: su escena, el tablero de la taberna, el cartel con la regla, colocarse
@@ -347,8 +347,8 @@ try {
     }
     await page.waitForSelector('#game-shell', { timeout: 90000 });
 
-    // === 1. «Jugar sin conexión»: Tessa; saltar la prueba y contratar a Gerd ========================
-    await page.locator('#game-shell .gs-menu-btn').filter({ hasText: 'Jugar sin conexión' }).click({ timeout: 30000 });
+    // === 1. «Jugar en el Gremio»: Tessa; saltar la prueba y contratar a Gerd ========================
+    await page.locator('#game-shell .gs-menu-btn').filter({ hasText: 'Jugar en el Gremio' }).click({ timeout: 30000 });
     await page.waitForSelector('.hc-root, dialog[open] .vt-card.vt-new', { timeout: 120000 });
     if (await page.locator('dialog[open] .vt-card.vt-new').count() > 0) await page.locator('dialog[open] .vt-card.vt-new').first().click();
     await page.waitForSelector('.hc-root', { timeout: 120000 });

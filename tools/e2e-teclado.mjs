@@ -7,7 +7,7 @@
  * que se lee de la página es para comprobar, nunca para pulsar.
  *
  *   título (el foco se ve; flechas por el menú) → Opciones («Animaciones»: el foco sigue en la
- *   fila; «reducir movimiento» del aparato se respeta) → Jugar sin conexión → crear personaje
+ *   fila; «reducir movimiento» del aparato se respeta) → Jugar en el Gremio → crear personaje
  *   (las ventanas para elegir abren con el foco en una opción; flechas; Esc cierra solo el
  *   selector; la fila de la cara no pierde el foco) → el prólogo: la escena del hilo con Intro, y
  *   de vuelta en el muelle el foco en «Continuar» → la pausa (Esc, Tab en círculo, Esc y el foco
@@ -363,10 +363,10 @@ try {
     f = await focus();
     check('Opciones: Esc cierra la ventana y el foco vuelve a «Opciones»', (await game()).dialogs === 0 && /Opciones/.test(f.text), JSON.stringify(f));
 
-    // 3. Jugar sin conexión → crear personaje.
+    // 3. Jugar en el Gremio → crear personaje.
     await key('Home', 200);
     f = await focus();
-    check('título: Inicio, a la primera opción («Jugar sin conexión»)', /Jugar sin conexi/.test(f.text), f.text);
+    check('título: Inicio, a la primera opción («Jugar en el Gremio»)', /Jugar en el Gremio/.test(f.text), f.text);
     await key('Enter', 400);
     await until(async () => (await game()).creator > 0, 90000);
     await wait(1200);

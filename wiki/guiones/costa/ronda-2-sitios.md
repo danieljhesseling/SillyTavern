@@ -15,11 +15,11 @@ localidad:
   faccion: cofradia
   servicios: [posada, tienda, herreria, templo, tablon]
   caminos:
-    - { a: embarcadero-viejo, dias: 1 }
-    - { a: el-cementerio, dias: 1 }
-    - { a: la-ermita, dias: 1 }
-    - { a: la-salazon, dias: 1 }
-    - { a: el-faro, dias: 1 }
+    - { a: embarcadero-viejo, franjas: 1 }
+    - { a: el-cementerio, franjas: 1 }
+    - { a: la-ermita, franjas: 1 }
+    - { a: la-salazon, franjas: 1 }
+    - { a: el-faro, franjas: 1 }
     - { a: arenales, dias: 2 }
   paquete:
     region: La bahía
@@ -55,7 +55,8 @@ localidad:
   descripcion: 'Un muelle de madera negra que se mete en la bahía sobre postes podridos. Desde la galerna no amarra aquí ninguna barca. En la última tabla hay una silla de enea.'
   bioma: costa
   caminos:
-    - { a: la-playa, dias: 1 }
+    - { a: el-cementerio, franjas: 1 }
+    - { a: la-playa, franjas: 1 }
   paquete:
     region: La bahía
     sights:
@@ -75,9 +76,9 @@ localidad:
   descripcion: 'Una torre blanca sobre la punta norte, con acantilados a los dos lados. Al pie hay una casa baja, un huerto de coles y un cobertizo de carpintero.'
   bioma: costa
   caminos:
-    - { a: el-pecio, dias: 1 }
+    - { a: el-pecio, franjas: 1 }
     - { a: arenales, dias: 2 }
-    - { a: el-cementerio, dias: 1 }
+    - { a: el-cementerio, franjas: 1 }
   paquete:
     region: La Punta
     sights:
@@ -102,8 +103,8 @@ localidad:
   bioma: costa
   faccion: cofradia
   caminos:
-    - { a: la-playa, dias: 1 }
-    - { a: la-boca, dias: 1 }
+    - { a: la-playa, franjas: 1 }
+    - { a: la-boca, franjas: 1 }
   paquete:
     region: El Bajo
     sights:
@@ -123,7 +124,7 @@ localidad:
   descripcion: 'Un cementerio en lo alto de la colina, con cruces de hierro torcidas por el viento y una capilla sin puerta. Por un lado, el acantilado cae a pico sobre el mar.'
   bioma: costa
   caminos:
-    - { a: la-ermita, dias: 1 }
+    - { a: la-ermita, franjas: 1 }
   paquete:
     region: La colina
     sights:
@@ -145,7 +146,7 @@ localidad:
   faccion: rezadoras
   servicios: [templo]
   caminos:
-    - { a: el-cementerio, dias: 1 }
+    - { a: el-cementerio, franjas: 1 }
   paquete:
     region: El acantilado
     sights:
@@ -165,8 +166,8 @@ localidad:
   descripcion: 'Una playa ancha de arena gris donde se tienden las redes a secar entre barcas volcadas. Con la marea baja aparecen pozas y rocas cubiertas de algas.'
   bioma: costa
   caminos:
-    - { a: la-salazon, dias: 1 }
-    - { a: la-cala, dias: 1 }
+    - { a: la-salazon, franjas: 1 }
+    - { a: la-cala, franjas: 1 }
   paquete:
     region: La bahía
     sights:
@@ -188,7 +189,7 @@ localidad:
   faccion: arenales
   servicios: [posada, tienda]
   caminos:
-    - { a: la-cala, dias: 1, paquete: { opensWith: [{ standing: arenales, min: 1 }], gateNote: 'Los de Arenales saben un atajo por los acantilados hasta la cala, pero a la gente de Mareaviva no se lo enseñan.' } }
+    - { a: la-cala, franjas: 1, paquete: { opensWith: [{ standing: arenales, min: 1 }], gateNote: 'Los de Arenales saben un atajo por los acantilados hasta la cala, pero a la gente de Mareaviva no se lo enseñan.' } }
   paquete:
     region: Pasado el cabo
     places:
@@ -251,7 +252,7 @@ localidad:
   bioma: costa
   escondida: true
   caminos:
-    - { a: la-pared, dias: 1 }
+    - { a: la-pared, franjas: 1 }
   paquete:
     region: El Bajo
     sights:

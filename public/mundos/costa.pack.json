@@ -112,23 +112,28 @@
       "routes": [
         {
           "to": "El Embarcadero Viejo",
-          "days": 1
+          "days": 1,
+          "franjas": 1
         },
         {
           "to": "El Cementerio Viejo",
-          "days": 1
+          "days": 1,
+          "franjas": 1
         },
         {
           "to": "La Ermita de los Ahogados",
-          "days": 1
+          "days": 1,
+          "franjas": 1
         },
         {
           "to": "La Salazón de los Arrieta",
-          "days": 1
+          "days": 1,
+          "franjas": 1
         },
         {
           "to": "El Faro de la Punta",
-          "days": 1
+          "days": 1,
+          "franjas": 1
         },
         {
           "to": "Arenales",
@@ -204,8 +209,14 @@
       "factionName": "",
       "routes": [
         {
+          "to": "El Cementerio Viejo",
+          "days": 1,
+          "franjas": 1
+        },
+        {
           "to": "La Playa de las Redes",
-          "days": 1
+          "days": 1,
+          "franjas": 1
         }
       ],
       "region": "La bahía",
@@ -235,7 +246,8 @@
       "routes": [
         {
           "to": "El Pecio de la Esperanza",
-          "days": 1
+          "days": 1,
+          "franjas": 1
         },
         {
           "to": "Arenales",
@@ -243,7 +255,8 @@
         },
         {
           "to": "El Cementerio Viejo",
-          "days": 1
+          "days": 1,
+          "franjas": 1
         }
       ],
       "region": "La Punta",
@@ -279,11 +292,13 @@
       "routes": [
         {
           "to": "La Playa de las Redes",
-          "days": 1
+          "days": 1,
+          "franjas": 1
         },
         {
           "to": "La Boca del Bajo",
-          "days": 1
+          "days": 1,
+          "franjas": 1
         }
       ],
       "region": "El Bajo",
@@ -313,7 +328,8 @@
       "routes": [
         {
           "to": "La Ermita de los Ahogados",
-          "days": 1
+          "days": 1,
+          "franjas": 1
         }
       ],
       "region": "La colina",
@@ -345,7 +361,8 @@
       "routes": [
         {
           "to": "El Cementerio Viejo",
-          "days": 1
+          "days": 1,
+          "franjas": 1
         }
       ],
       "region": "El acantilado",
@@ -375,11 +392,13 @@
       "routes": [
         {
           "to": "La Salazón de los Arrieta",
-          "days": 1
+          "days": 1,
+          "franjas": 1
         },
         {
           "to": "La Cala del Contrabando",
-          "days": 1
+          "days": 1,
+          "franjas": 1
         }
       ],
       "region": "La bahía",
@@ -413,6 +432,7 @@
         {
           "to": "La Cala del Contrabando",
           "days": 1,
+          "franjas": 1,
           "opensWith": [
             {
               "standing": "arenales",
@@ -514,7 +534,8 @@
       "routes": [
         {
           "to": "La Pared de las Manos",
-          "days": 1
+          "days": 1,
+          "franjas": 1
         }
       ],
       "region": "El Bajo",
@@ -3137,6 +3158,58 @@
           "note": "Arena gris y piedras resbaladizas al pie del embarcadero."
         }
       ],
+      "prep": [
+        {
+          "chose": "vela-hablar",
+          "talk": 3,
+          "why": "como te enseñó Ciriaco"
+        },
+        {
+          "chose": "vela-quienes",
+          "talk": 1,
+          "why": "sabes que son vecinos"
+        },
+        {
+          "chose": "vela-con-begona",
+          "talk": 2,
+          "why": "Begoña les habla contigo"
+        },
+        {
+          "chose": "vela-farol",
+          "ready": true,
+          "why": "Con el farol los ves subir por los postes"
+        }
+      ],
+      "ward": {
+        "name": "Begoña Larrea",
+        "x": 8,
+        "y": 6,
+        "hp": 12,
+        "gender": "Mujer",
+        "if": {
+          "chose": "vela-con-begona"
+        }
+      },
+      "waves": [
+        {
+          "round": 2,
+          "names": [
+            "Desvelado"
+          ],
+          "x": 9,
+          "y": 4,
+          "tell": "Otra mano mojada se agarra al borde de la pasarela."
+        },
+        {
+          "round": 4,
+          "names": [
+            "Desvelado"
+          ],
+          "x": 9,
+          "y": 7,
+          "tell": "Algo sube por el poste de atrás."
+        }
+      ],
       "avoid": [
         {
           "kind": "hablar",
@@ -3150,7 +3223,8 @@
               {
                 "standing": "rezadoras",
                 "amount": 1
-              }
+              },
+              "time"
             ]
           },
           "partial": {
@@ -6603,6 +6677,12 @@
             {
               "id": "siempre",
               "text": "¿Siempre? En el cementerio hay cruces de antes de la galerna.",
+              "if": {
+                "milestone": {
+                  "id": "la-tumba-de-mateo",
+                  "is": "done"
+                }
+              },
               "check": {
                 "skill": "insight",
                 "dc": 13,
@@ -6611,12 +6691,6 @@
                 },
                 "failure": {
                   "next": "cierra"
-                }
-              },
-              "if": {
-                "milestone": {
-                  "id": "la-tumba-de-mateo",
-                  "is": "done"
                 }
               }
             },
@@ -6878,16 +6952,6 @@
             {
               "id": "tres",
               "text": "¿Quién bajó al Bajo la primavera siguiente?",
-              "check": {
-                "skill": "persuasion",
-                "dc": 15,
-                "success": {
-                  "next": "tres"
-                },
-                "failure": {
-                  "next": "no-cuento"
-                }
-              },
               "if": [
                 {
                   "said": "galerna"
@@ -6904,7 +6968,17 @@
                     "is": "done"
                   }
                 }
-              ]
+              ],
+              "check": {
+                "skill": "persuasion",
+                "dc": 15,
+                "success": {
+                  "next": "tres"
+                },
+                "failure": {
+                  "next": "no-cuento"
+                }
+              }
             },
             {
               "id": "velar",
@@ -7028,16 +7102,6 @@
             {
               "id": "mateo",
               "text": "¿Ayudaste tú a Lucio a enterrar a su padre?",
-              "check": {
-                "skill": "insight",
-                "dc": 12,
-                "success": {
-                  "next": "mateo"
-                },
-                "failure": {
-                  "next": "duermo"
-                }
-              },
               "if": [
                 {
                   "milestone": {
@@ -7051,7 +7115,17 @@
                     "is": "done"
                   }
                 }
-              ]
+              ],
+              "check": {
+                "skill": "insight",
+                "dc": 12,
+                "success": {
+                  "next": "mateo"
+                },
+                "failure": {
+                  "next": "duermo"
+                }
+              }
             },
             {
               "id": "adios",
@@ -7282,7 +7356,6 @@
             {
               "id": "bajamar",
               "text": "¿Cuándo es la bajamar grande?",
-              "next": "bajamar",
               "if": [
                 {
                   "milestone": {
@@ -7296,21 +7369,12 @@
                     "is": "open"
                   }
                 }
-              ]
+              ],
+              "next": "bajamar"
             },
             {
               "id": "cinco",
               "text": "Usted vio entrar a alguien en el Bajo hace treinta años.",
-              "check": {
-                "skill": "insight",
-                "dc": 13,
-                "success": {
-                  "next": "cinco"
-                },
-                "failure": {
-                  "next": "percebe"
-                }
-              },
               "if": [
                 {
                   "milestone": {
@@ -7324,7 +7388,17 @@
                     "is": "done"
                   }
                 }
-              ]
+              ],
+              "check": {
+                "skill": "insight",
+                "dc": 13,
+                "success": {
+                  "next": "cinco"
+                },
+                "failure": {
+                  "next": "percebe"
+                }
+              }
             },
             {
               "id": "comprar",
@@ -7943,8 +8017,8 @@
                   "days": 2,
                   "on": "siempre",
                   "name": "Las quince monedas",
-                  "who": "Jacinto Larrañaga",
                   "text": "Jacinto Larrañaga te corta el paso en la plaza: «Te pagamos para que te fueras, y sigues aquí.»",
+                  "who": "Jacinto Larrañaga",
                   "options": [
                     {
                       "label": "Devolverle las quince monedas",
@@ -8020,7 +8094,36 @@
           {
             "who": "Ciriaco Etxanobe",
             "mood": "triste",
-            "text": "¿Te manda Maite? Ciriaco me llamo. Treinta años velando. Diez mil noches. Y esta noche no me tengo en pie."
+            "text": "Tócame la frente. Ardiendo. Diez mil noches velando, y esta es la primera que no me tengo en pie. Tiene que sentarse otro."
+          },
+          {
+            "who": "Begoña Larrea",
+            "mood": "triste",
+            "text": "Yo también bajo. Te he traído yo hasta aquí, y no voy a pasar la noche en la cama contando las horas.",
+            "options": [
+              {
+                "id": "vela-con-begona",
+                "text": "Ven. Pero detrás de mí, y si te digo que corras, corres.",
+                "effects": [
+                  {
+                    "attitude": 1
+                  }
+                ],
+                "reply": {
+                  "who": "Begoña Larrea",
+                  "text": "Llevo a catorce críos de excursión por los acantilados. Sé correr. Y sé hablar toda la noche, que es lo que hace falta."
+                }
+              },
+              {
+                "id": "vela-sin-begona",
+                "text": "No. Si te pasa algo, ¿quién cuida mañana de tus alumnos?",
+                "reply": {
+                  "who": "Begoña Larrea",
+                  "mood": "enfadado",
+                  "text": "Eso es jugar sucio. …Está bien. Pero mañana me lo cuentas todo."
+                }
+              }
+            ]
           },
           {
             "who": "Ciriaco Etxanobe",
@@ -8032,6 +8135,9 @@
                 "effects": [
                   {
                     "give": "Farol de la Vela"
+                  },
+                  {
+                    "time": "night"
                   },
                   {
                     "board": "La Vela"
@@ -8050,6 +8156,9 @@
                     "attitude": 1
                   },
                   {
+                    "time": "night"
+                  },
+                  {
                     "board": "La Vela"
                   }
                 ],
@@ -8063,6 +8172,9 @@
                 "id": "vela-quienes",
                 "text": "¿Quiénes son los que suben?",
                 "effects": [
+                  {
+                    "time": "night"
+                  },
                   {
                     "board": "La Vela"
                   }
@@ -8127,7 +8239,51 @@
           {
             "who": "Ciriaco Etxanobe",
             "mood": "triste",
-            "text": "Anoche, en la Vela, la tercera que subió por el poste era Remedios. Mi mujer. Ahora ya lo sabes tú también."
+            "text": "Anoche, en la Vela, la tercera que subió por el poste era Remedios. Mi mujer. Ahora ya lo sabes tú también.",
+            "alt": [
+              {
+                "if": {
+                  "chose": "tablero-la-vela-hablado"
+                },
+                "mood": "triste",
+                "text": "Anoche te oí desde la cama. Hablaste hasta el gallo. La del pañuelo azul, la que se paró a escucharte, era Remedios. Mi mujer. Hacía años que no se iba tan tranquila."
+              },
+              {
+                "if": {
+                  "chose": "tablero-la-vela-peleado"
+                },
+                "mood": "triste",
+                "text": "Anoche los devolviste al agua a golpes. La del pañuelo azul era Remedios. Mi mujer. No te lo echo en cara: la primera noche, yo hice lo mismo."
+              }
+            ]
+          },
+          {
+            "who": "Begoña Larrea",
+            "mood": "triste",
+            "text": "Sesenta y una cajas, y ni un muerto dentro. Los abuelos de mis alumnos están ahí abajo, en el agua.",
+            "alt": [
+              {
+                "if": {
+                  "chose": "cae-begona-larrea"
+                },
+                "mood": "triste",
+                "text": "No me mires así. Me agarró de la muñeca y tiró, y todavía la tengo fría. Fui yo quien quiso bajar. Pero esta noche no me pidas que vuelva."
+              },
+              {
+                "if": {
+                  "chose": "vela-con-begona"
+                },
+                "mood": "triste",
+                "text": "Anoche apunté tres nombres en el cuaderno. No eran monstruos. Eran los abuelos de mis alumnos. Gracias por dejarme bajar."
+              },
+              {
+                "if": {
+                  "chose": "vela-sin-begona"
+                },
+                "mood": "enfadado",
+                "text": "Me quedé en casa, como me pediste, y no pegué ojo. Lo de anoche tendría que haberlo visto yo. Eran los abuelos de mis alumnos."
+              }
+            ]
           },
           {
             "who": "Lucio Iturbe",
@@ -9301,7 +9457,6 @@
     "endings": {
       "la-costa-duerme": {
         "title": "La costa duerme",
-        "who": "Ane Goikoa",
         "scene": "Pongo la mano en la pared… y la aparto. Mira: la tinta se borra. Esta noche nadie subirá por los postes del embarcadero viejo, y en Mareaviva se dormirá de un tirón por primera vez en treinta años. ¿Tengo el pelo blanco? Da igual. La bahía ya es un mar como todos: desde hoy, aquí también se puede uno ahogar.",
         "epilogues": [
           {
@@ -9324,11 +9479,11 @@
             "who": "Los de Arenales",
             "text": "Los de Arenales vuelven a pescar en la bahía sin que nadie les eche. Ahora los dos pueblos entierran a sus muertos igual."
           }
-        ]
+        ],
+        "who": "Ane Goikoa"
       },
       "un-trato-nuevo": {
         "title": "Un trato nuevo",
-        "who": "Engracia Sarasola",
         "scene": "Esta noche nos sentamos en el embarcadero viejo y le hablamos al agua hasta el amanecer. Mira: uno a uno, los muertos sueltan los postes y se hunden despacio. Por fin duermen. La Vecina acepta: compañía de vivos, una noche cada uno, por turnos, para siempre. En Mareaviva seguirá sin ahogarse nadie, pero ahora todo el pueblo sabe por qué, y lo paga despierto.",
         "epilogues": [
           {
@@ -9351,11 +9506,11 @@
             "who": "Las Rezadoras",
             "text": "Las Rezadoras escriben la lista nueva de la Vela, con todos los nombres del pueblo. Nadie la discute."
           }
-        ]
+        ],
+        "who": "Engracia Sarasola"
       },
       "el-trato-sigue": {
         "title": "El trato sigue",
-        "who": "Jacinto Larrañaga",
         "scene": "La caja de Mateo, atada a una piedra, y el mar se cierra sobre el último que faltaba. Esta noche baja la marea, los críos dormirán en sus camas y en la bahía no se ahogará nadie. Todo sigue como estaba: la suerte, la Vela y los muertos despiertos bajo el embarcadero. Hasta el día en que se muera Ane Goikoa.",
         "epilogues": [
           {
@@ -9378,7 +9533,8 @@
             "who": "La Cofradía de Mareaviva",
             "text": "La Cofradía de Mareaviva vuelve a pescar más que nadie y a no hablar de nada. La lista de la Vela sigue en la pared de la posada."
           }
-        ]
+        ],
+        "who": "Jacinto Larrañaga"
       }
     },
     "omens": [

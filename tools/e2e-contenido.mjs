@@ -3,7 +3,7 @@
  * El contenido escrito que faltaba (tanda 9), jugado como un jugador en un navegador de verdad,
  * contra un servidor propio con un `--dataRoot` temporal, como `e2e-peleas.mjs`:
  *
- *   título → Jugar sin conexión → Bran, bardo → en el muelle, la pelea con el ratero (se entra como
+ *   título → Jugar en el Gremio → Bran, bardo → en el muelle, la pelea con el ratero (se entra como
  *   quien juega, con `e2e-entrar-pelea.mjs`; o con «Iniciar combate», si aún está)
  *   → J8.5: «Hablar» en la barra del combate: lo escrito para el ratero (no acepta presos), y
  *   convencerle acaba la pelea y gana el tablero → saltar la prueba → J10.2: en la plaza de Puerto
@@ -290,8 +290,8 @@ try {
     if (await firstRun.waitFor({ state: 'visible', timeout: 20000 }).then(() => true).catch(() => false)) await page.click('.popup-button-ok');
     await page.waitForSelector('#game-shell', { timeout: 90000 });
 
-    // 1. Jugar sin conexión: Bran, bardo, en el muelle.
-    const offline = page.locator('#game-shell .gs-menu-btn').filter({ hasText: 'Jugar sin conexión' });
+    // 1. Jugar en el Gremio: Bran, bardo, en el muelle.
+    const offline = page.locator('#game-shell .gs-menu-btn').filter({ hasText: 'Jugar en el Gremio' });
     await until(async () => await offline.count() === 1, 30000);
     await offline.click();
     await page.waitForSelector('.hc-root', { timeout: 240000 });

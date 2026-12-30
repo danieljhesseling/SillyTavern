@@ -1,11 +1,12 @@
 import { describe, test, expect } from '@jest/globals';
 import { HALL_CHIPS, HALL_SECTIONS, hallDetail, hallSections, hallHeader } from '../public/scripts/game-engine/campaign/guild-hall.js';
+import { withoutParkedChips } from '../public/scripts/game-engine/campaign/parked.js';
 
 /** Las fichas del gremio acabada la prueba, como las da `hubChips` (party/hub.js). */
 const afterTrial = [
     { id: 'hub-board', label: 'Tablón de campañas', icon: 'fa-scroll' },
     { id: 'hub-hire', label: 'Contratar mercenarios', icon: 'fa-coins' },
-    ...HALL_CHIPS,
+    ...withoutParkedChips(HALL_CHIPS),
     { id: 'hub-memory', label: 'Memoria del gremio', icon: 'fa-book-skull' },
     { id: 'hub-sleep', label: 'Dormir en el gremio', icon: 'fa-bed' },
 ];

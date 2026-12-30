@@ -10,7 +10,7 @@
  * usuario y la campaña la trae como tablero dibujado (`image`, `grid`), con sus salas, sus cotas
  * y dos trampas (`traps`):
  *
- *   título → Jugar sin conexión → una maga → saltar la prueba → el tablón → «Añadir una campaña»
+ *   título → Jugar en el Gremio → una maga → saltar la prueba → el tablón → «Añadir una campaña»
  *   → empezarla → y cruzar la cripta de punta a punta, a toques:
  *
  *   - se ve por partes, sobre el dibujo limpio, con niebla en lo no visto (J12.13, J12.8);
@@ -390,7 +390,7 @@ try {
     await page.waitForSelector('#game-shell', { timeout: 90000 });
 
     // 1. Al gremio: una maga, y la prueba saltada.
-    const offline = page.locator('#game-shell .gs-menu-btn').filter({ hasText: 'Jugar sin conexión' });
+    const offline = page.locator('#game-shell .gs-menu-btn').filter({ hasText: 'Jugar en el Gremio' });
     await until(async () => await offline.count() === 1, 30000);
     await offline.tap();
     await page.waitForSelector('.hc-root', { timeout: 120000 });

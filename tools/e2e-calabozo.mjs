@@ -3,7 +3,7 @@
  * La tanda 8 de wiki/ROADMAP_SIN_CONEXION.md jugada sin conexión, desde el gremio y con el ratón,
  * contra un servidor propio con un `--dataRoot` temporal, como las otras vueltas:
  *
- *   «Jugar sin conexión», Tessa → la pelea del muelle: en tu turno, el fuego a la vista se rodea
+ *   «Jugar en el Gremio», Tessa → la pelea del muelle: en tu turno, el fuego a la vista se rodea
  *   (la ruta que se pinta al pasar por encima no pisa las llamas, y al pulsar se anda por ahí) →
  *   se gana, y como al muelle ya no le queda nada, «Continuar» lleva al pueblo y no al tablero
  *   vacío (D-J45 afinado) → en la tienda: algo sale sin pagar; luego os pillan: Marisa se acuerda
@@ -258,8 +258,8 @@ try {
     }
     await page.waitForSelector('#game-shell', { timeout: 90000 });
 
-    // === 1. «Jugar sin conexión»: Tessa, en el muelle =================================================
-    await page.locator('#game-shell .gs-menu-btn').filter({ hasText: 'Jugar sin conexión' }).click({ timeout: 30000 });
+    // === 1. «Jugar en el Gremio»: Tessa, en el muelle =================================================
+    await page.locator('#game-shell .gs-menu-btn').filter({ hasText: 'Jugar en el Gremio' }).click({ timeout: 30000 });
     await page.waitForSelector('.hc-root, dialog[open] .vt-card.vt-new', { timeout: 120000 });
     if (await page.locator('dialog[open] .vt-card.vt-new').count() > 0) await page.locator('dialog[open] .vt-card.vt-new').first().click();
     await page.waitForSelector('.hc-root', { timeout: 120000 });

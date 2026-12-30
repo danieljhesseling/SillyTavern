@@ -563,6 +563,7 @@ export async function applySceneEffectsToGame(effects, { roll = null, hero = nul
         if (member) recordCampaignBondEvent(String(member.id), bond.amount > 0 ? 'confidant_scene' : 'disapproved');
     }
     for (let i = 0; i < out.time; i++) advanceCampaignSlot();
+    if (out.untilNight) for (let i = 0; i < 3 && !storyNight(); i++) advanceCampaignSlot();
     if (out.reveal.length > 0) await revealLocations(out.reveal);
     if (Array.isArray(clues)) clues.push(...out.clues);
     saveMetadata();

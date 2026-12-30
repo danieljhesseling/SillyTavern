@@ -311,7 +311,7 @@ try {
     const firstRun = page.locator('text=Welcome to SillyTavern!');
     if (await firstRun.waitFor({ state: 'visible', timeout: 20000 }).then(() => true).catch(() => false)) await page.click('.popup-button-ok');
     await page.waitForSelector('#game-shell', { timeout: 90000 });
-    const offline = page.locator('#game-shell .gs-menu-btn').filter({ hasText: 'Jugar sin conexión' });
+    const offline = page.locator('#game-shell .gs-menu-btn').filter({ hasText: 'Jugar en el Gremio' });
     await until(async () => await offline.count() === 1, 30000);
     await offline.click();
     await page.waitForSelector('.hc-root', { timeout: 120000 });

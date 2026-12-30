@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Solo sabes el nombre de quien se ha presentado (J13.7 de wiki/ROADMAP_SIN_CONEXION.md), jugado
- * con el ratón en «Jugar sin conexión», en el prólogo del gremio:
+ * con el ratón en «Jugar en el Gremio», en el prólogo del gremio:
  *
  *   título → tu personaje → la escena del muelle (el posadero grita «¡Al ladrón!»)
  *   → la pelea con el ratero → la charla («Soy Tomás…») → Brunilda («Soy Brunilda…»)
@@ -225,7 +225,7 @@ try {
         await page.click('.popup-button-ok');
     }
     await page.waitForSelector('#game-shell', { timeout: 90000 });
-    const offline = page.locator('#game-shell .gs-menu-btn').filter({ hasText: 'Jugar sin conexión' });
+    const offline = page.locator('#game-shell .gs-menu-btn').filter({ hasText: 'Jugar en el Gremio' });
     await until(async () => await offline.count() === 1, 30000);
     await offline.click();
     await page.waitForSelector('.hc-root, dialog[open] .vt-card.vt-new', { timeout: 120000 });

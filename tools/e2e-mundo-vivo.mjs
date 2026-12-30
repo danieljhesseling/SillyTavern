@@ -4,7 +4,7 @@
  * J11.3 de wiki/ROADMAP_SIN_CONEXION.md), contra un servidor propio con un `--dataRoot`
  * temporal, como las otras vueltas.
  *
- *   «Jugar sin conexión», Irene → saltar la prueba → el tablón: 1387 → en El Pueblo de Barro, la
+ *   «Jugar en el Gremio», Irene → saltar la prueba → el tablón: 1387 → en El Pueblo de Barro, la
  *   columna «Viajar» dice que la granja está cerrada, por qué y qué la abre (J10.1) → robar en la
  *   tienda de Vera y que os pillen (los Leales os miran peor) → «Mapa»: el mapa dibujado, con el
  *   candado de la granja y una nota (J10.5); «Viajar aquí» al Camino Viejo → de vuelta al pueblo,
@@ -296,8 +296,8 @@ try {
     // guiado, sin borrarlo (wiki/LO_OCULTO.md): se prueba con él apagado.
     check('el modo guiado, apagado para probar lo que esconde', await apagarModoGuiado(page));
 
-    // === 1. «Jugar sin conexión», Irene, y saltar la prueba =======================================
-    const offline = page.locator('#game-shell .gs-menu-btn').filter({ hasText: 'Jugar sin conexión' });
+    // === 1. «Jugar en el Gremio», Irene, y saltar la prueba =======================================
+    const offline = page.locator('#game-shell .gs-menu-btn').filter({ hasText: 'Jugar en el Gremio' });
     await until(async () => await offline.count() === 1, 30000);
     await offline.click();
     await page.waitForSelector('.hc-root, dialog[open] .vt-card.vt-new', { timeout: 120000 });

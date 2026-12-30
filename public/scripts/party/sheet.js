@@ -51,6 +51,7 @@ import { getCampaignBonds, getCurrentSlotLabel } from './time.js';
 import { CLIMATE_KEY, GUILD_PROGRESSION_KEY } from './keys.js';
 import { rankProgressionView } from '../game-engine/campaign/guild-progression.js';
 import { readPartySurvival, openSurvivalHubPanel } from './survival.js';
+import { systemOn } from '../game-engine/campaign/parked.js';
 import { computeTemperature, defaultMemberVitals } from '../game-engine/rules/survival-vitals.js';
 import { getRank } from '../game-engine/campaign/bonds.js';
 import { bondSheetRows } from '../game-engine/combat/bond-moves.js';
@@ -252,15 +253,15 @@ export async function openOwnSheet(member) {
         const gView = rankProgressionView(chat_metadata?.[GUILD_PROGRESSION_KEY]);
         const result = await openCharacterPanel({
             member,
-            survival: { vitals, temperature, ailments },
-            guildRank: {
+            survival: systemOn('survival') ? { vitals, temperature, ailments } : null,
+            guildRank: !systemOn('notices') ? null : {
                 rank: gView.rank,
                 material: gView.spec.material,
                 color: gView.spec.color,
                 icon: gView.spec.icon,
                 examReady: gView.examReady,
             },
-            onOpenSurvival: !combatEncounter.active ? () => { void openSurvivalHubPanel(); } : null,
+            onOpenSurvival: systemOn('survival') && !combatEncounter.active ? () => { void openSurvivalHubPanel(); } : null,
             initialTab: activeTab,
             onTabChange: (tab) => { activeTab = tab; },
             slotInfo: rules?.slotInfo ?? {},

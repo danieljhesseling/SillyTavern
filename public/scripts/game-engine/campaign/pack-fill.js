@@ -832,6 +832,10 @@ export function fillPackGaps(raw, { compendium = null, seed = '' } = {}) {
         const starts = list(board.partyStart).filter(c => Number.isInteger(c?.x) && Number.isInteger(c?.y));
         const waiting = list(board.enemies).filter(e => typeof e === 'object' && Number.isInteger(e?.x) && Number.isInteger(e?.y));
         if (starts.length === 0 || waiting.length === 0) return;
+        // Una campaña escrita cuando la cobertura alta se pisaba puede traer a alguien subido en
+        // ella. Se está detrás, no encima: esa casilla pasa a cobertura baja.
+        board.map = board.map.map((/** @type {any} */ row, /** @type {number} */ y) => [...String(row)]
+            .map((char, x) => (char === 'C' && [...starts, ...waiting].some(c => c.x === x && c.y === y) ? 'c' : char)).join(''));
         for (let round = 0; round < 8; round++) {
             const map = board.map.map(String);
             const size = { gridWidth: map[0].length, gridHeight: map.length };

@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * El recorrido de «Jugar sin conexión» (J4 de ROADMAP_SIN_CONEXION), de punta a punta, contra
+ * El recorrido de «Jugar en el Gremio» (J4 de ROADMAP_SIN_CONEXION), de punta a punta, contra
  * un servidor propio con un `--dataRoot` temporal, como `e2e-quick.mjs`:
  *
- *   título → Jugar sin conexión → tu personaje → el prólogo (J2.1: el ratero del muelle, la
+ *   título → Jugar en el Gremio → tu personaje → el prólogo (J2.1: el ratero del muelle, la
  *   charla con Tomás y Brunilda) → la prueba de la bodega → contratar a un
  *   mercenario → el tablón → La Maldición de Strahd → volver al gremio → seguir la campaña
  *   → terminarla y volver con lo ganado, y sale en el salón (J4.5, J3.9)
@@ -217,10 +217,10 @@ try {
     await page.waitForSelector('#game-shell', { timeout: 90000 });
 
     // 1. El título ofrece jugar sin conexión.
-    const offline = page.locator('#game-shell .gs-menu-btn').filter({ hasText: 'Jugar sin conexión' });
+    const offline = page.locator('#game-shell .gs-menu-btn').filter({ hasText: 'Jugar en el Gremio' });
     const offered = await until(async () => await offline.count() === 1, 30000);
     const order = await page.evaluate(() => [...document.querySelectorAll('#game-shell .gs-menu-btn .gs-menu-label')].map(l => (l.textContent || '').trim()));
-    check('el título ofrece «Jugar sin conexión», lo primero', offered && order[0] === 'Jugar sin conexión', JSON.stringify(order));
+    check('el título ofrece «Jugar en el Gremio», lo primero', offered && order[0] === 'Jugar en el Gremio', JSON.stringify(order));
     if (SHOT) await page.screenshot({ path: SHOT });
     // J0.3 y J0.6: sin partidas, «Cargar partida» lo dice con sus palabras; la bienvenida de
     // SillyTavern (su logo, sus chats, su asistente) no asoma.

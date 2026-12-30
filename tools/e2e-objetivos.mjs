@@ -4,7 +4,7 @@
  * (rojo y azul) y los golpes y las caídas que se notan. En un navegador de verdad contra un
  * servidor propio con un `--dataRoot` temporal:
  *
- *   título → Jugar sin conexión → Nerea, guerrera (espada corta, arco corto, una poción) → la
+ *   título → Jugar en el Gremio → Nerea, guerrera (espada corta, arco corto, una poción) → la
  *   pelea de la bodega. En su turno:
  *
  *   - Atacar: debajo del arma, a quién llegas, con su vida en una barra, los pies y lo que tienes
@@ -241,7 +241,7 @@ try {
     await page.waitForSelector('#game-shell', { timeout: 120000 });
 
     // 1. Nerea, guerrera, al gremio, con espada corta, arco corto y una poción.
-    const offline = page.locator('#game-shell .gs-menu-btn').filter({ hasText: 'Jugar sin conexión' });
+    const offline = page.locator('#game-shell .gs-menu-btn').filter({ hasText: 'Jugar en el Gremio' });
     await until(async () => await offline.count() === 1, 60000);
     await offline.click();
     await page.waitForSelector('.hc-root', { timeout: 120000 });

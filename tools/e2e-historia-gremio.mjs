@@ -5,7 +5,7 @@
  * propio con un `--dataRoot` temporal, como las otras vueltas. Nada se escribe: sin conexión no
  * hay caja.
  *
- *   «Jugar sin conexión», Tessa → la escena del muelle en su ventana: «Yo me encargo» deja algo
+ *   «Jugar en el Gremio», Tessa → la escena del muelle en su ventana: «Yo me encargo» deja algo
  *   para días después → «Saltar la prueba» → el Diario es un libro (J9.6): el prólogo, lo que
  *   decidisteis y lo que salió de ello → «mirar» algo de Puerto Alba, y la tirada dice si sale
  *   (J10) → en las opciones, los sucesos con decisión; tres noches en la taberna, y vuelve Tomás
@@ -305,8 +305,8 @@ try {
     }
     await page.waitForSelector('#game-shell', { timeout: 90000 });
 
-    // === 1. «Jugar sin conexión»: Tessa, y la escena del muelle =====================================
-    await page.locator('#game-shell .gs-menu-btn').filter({ hasText: 'Jugar sin conexión' }).click({ timeout: 30000 });
+    // === 1. «Jugar en el Gremio»: Tessa, y la escena del muelle =====================================
+    await page.locator('#game-shell .gs-menu-btn').filter({ hasText: 'Jugar en el Gremio' }).click({ timeout: 30000 });
     await page.waitForSelector('.hc-root, dialog[open] .vt-card.vt-new', { timeout: 120000 });
     if (await page.locator('dialog[open] .vt-card.vt-new').count() > 0) await page.locator('dialog[open] .vt-card.vt-new').first().click();
     await page.waitForSelector('.hc-root', { timeout: 120000 });

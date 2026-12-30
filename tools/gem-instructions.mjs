@@ -362,7 +362,7 @@ function buildDocument() {
         `| 2 | *«Siguiente»*, sección a sección: ${SECTION_ORDER.slice(1).map(s => `\`${s}\``).join(' → ')} | Una por respuesta, reutilizando los nombres exactos de las anteriores |`,
         '| 3 | Lees cada una y corriges lo que no te guste **antes** de seguir: un nombre cambiado tarde arrastra a todo lo que lo usaba | Reescribe la sección entera |',
         '| 4 | *«Ensambla»* | El paquete completo en **un solo** bloque JSON |',
-        '| 5 | **Jugar sin conexión** → el gremio → **Tablón de campañas** → **Añadir una campaña**: eliges el archivo, o **Pegar el texto de una campaña** | — |',
+        '| 5 | **Jugar en el Gremio** → el gremio → **Tablón de campañas** → **Añadir una campaña**: eliges el archivo, o **Pegar el texto de una campaña** | — |',
         '| 6 | El tablón la comprueba antes de guardarla. Si algo lo impide, **Copiar la lista para tu Gem** y se la pegas | Corrige solo eso y devuelve el paquete entero |',
         '| 7 | Cuando entra, su tarjeta sale en el tablón: se empieza pulsándola. Si la añades otra vez, se pone al día | — |',
         '',

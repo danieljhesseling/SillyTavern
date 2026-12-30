@@ -3,7 +3,7 @@
  * Tanda 10, «entrar en la pelea y moverse» (wiki/maquetas/ENCARGO_COMBATE_VTT.md), en el navegador,
  * contra un servidor propio con un `--dataRoot` temporal:
  *
- *   título → Jugar sin conexión → Tessa, guerrera → el muelle del prólogo: en la novela no hay
+ *   título → Jugar en el Gremio → Tessa, guerrera → el muelle del prólogo: en la novela no hay
  *   «Iniciar combate», ni «Evitar la pelea», ni «Saltar la prueba» → «Continuar» al tablero y la
  *   pelea se abre sola: la decisión (Pelear, Hablar, Pagar…, sin «Todavía no») → «Pelear» →
  *   colocarse: casillas de salida en azul, ninguna en el mar; mover a Tessa a otra → «Empezar» →
@@ -165,7 +165,7 @@ try {
         await page.click('.popup-button-ok');
     }
     await page.waitForSelector('#game-shell', { timeout: 90000 });
-    const offline = page.locator('#game-shell .gs-menu-btn').filter({ hasText: 'Jugar sin conexión' });
+    const offline = page.locator('#game-shell .gs-menu-btn').filter({ hasText: 'Jugar en el Gremio' });
     await until(async () => await offline.count() === 1, 30000);
     await offline.click();
     await page.waitForSelector('.hc-root', { timeout: 120000 });

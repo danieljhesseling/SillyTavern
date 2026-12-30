@@ -4,7 +4,7 @@
  * gremio el mismo en las dos. Contra un servidor propio con un `--dataRoot` temporal, como
  * `e2e-saltar-prueba.mjs`, con el ratón donde lo hace quien juega:
  *
- *   título → Jugar sin conexión → tu personaje → saltar la prueba → dejar 10 de oro en el arca
+ *   título → Jugar en el Gremio → tu personaje → saltar la prueba → dejar 10 de oro en el arca
  *   (la sala del gremio) → el tablón → Strahd: el arca está igual → un encargo cumplido en
  *   Strahd (+2 de renombre) → volver al gremio: la sala lo dice → el tablón → 1387: el mismo
  *   gremio, con el renombre de Strahd → un encargo en 1387 (+4) → volver → seguir Strahd: allí
@@ -294,7 +294,7 @@ try {
     await page.waitForSelector('#game-shell', { timeout: 90000 });
 
     // 1. Una partida nueva: Iria, y la prueba saltada.
-    const offline = page.locator('#game-shell .gs-menu-btn').filter({ hasText: 'Jugar sin conexión' });
+    const offline = page.locator('#game-shell .gs-menu-btn').filter({ hasText: 'Jugar en el Gremio' });
     await until(async () => await offline.count() === 1, 30000);
     await offline.click();
     await page.waitForSelector('.hc-root', { timeout: 120000 });

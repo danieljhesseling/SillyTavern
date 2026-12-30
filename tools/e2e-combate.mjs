@@ -4,7 +4,7 @@
  * (J7.3, D-J32) y lo que pasa al ganar (J13.3, J14.1), en un navegador de verdad contra un
  * servidor propio con un `--dataRoot` temporal, como `e2e-gremio.mjs`:
  *
- *   título → Jugar sin conexión → Iria, druida → saltar la prueba (J2.3) → contratar a Gerd →
+ *   título → Jugar en el Gremio → Iria, druida → saltar la prueba (J2.3) → contratar a Gerd →
  *   La Maldición de Strahd → en la Taberna, antes de pelear: la ficha de Gerd sin «Quién le
  *   mueve» y, con el vínculo de amigo (5), con él (J7.3) → la bruja, que trae sus conjuros del
  *   paquete (J19.12) → Iria invoca dos lobos: entran en la iniciativa detrás de ella, con su
@@ -245,7 +245,7 @@ try {
     await page.waitForSelector('#game-shell', { timeout: 90000 });
 
     // 1. Iria, druida: la que invoca y pone zonas.
-    const offline = page.locator('#game-shell .gs-menu-btn').filter({ hasText: 'Jugar sin conexión' });
+    const offline = page.locator('#game-shell .gs-menu-btn').filter({ hasText: 'Jugar en el Gremio' });
     await until(async () => await offline.count() === 1, 30000);
     await offline.click();
     await page.waitForSelector('.hc-root', { timeout: 120000 });

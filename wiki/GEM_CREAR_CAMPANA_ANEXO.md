@@ -2,7 +2,7 @@
 title: Anexo del Gem de campañas — el contrato entero y las muestras largas
 tags: [gem, gemini, campanas, contrato, anexo]
 created: 2026-10-02
-updated: 2026-12-27
+updated: 2026-12-30
 author: generado por tools/gem-instructions.mjs
 ---
 
@@ -18,7 +18,7 @@ mandan sobre cualquier cosa de aquí.
 
 # Contrato del paquete de campaña
 
-Versión 1. Generado desde el motor el 2026-12-27.
+Versión 1. Generado desde el motor el 2026-12-30.
 
 Devuelve **solo JSON válido** que cumpla este esquema. Una sección por respuesta si el
 libro es largo; el orden recomendado es: world → locations → confidants → npcs → bestiary → items → boards → quests → heroes → dialogues → plot.
@@ -1196,6 +1196,65 @@ libro es largo; el orden recomendado es: world → locations → confidants → 
                   "Hombre",
                   "Mujer"
                 ]
+              },
+              "if": {
+                "type": "object",
+                "description": "Opcional (D-J66): solo está si se eligió esa opción en una escena anterior.",
+                "properties": {
+                  "chose": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "prep": {
+            "type": "array",
+            "description": "Opcional (D-J66): lo que cambia en esta pelea por lo elegido en la escena de antes. Al ganarla queda apuntado tablero-<nombre>-hablado o tablero-<nombre>-peleado, y cae-<nombre> si cae a quien se protegía: la escena siguiente lo recuerda con un alt con chose.",
+            "items": {
+              "type": "object",
+              "required": [
+                "chose"
+              ],
+              "properties": {
+                "chose": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  ],
+                  "description": "El id de la opción."
+                },
+                "talk": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 5,
+                  "description": "Cuánto baja la CD de hablarles."
+                },
+                "ready": {
+                  "type": "boolean",
+                  "description": "Los veis venir: tiran la iniciativa con desventaja."
+                },
+                "why": {
+                  "type": "string",
+                  "description": "Por qué, en pocas palabras."
+                }
               }
             }
           },

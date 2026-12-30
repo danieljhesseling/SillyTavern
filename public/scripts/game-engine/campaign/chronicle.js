@@ -58,8 +58,8 @@ export const TAG_CATEGORIES = {
     // Oleadas 1–4: progresión de clase, guaridas, Torre del Abismo y caza élite.
     'SUBCLASE': 'grupo', 'MULTICLASE': 'grupo', 'DOTE': 'grupo', 'ESTILO': 'grupo',
     'GUARIDA': 'combate', 'ABISMO': 'combate', 'CAZA ÉLITE': 'combate',
-    'GREMIO': 'gremio', 'ENCARGO': 'gremio',
-    'COMBAT': 'combate', 'BOARD': 'combate', 'TABLERO': 'combate',
+    'GREMIO': 'gremio', 'ENCARGO': 'gremio', 'TABLÓN': 'gremio', 'EXAMEN': 'gremio',
+    'COMBAT': 'combate', 'BOARD': 'combate', 'TABLERO': 'combate', 'SUPERFICIE': 'combate',
     'TIENDA': 'comercio', 'POSADA': 'comercio', 'TABERNA': 'comercio', 'TEMPLO': 'comercio', 'HERRERÍA': 'comercio', 'ROBO': 'comercio', 'CRAFTEO': 'comercio',
     'CAMPAÑA': 'viaje', 'VIAJE': 'viaje', 'EXPLORAR': 'viaje', 'ATAJO': 'viaje', 'CAMPO': 'viaje', 'SUPERVIVENCIA': 'viaje', 'COCINA': 'viaje', 'OVERWORLD': 'viaje',
     // J10.2: lo que se ve al examinar algo del sitio.

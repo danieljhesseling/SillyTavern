@@ -69,7 +69,7 @@ describe('D-J25: los materiales de conjuro se venden, y después se exigen', () 
         ] };
         expect(junkOf([member]).map(j => j.name)).toEqual(['Daga']);
         expect(isSpellSupply({ name: 'Ámbar', subcategory: 'component' })).toBe(true);
-        expect(sellPrice({ name: 'Perla', price: 100 })).toBe(40);
+        expect(sellPrice({ name: 'Perla', price: 100 })).toBe(50);
     });
 
     test('quien lanza con foco empieza con él: el bardo con su laúd; el explorador y el erudito, con la bolsa', () => {

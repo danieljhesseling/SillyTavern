@@ -20,6 +20,7 @@ import {
     STARTER_TEMPLATES, getTemplate, buildWorldMetadata, buildWorldEntries,
     buildEncounterRules,
 } from '../campaign/starter-templates.js';
+import { systemOn } from '../campaign/parked.js';
 import { uniqueWorldName } from '../campaign/campaign-worlds.js';
 import { ensureSeed, seedOf, derive } from '../campaign/seed.js';
 import { rollFactions } from '../campaign/factions.js';
@@ -783,22 +784,24 @@ export function buildNewCampaignCta(hasCampaigns) {
         return '<div class="cw-cta-row">'
             + '<button id="cw-new-campaign" class="menu_button cw-cta-inline">'
             + '<i class="fa-solid fa-plus"></i> Nueva campaña</button>'
-            + '<button id="cw-new-open-world" class="menu_button cw-cta-inline cw-cta-open-world">'
-            + '<i class="fa-solid fa-compass"></i> Mundo abierto nuevo</button>'
+            + (systemOn('openWorld')
+                ? '<button id="cw-new-open-world" class="menu_button cw-cta-inline cw-cta-open-world">'
+                    + '<i class="fa-solid fa-compass"></i> Mundo abierto nuevo</button>'
+                : '')
             + '</div>';
     }
 
     return `
         <div class="campaigns-empty">
             <i class="fa-solid fa-dungeon fa-3x"></i>
-            <p>Todavía no hay campañas. Crea una en tres pasos o abre un mundo sandbox infinito.</p>
+            <p>Todavía no hay campañas. Crea una en tres pasos${systemOn('openWorld') ? ' o abre un mundo sandbox infinito' : ''}.</p>
             <div class="cw-cta-row">
                 <button id="cw-new-campaign" class="menu_button cw-cta">
                     <i class="fa-solid fa-plus"></i> Nueva campaña
                 </button>
-                <button id="cw-new-open-world" class="menu_button cw-cta cw-cta-open-world">
+                ${systemOn('openWorld') ? `<button id="cw-new-open-world" class="menu_button cw-cta cw-cta-open-world">
                     <i class="fa-solid fa-compass"></i> Mundo abierto nuevo
-                </button>
+                </button>` : ''}
             </div>
         </div>`;
 }

@@ -119,6 +119,7 @@ import { openWorldMap } from './world-map.js';
 import { buildServiceCards, rumorsLeftHere, runService, worldFestivals, townAgendaLines } from './town.js';
 import { openContractChainStep } from './contracts.js';
 import { openSurvivalHubPanel, survivalStatusSummary } from './survival.js';
+import { systemOn } from '../game-engine/campaign/parked.js';
 import { hubTrial } from '../game-engine/campaign/hub.js';
 import { openCaseBoard, startCase } from './cases.js';
 import {
@@ -889,9 +890,9 @@ function buildShellOptions() {
         onDice: () => openDiceHistory(),
         onGlossary: () => openGlossary(),
         onSurvival: () => { void openSurvivalHubPanel(); },
-        showSurvival: () => !hubTrial(getPlot(), chat_metadata?.[PLOT_STATE_KEY]),
+        showSurvival: () => systemOn('survival') && !hubTrial(getPlot(), chat_metadata?.[PLOT_STATE_KEY]),
         getSurvivalBadge: () => survivalStatusSummary(),
-        getGuildRankBadge: () => guildProgressionView(),
+        getGuildRankBadge: () => (systemOn('notices') ? guildProgressionView() : null),
         onNoticeBoard: () => { void openGuildNoticeBoard(); },
         getPurse: () => partyPurse(),
         // J2.2: el de la pelea sale al empezar la primera, no al abrir el tablero.

@@ -2,7 +2,7 @@
 title: Instrucciones para el Gem — el paquete de una campaña
 tags: [gem, gemini, campanas, importar, contrato, seeding]
 created: 2026-09-22
-updated: 2026-12-27
+updated: 2026-12-30
 author: generado por tools/gem-instructions.mjs
 ---
 
@@ -23,7 +23,7 @@ author: generado por tools/gem-instructions.mjs
 | Qué | Dónde va | Tamaño |
 | :--- | :--- | :--- |
 | **Las instrucciones cortas** (la sección 3 de este documento) | En la caja **Instrucciones** del Gem, enteras | 20 mil caracteres |
-| **El anexo**: `wiki/GEM_CREAR_CAMPANA_ANEXO.md` | Se sube **tal cual** como archivo de conocimiento del Gem | 192 mil caracteres |
+| **El anexo**: `wiki/GEM_CREAR_CAMPANA_ANEXO.md` | Se sube **tal cual** como archivo de conocimiento del Gem | 194 mil caracteres |
 
 Las instrucciones cortas dicen quién es el Gem, cómo trabaja, **cómo se escribe hoy** (las reglas de
 las conversaciones, las presentaciones, el grupo de 4, las facciones, los plazos y el aspecto, cada una
@@ -159,7 +159,7 @@ Con asterisco, lo obligatorio. El esquema entero, con lo que significa cada camp
 - `npcs`: `name`*, `where`*, `trade`, `id`, `gender`, `stranger`, `famous`, `wants`, `knows`, `secret`, `voice`, `aspecto`, `service`
 - `bestiary`: `name`*, `hp`*, `armorClass`*, `cr`*, `profile`*, `attackRangeFeet`, `resistances`, `immunities`, `vulnerabilities`, `regeneration`, `perception`, `seasons`, `domable`, `abilities`, `description`, `aspecto`
 - `items`: `name`*, `type`, `rarity`, `weight`, `damageDice`, `damageType`, `slot`, `description`, `boundTo`
-- `boards`: `id`*, `name`*, `locationName`, `map`, `partyStart`, `enemies`, `waves`, `light`, `ward`, `image`, `grid`, `zones`, `elevation`, `avoid`, `parley`, `traps`, `floors`, `rules`
+- `boards`: `id`*, `name`*, `locationName`, `map`, `partyStart`, `enemies`, `waves`, `light`, `ward`, `prep`, `image`, `grid`, `zones`, `elevation`, `avoid`, `parley`, `traps`, `floors`, `rules`
 - `quests`: `id`*, `name`*, `act`, `description`, `boardId`, `locationName`, `enemies`, `levels`, `objectives`*
 - `heroes`: `name`*, `race`*, `className`*, `gender`, `background`, `about`*, `aspecto`, `pitch`*, `spells`, `pet`
 - `dialogues` (una charla por objeto): `id`*, `speaker`*, `title`, `start`, `when`, `nodes`*
@@ -524,7 +524,7 @@ y una reacción a lo que eligió quien juega. Sin tableros ni bestiario: los pon
 | 2 | *«Siguiente»*, sección a sección: `locations` → `confidants` → `npcs` → `bestiary` → `items` → `boards` → `quests` → `heroes` → `dialogues` → `plot` | Una por respuesta, reutilizando los nombres exactos de las anteriores |
 | 3 | Lees cada una y corriges lo que no te guste **antes** de seguir: un nombre cambiado tarde arrastra a todo lo que lo usaba | Reescribe la sección entera |
 | 4 | *«Ensambla»* | El paquete completo en **un solo** bloque JSON |
-| 5 | **Jugar sin conexión** → el gremio → **Tablón de campañas** → **Añadir una campaña**: eliges el archivo, o **Pegar el texto de una campaña** | — |
+| 5 | **Jugar en el Gremio** → el gremio → **Tablón de campañas** → **Añadir una campaña**: eliges el archivo, o **Pegar el texto de una campaña** | — |
 | 6 | El tablón la comprueba antes de guardarla. Si algo lo impide, **Copiar la lista para tu Gem** y se la pegas | Corrige solo eso y devuelve el paquete entero |
 | 7 | Cuando entra, su tarjeta sale en el tablón: se empieza pulsándola. Si la añades otra vez, se pone al día | — |
 

@@ -781,7 +781,7 @@ encuentro:
   enemigos:
     - { bicho: cabo, cuantos: 1, en: [[14,4]] }
     - { bicho: mercenario, cuantos: 2, en: [[12,6], [16,8]] }
-    - { bicho: ballestero, cuantos: 2, en: [[9,9], [15,10]] }
+    - { bicho: ballestero, cuantos: 2, en: [[9,9], [14,10]] }
   objetivo: { tipo: eliminate_all }
   meta: Romper la emboscada del Cierzo
   nota: "Acto 1. El camino va pegado al barranco: un buen empujón vale por dos golpes."
@@ -1264,7 +1264,7 @@ encuentro:
   acto: 2
   enemigos:
     - { bicho: ladron, cuantos: 3, en: [[12,6], [16,8], [9,9]] }
-    - { bicho: desertor, cuantos: 1, en: [[15,10]] }
+    - { bicho: desertor, cuantos: 1, en: [[14,10]] }
   objetivo: { tipo: eliminate_all }
   meta: Que el grano de Los Sauces llegue a Vadoancho
   nota: Encargo de Herminia Sauce. Los carros de grano bajan por la calzada, y en el tramo roto los esperan.

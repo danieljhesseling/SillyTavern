@@ -263,7 +263,8 @@ function readEffect(raw) {
     if ('milestone' in raw) return { kind: 'milestone', id: text(raw.milestone) };
     if ('give' in raw) return { kind: 'give', item: text(raw.give) };
     if ('take' in raw) return { kind: 'take', item: text(raw.take) };
-    if ('time' in raw) return { kind: 'time' };
+    // D-J66: `{"time": "night"}` es «hasta la noche»; sin decir hasta cuándo, un rato.
+    if ('time' in raw) return { kind: 'time', ...(/^(night|noche)$/.test(fold(raw.time)) ? { until: 'night' } : {}) };
     // D-J62, el modo guiado: a un tablero se entra (y adonde se viaja) por una opción de la charla.
     if ('board' in raw) return { kind: 'board', board: text(raw.board) };
     if ('go' in raw) return { kind: 'go', place: text(raw.go) };

@@ -48,6 +48,8 @@ import { deliverTakenContract } from './contracts.js';
 import { noteRollInWindow, offlineGame, postCombatNarration, postForModel, speakerFor } from './narration.js';
 import { brawlOf } from '../game-engine/combat/brawl.js';
 import { brawlTalk } from './brawl.js';
+import { easeAvoid, easeParley, outcomeChoice, prepFor } from '../game-engine/campaign/board-prep.js';
+import { noteSceneChoices, sceneChoices } from './greetings.js';
 
 /** @param {any} value @returns {string} */
 const text = (value) => String(value ?? '').trim();
@@ -177,6 +179,18 @@ function noteRolls(rolls, label) {
 }
 
 /**
+ * D-J66: la tirada de una ficha, con lo que la ha hecho más fácil: que se vea que hablar antes sirvió.
+ *
+ * @param {string} check
+ * @param {boolean} talking Si es de hablar.
+ * @param {import('../game-engine/campaign/board-prep.js').BoardPrep} prep
+ * @returns {string}
+ */
+function checkWithWhy(check, talking, prep) {
+    return check && talking && prep.talk > 0 ? `${check} (−${prep.talk}${prep.talkWhy ? `, ${prep.talkWhy}` : ''})` : check;
+}
+
+/**
  * Salir del tablero: la pelea se queda ahí, esperando.
  */
 function leaveBoard() {
@@ -190,12 +204,14 @@ function leaveBoard() {
  * ganado (el hito que lo pide se cumple). Sin botín.
  *
  * @param {string} how Cómo, para lo que el mundo recuerda.
- * @param {{contract?: boolean}} [options] Si el encargo de este tablero queda cumplido (echar a
- *   los contrabandistas hablando lo cumple; entregarse, no).
+ * @param {{contract?: boolean, talked?: boolean}} [options] Si el encargo de este tablero queda
+ *   cumplido (echar a los contrabandistas hablando lo cumple; entregarse, no), y si fue hablando.
  */
-function passBoard(how, { contract = true } = {}) {
+function passBoard(how, { contract = true, talked = false } = {}) {
     const board = currentBoardName;
     const place = currentLocationName;
+    // D-J66: antes de mover el hilo, para que la escena que se abre ya lo sepa.
+    if (talked) noteSceneChoices([outcomeChoice(board, 'hablado')]);
     recordBoardWon(place, board);
     noteDeed(`${how} en ${board || place}.`);
     notePlot({ kind: 'win', place, board });
@@ -222,7 +238,9 @@ export async function openAvoidChoice({ auto = false, onFight = null, quick = nu
     if (!board) return '';
     const placements = [...lastWaiting.placements];
     const foes = foesOf(placements);
-    const options = avoidFor(board, foes);
+    // D-J66: lo que se habló antes de venir hace más fácil hablar aquí.
+    const prep = prepFor(board, sceneChoices());
+    const options = easeAvoid(avoidFor(board, foes), prep);
     const hero = storyHero();
     const party = partyMembers.filter(m => !m.dead);
     // J7.4: si hay portavoz elegido, habla él.
@@ -245,7 +263,7 @@ export async function openAvoidChoice({ auto = false, onFight = null, quick = nu
             { id: 'pelear', label: 'Pelear', icon: 'fa-hand-fist', text: 'Empezar la pelea', win: 'Si ganáis, os lleváis lo que lleven' },
             // E7.2: la pelea fácil, resuelta de una vez con las reglas de siempre.
             ...(quick ? [{ id: 'rapido', label: 'Resolver rápido', icon: 'fa-forward-fast', text: 'Sois muy superiores: se pelea al instante, con las reglas de siempre', win: text(quick.said) }] : []),
-            ...chips.map(chip => ({ id: chip.id, label: chip.label, icon: chip.icon, text: chip.text, check: chip.check, who: chip.who, cost: chip.cost, win: chip.win, locked: chip.locked })),
+            ...chips.map(chip => ({ id: chip.id, label: chip.label, icon: chip.icon, text: chip.text, check: checkWithWhy(chip.check, options.find(o => o.id === chip.id)?.kind === 'hablar', prep), who: chip.who, cost: chip.cost, win: chip.win, locked: chip.locked })),
         ],
         pack: lastPack,
         town: currentLocationName,
@@ -298,7 +316,7 @@ export async function openAvoidChoice({ auto = false, onFight = null, quick = nu
     await postForModel(told.note, { show: told.show, ...(told.who && offlineGame() ? { speaker: told.who } : {}) })
         .catch(error => console.error('[salidas] no se pudo contar la salida', error));
     const kind = /** @type {keyof typeof AVOID_KINDS} */ (options.find(o => o.id === picked)?.kind ?? 'hablar');
-    if (done.passed) passBoard(`Pasasteis sin pelear (${AVOID_KINDS[kind]?.label.toLowerCase() ?? 'hablar'})`);
+    if (done.passed) passBoard(`Pasasteis sin pelear (${AVOID_KINDS[kind]?.label.toLowerCase() ?? 'hablar'})`, { talked: kind === 'hablar' });
     else leaveBoard();
     renderLocationMapsPreview();
     if (isShellOpen()) refreshGameShell();
@@ -344,7 +362,8 @@ export async function openParleyChoice() {
         return '';
     }
     const board = getActiveBoardContext().board;
-    const parley = readParley(board?.parley);
+    const prep = prepFor(board, sceneChoices());
+    const parley = easeParley(readParley(board?.parley), prep);
     const member = getCurrentActingMember();
     const hero = storyHero();
     const party = partyMembers.filter(m => !m.dead);
@@ -367,7 +386,7 @@ export async function openParleyChoice() {
         choices: [
             { id: 'seguir', label: 'Seguir peleando', icon: 'fa-hand-fist', text: 'Dejarlo estar', win: '' },
             ...view.chips.map(chip => ({
-                id: chip.id, label: chip.label, icon: chip.icon, text: chip.text, check: chip.check, who: chip.who, cost: chip.cost, win: chip.win,
+                id: chip.id, label: chip.label, icon: chip.icon, text: chip.text, check: checkWithWhy(chip.check, chip.id === 'convencer', prep), who: chip.who, cost: chip.cost, win: chip.win,
                 // Hablar gasta la acción de quien habla; rendirse, no.
                 locked: chip.locked || (chip.id !== 'entregarse' && !hasAction ? 'Ya has gastado la acción de este turno.' : ''),
             })),
@@ -418,6 +437,8 @@ export async function openParleyChoice() {
     }
     if (plan.end) {
         const passed = plan.passed;
+        // D-J66: ganada hablando, no a golpes: lo lee `endCombat`.
+        if (plan.end === 'victory') /** @type {any} */ (combatEncounter).talkedDown = true;
         const said = done.ends === 'captured' ? 'os habéis rendido.'
             : plan.end === 'victory' ? 'se van sin pelear más; el tablero es vuestro, sin botín de los que se van.'
                 : 'se van, pero esta pelea no cuenta como ganada.';
@@ -470,7 +491,8 @@ export function avoidOptionsHere() {
  * @returns {ReturnType<typeof readParley>}
  */
 export function parleyHere() {
-    return readParley(getActiveBoardContext().board?.parley);
+    const board = getActiveBoardContext().board;
+    return easeParley(readParley(board?.parley), prepFor(board, sceneChoices()));
 }
 
 /**

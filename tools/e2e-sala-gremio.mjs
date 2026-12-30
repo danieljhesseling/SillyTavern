@@ -4,7 +4,7 @@
  * J2.3 y J4.6 de wiki/ROADMAP_SIN_CONEXION.md), en un navegador de verdad contra un servidor propio
  * con un `--dataRoot` temporal, como `e2e-gremio.mjs`. Todo con el ratón: sin escribir órdenes.
  *
- *   título → Jugar sin conexión → tu personaje → en la prueba, la sala solo deja saltarla (D-J28)
+ *   título → Jugar en el Gremio → tu personaje → en la prueba, la sala solo deja saltarla (D-J28)
  *   → saltarla en el muelle no deja la pelea a la vista (J2.3) → la sala por partes: el cofre (oro
  *   y cosas), el patio (entrenar y subir de nivel), los edificios, los encargos, tus personajes,
  *   contratar, la memoria → dormir en el gremio guarda (J3.3) → dormir en la taberna guarda solo
@@ -254,8 +254,8 @@ try {
     }
     await page.waitForSelector('#game-shell', { timeout: 90000 });
 
-    // 1. Jugar sin conexión, con Mara.
-    const offline = page.locator('#game-shell .gs-menu-btn').filter({ hasText: 'Jugar sin conexión' });
+    // 1. Jugar en el Gremio, con Mara.
+    const offline = page.locator('#game-shell .gs-menu-btn').filter({ hasText: 'Jugar en el Gremio' });
     await until(async () => await offline.count() === 1, 30000);
     await offline.click();
     await page.waitForSelector('.hc-root', { timeout: 120000 });

@@ -3,7 +3,7 @@
  * J14.10 en el navegador: un romance entero, sin conexión y desde la portada, con el ratón.
  * Contra un servidor propio con un `--dataRoot` temporal, como `e2e-companeros.mjs`:
  *
- *   título → Jugar sin conexión → Iria (mujer) → saltar la prueba → contratar a Nella y a Gerd →
+ *   título → Jugar en el Gremio → Iria (mujer) → saltar la prueba → contratar a Nella y a Gerd →
  *   «Romance: Sí» en las opciones → con Gerd en vínculo 9, quedar (D-J63: «Pasar tiempo» y su
  *   saludo, «Pasar el rato»): el punto de inflexión, con su aviso y sin corazones; la respuesta
  *   íntima, y su «no» (su ficha no lo permite) → con Nella en vínculo 9: el punto de inflexión, y
@@ -407,8 +407,8 @@ try {
     }
     await page.waitForSelector('#game-shell', { timeout: 90000 });
 
-    // 1. Jugar sin conexión, con Iria (mujer), y saltar la prueba.
-    const offline = page.locator('#game-shell .gs-menu-btn').filter({ hasText: 'Jugar sin conexión' });
+    // 1. Jugar en el Gremio, con Iria (mujer), y saltar la prueba.
+    const offline = page.locator('#game-shell .gs-menu-btn').filter({ hasText: 'Jugar en el Gremio' });
     await until(async () => await offline.count() === 1, 30000);
     await offline.click();
     await page.waitForSelector('.hc-root', { timeout: 120000 });

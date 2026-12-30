@@ -20,6 +20,7 @@ import {
     HUB_IMPORTED_DIR, HUB_IMPORTED_LIST, readImportedList, importedListFile, withImportedRow, withoutImportedRow,
     importedForHub, withoutHubImported,
 } from './game-engine/campaign/hub.js';
+import { commanderOf, systemOn } from './game-engine/campaign/parked.js';
 import { readCampaignFile, importedCampaignId, importedPackFileName, importedCampaignRow } from './game-engine/campaign/campaign-import.js';
 import {
     HUB_HEROES_KEY, activeHero, hubHeroCards, readRestingHeroes, withResting, wakeFromRest, takenHeroNames,
@@ -2045,7 +2046,7 @@ function buildOfflineBlock(hubs) {
     return `
         <div class="hub-offline">
             <div class="hub-offline-text">
-                <div class="hub-offline-title"><i class="fa-solid fa-shield-halved"></i>Jugar sin conexión</div>
+                <div class="hub-offline-title"><i class="fa-solid fa-shield-halved"></i>Jugar en el Gremio</div>
                 <p class="hub-offline-sub">Tu personaje, un gremio y campañas escritas. Sin IA: lo cuenta el juego.</p>
             </div>
             <div class="hub-offline-actions">
@@ -2400,25 +2401,26 @@ async function adoptVeteran(worldName, data, hero) {
         str: vet.strength, dex: vet.dexterity, con: vet.constitution, int: vet.intelligence, wis: vet.wisdom, cha: vet.charisma,
         maxHp: vet.maxHp, ac: vet.armorClass, speed: vet.speed, abilities: Array.isArray(vet.abilities) ? vet.abilities : [],
     };
-    if (data.metadata?.commander) {
+    const commander = commanderOf(data.metadata);
+    if (commander) {
         entry.dndData.isBodyguard = true;
-        entry.dndData.commander = data.metadata.commander.name;
+        entry.dndData.commander = commander.name;
     }
     await saveWorldInfo(worldName, data, true);
     setPartyFromWorldEntries([entry], worldName);
     adoptVeteranGear({ items: vet.items, equippedItems: vet.equippedItems, perks: Array.isArray(vet.perks) ? vet.perks : [] });
-    if (data.metadata?.commander?.name) {
-        setUserName(data.metadata.commander.name, { toastPersonaNameChange: false });
+    if (commander?.name) {
+        setUserName(commander.name, { toastPersonaNameChange: false });
         if (chat_metadata) {
-            chat_metadata.commander = data.metadata.commander;
+            chat_metadata.commander = commander;
             chat_metadata.companyName = data.metadata.companyName;
             saveMetadata();
         }
     }
     toastr.success(`${vet.name} vuelve, a nivel ${vet.level}.`, 'Un veterano');
     const heroDesc = `${vet.name}, que viene de otra historia. ${String(vet.description ?? '')}`.trim();
-    if (data.metadata?.commander) {
-        return `Compañía "${data.metadata.commander.companyName}", fundada por ${data.metadata.commander.name} (${data.metadata.commander.backgroundLabel || 'Estratega'}). Guardaespaldas en vanguardia: ${heroDesc}`;
+    if (commander) {
+        return `Compañía "${commander.companyName}", fundada por ${commander.name} (${commander.backgroundLabel || 'Estratega'}). Guardaespaldas en vanguardia: ${heroDesc}`;
     }
     return heroDesc;
 }
@@ -2532,8 +2534,8 @@ export async function createStartingHero(worldName, { another = false } = {}) {
     })();
 
     // Paso 1 de 2: Si es una nueva compañía y no hay estratega definido aún, creamos al Estratega / Propietario
-    let strategist = data.metadata?.commander || null;
-    if (!another && existing.length === 0 && !strategist) {
+    let strategist = commanderOf(data.metadata);
+    if (systemOn('strategist') && !another && existing.length === 0 && !strategist) {
         const { openStrategistCreator } = await import('./game-engine/ui/strategist-creator.js');
         strategist = await openStrategistCreator({
             worldName,

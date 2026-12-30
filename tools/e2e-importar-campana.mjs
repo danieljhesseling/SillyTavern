@@ -3,7 +3,7 @@
  * J5.4 de ROADMAP_SIN_CONEXION: añadir una campaña al tablón del gremio desde un archivo.
  * Contra un servidor propio con un `--dataRoot` temporal, como `e2e-saltar-prueba.mjs`:
  *
- *   título → Jugar sin conexión → tu personaje → saltar la prueba → el tablón →
+ *   título → Jugar en el Gremio → tu personaje → saltar la prueba → el tablón →
  *   «Añadir una campaña» con un archivo que no es JSON: dice dónde falla →
  *   con un paquete con un mapa torcido (J5.3: sin tableros ya entra, los dibuja el juego): dice
  *   lo que dice el validador →
@@ -223,7 +223,7 @@ try {
     await page.waitForSelector('#game-shell', { timeout: 90000 });
 
     // 1. Al gremio: el personaje, y la prueba saltada, como quien ya sabe jugar.
-    const offline = page.locator('#game-shell .gs-menu-btn').filter({ hasText: 'Jugar sin conexión' });
+    const offline = page.locator('#game-shell .gs-menu-btn').filter({ hasText: 'Jugar en el Gremio' });
     await until(async () => await offline.count() === 1, 30000);
     await offline.click();
     await page.waitForSelector('.hc-root', { timeout: 120000 });

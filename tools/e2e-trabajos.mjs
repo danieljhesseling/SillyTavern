@@ -4,7 +4,7 @@
  * navegador de verdad contra un servidor propio con un `--dataRoot` temporal (como
  * `e2e-sala-gremio.mjs`). Todo con el ratón: sin escribir órdenes.
  *
- *   título → Jugar sin conexión → tu personaje → saltar la prueba en la sala → contratar a un
+ *   título → Jugar en el Gremio → tu personaje → saltar la prueba en la sala → contratar a un
  *   mercenario → por la mañana, la taberna dice que servir mesas es de tarde → la forja: viene el
  *   mercenario, la escena con Ramiro, en monedas → lo que te llevas (oro, aprecio, vínculo) y la
  *   tarde → servir mesas con la oreja puesta (un rumor) → de noche, las cartas: la apuesta, la
@@ -221,8 +221,8 @@ try {
     }
     await page.waitForSelector('#game-shell', { timeout: 90000 });
 
-    // 1. Jugar sin conexión, con Mara.
-    const offline = page.locator('#game-shell .gs-menu-btn').filter({ hasText: 'Jugar sin conexión' });
+    // 1. Jugar en el Gremio, con Mara.
+    const offline = page.locator('#game-shell .gs-menu-btn').filter({ hasText: 'Jugar en el Gremio' });
     await until(async () => await offline.count() === 1, 30000);
     await offline.click();
     await page.waitForSelector('.hc-root', { timeout: 120000 });

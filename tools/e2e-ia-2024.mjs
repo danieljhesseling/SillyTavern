@@ -3,7 +3,7 @@
  * La IA juega con las reglas de 2024 (tanda 12), en un navegador de verdad contra un servidor
  * propio con un `--dataRoot` temporal:
  *
- *   título → Jugar sin conexión → Nerea, guerrera → la bodega del gremio (se gana). Después, en el
+ *   título → Jugar en el Gremio → Nerea, guerrera → la bodega del gremio (se gana). Después, en el
  *   mismo tablero, peleas cortas contra enemigos puestos a mano, cada una con el dado fijado para
  *   que el enemigo haga lo de 2024 que toca, por el turno de siempre (`runCombatTurnLoop`):
  *
@@ -144,7 +144,7 @@ try {
         await page.click('.popup-button-ok');
     }
     await page.waitForSelector('#game-shell', { timeout: 120000 });
-    const offline = page.locator('#game-shell .gs-menu-btn').filter({ hasText: 'Jugar sin conexión' });
+    const offline = page.locator('#game-shell .gs-menu-btn').filter({ hasText: 'Jugar en el Gremio' });
     await until(async () => await offline.count() === 1, 60000);
     await offline.click();
     await page.waitForSelector('.hc-root', { timeout: 120000 });

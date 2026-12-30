@@ -3,7 +3,7 @@
  * La vuelta sin conexión de 1387, hasta uno de sus tres finales (J16.1 y J9.1 de
  * wiki/ROADMAP_SIN_CONEXION.md), contra un servidor propio con un `--dataRoot` temporal.
  *
- *   portada → «Jugar sin conexión» → Tessa → saltar la prueba → el tablón → 1387 → cada hito,
+ *   portada → «Jugar en el Gremio» → Tessa → saltar la prueba → el tablón → 1387 → cada hito,
  *   a clics (escenas, charlas, viajes, tableros, peleas, tiradas) → el final.
  *
  * La juega `tools/vuelta-bot.mjs`: mira la pantalla y pulsa lo que pulsaría quien juega, sin
@@ -229,7 +229,7 @@ try {
     number('El final', ending.title ? `${ending.title} (${ending.id})` : 'ninguno');
     number('Silencios en la vuelta sin modelo', bot.silences.length);
     number('Atascos (rescatados con un comando)', bot.blocks.length);
-    number('Tiempo de «Jugar sin conexión» a la primera decisión', bot.firstDecisionAt ? clock(bot.firstDecisionAt - clicked) : 'sin decidir');
+    number('Tiempo de «Jugar en el Gremio» a la primera decisión', bot.firstDecisionAt ? clock(bot.firstDecisionAt - clicked) : 'sin decidir');
     number('Días de campaña', v.day);
     number('Pasos (clics)', bot.steps.length);
     number('Peleas, escenas con decisión, sucesos, charlas, viajes y tiradas',

@@ -127,7 +127,11 @@ export function observe(page) {
                 // Dentro de un sitio solo si se ve: tras un tablero, la escena del sitio sigue en la
                 // página, tapada, y su «Volver» no se puede pulsar.
                 inside: seen(document.querySelector('#game-shell .gs-town-scene')) ? (document.querySelector('#game-shell .gs-town-scene')?.getAttribute('data-place') || '') : '',
-                acts: [...document.querySelectorAll('#game-shell .gs-town-act')].filter(seen).map(b => ({ id: b.getAttribute('data-action') || '', text: said(b).slice(0, 80), off: Boolean(/** @type {HTMLButtonElement} */ (b).disabled) })),
+                // También las de las pestañas cerradas del sitio: quien juega las ve al abrir la suya.
+                acts: [...document.querySelectorAll('#game-shell .gs-town-scene [data-action]')].filter(b => seen(b) || seen(b.closest('.gs-town-scene'))).map(b => ({
+                    id: b.getAttribute('data-action') || '', text: said(b).slice(0, 80),
+                    off: Boolean(/** @type {HTMLButtonElement} */ (b).disabled) || b.getAttribute('aria-disabled') === 'true',
+                })),
             },
             places: [...document.querySelectorAll('#game-shell .gs-place')].filter(seen).map(p => ({
                 name: said(p.querySelector('.gs-place-name')), note: said(p).slice(0, 160), off: Boolean(/** @type {HTMLButtonElement} */ (p).disabled),
@@ -426,12 +430,12 @@ export function createBot(page, { fast = true, log = console.log, prefer = [] } 
      */
     const pickOption = (/** @type {any[]} */ options, exit = '') => {
         const free = options.filter(o => !o.locked);
-        const fight = exitPick(exit, free);
-        if (fight) return fight;
         for (const want of prefer) {
             const hit = free.find(o => o.id === want || plain(o.text).includes(plain(want)));
             if (hit) return hit;
         }
+        const fight = exitPick(exit, free);
+        if (fight) return fight;
         // Quien juega con cabeza no amenaza ni ataca de primeras: lo que no lo dice, antes.
         return free.find(o => !/amenaz|atac|desenvain|mano a la espada|pegar/i.test(o.text)) ?? free[0];
     };
@@ -1029,6 +1033,18 @@ export function createBot(page, { fast = true, log = console.log, prefer = [] } 
     };
 
     /**
+     * Abrir la pestaña del sitio («Tu gente», «Alojamiento y mesa»…) donde está ese botón.
+     *
+     * @param {string} id
+     */
+    const openActTab = (id) => page.evaluate((wanted) => {
+        const button = document.querySelector(`#game-shell .gs-town-scene [data-action="${CSS.escape(wanted)}"]`);
+        const pane = button?.closest('.gs-submenu-pane');
+        if (!pane || pane.classList.contains('active')) return;
+        /** @type {HTMLElement|null} */ (document.getElementById(pane.id.replace(/^sub-/, 'tab-')))?.click();
+    }, id).catch(() => {});
+
+    /**
      * D-J62: lo del gremio (saltar la prueba, el tablón, contratar) está dentro de la Casa del Gremio.
      * Un paso hacia ello: salir del sitio abierto, entrar en la sala, pulsarlo.
      *
@@ -1046,7 +1062,8 @@ export function createBot(page, { fast = true, log = console.log, prefer = [] } 
             return act(v, 'entrar en la Casa del Gremio', () => press(page.locator('#game-shell .gs-town-place[data-place="gremio"]')), { module: 'town-scene.js' });
         }
         if (!v.town.acts.some((/** @type {any} */ a) => a.id === id && !a.off)) return false;
-        return act(v, what, () => press(page.locator(`#game-shell .gs-town-scene .gs-town-act[data-action="${id}"]`)), { module: 'guild-hall.js' });
+        await openActTab(id);
+        return act(v, what, () => press(page.locator(`#game-shell .gs-town-scene [data-action="${id}"]`)), { module: 'guild-hall.js' });
     };
 
     /**
@@ -1138,7 +1155,7 @@ export function createBot(page, { fast = true, log = console.log, prefer = [] } 
         const why = restNeed(v);
         // Los botones de la posada y de «Descansar»: dentro de un sitio del pueblo (`gs-town-act`)
         // o en la columna «Aquí mismo» de la pantalla del sitio (`gs-service-btn`).
-        const town = (/** @type {string} */ id) => page.locator(`#game-shell :is(.gs-town-act, .gs-service-btn)[data-action="${id}"]:not([disabled]):visible`);
+        const town = (/** @type {string} */ id) => page.locator(`#game-shell :is(.gs-town-scene [data-action="${id}"], .gs-service-btn[data-action="${id}"]):not([disabled]):not([aria-disabled="true"]):visible`);
         const rested = async (/** @type {string} */ what, /** @type {any} */ button, /** @type {string} */ module) => {
             counts.rests++;
             markDecision();
@@ -1152,6 +1169,7 @@ export function createBot(page, { fast = true, log = console.log, prefer = [] } 
         const beds = [['inn-room', 'dormir en una habitación'], ['inn-meal', 'comer caliente'], ['chip:camp', 'acampar'], ['clock:long', 'descanso largo'],
             ['inn-common', 'dormir en la sala común'], ...(v.tired >= 2 ? [] : [['clock:short', 'descanso corto']])];
         for (const [id, what] of beds) {
+            if (v.town.inside) await openActTab(id);
             if (await town(id).count() > 0) return rested(what, town(id), id.startsWith('inn-') ? 'town.js (posada)' : 'game-shell.js (Descansar)');
         }
         if (v.town.inside) return back();
@@ -1259,7 +1277,7 @@ export function createBot(page, { fast = true, log = console.log, prefer = [] } 
             if (await storyStep(v, (s) => s.kind === 'talk' && plain(s.id) === plain(`story:talk:${t.npc}`), `hablar con ${t.npc} (lo que pide la historia)`)) { counts.talks++; return true; }
             if (await tapChip(v, talk, `hablar con ${t.npc}`, 'action-chips.js')) { counts.talks++; return true; }
             if (v.town.inside) {
-                const act2 = page.locator('#game-shell .gs-town-act:visible').filter({ hasText: talk });
+                const act2 = page.locator('#game-shell .gs-town-scene [data-action]:visible').filter({ hasText: talk });
                 if (await act2.count() > 0) { counts.talks++; return act(v, `hablar con ${t.npc} (en el sitio)`, () => press(act2), { module: 'town-scene.js' }); }
                 return act(v, 'volver al pueblo', () => press(page.locator('#game-shell .gs-town-back')), { module: 'town-scene.js' });
             }
@@ -1315,7 +1333,7 @@ export function createBot(page, { fast = true, log = console.log, prefer = [] } 
             const hit = TAG.exec(seen);
             if (hit) odd('crudo', seen.slice(Math.max(0, hit.index - 20), hit.index + 60), `se lee «${seen.slice(Math.max(0, hit.index - 20), hit.index + 140)}»`);
         }
-        // La portada («Dnd Master», Jugar sin conexión…) a la vista con una partida ya empezada: al
+        // La portada («Dnd Master», Jugar en el Gremio…) a la vista con una partida ya empezada: al
         // cargar una campaña desde el tablón se veía un momento.
         if (v.scene === 'title' && v.world && v.menu.length > 0) {
             odd('portada', v.world, `se ve la portada (${v.menu.slice(0, 3).join(', ')}…) con la partida ya empezada (${v.world})`);
@@ -1484,8 +1502,8 @@ export async function runCampaign(bot, { pack, stop, maxSteps = 900, log = conso
 }
 
 /**
- * Desde la portada: «Jugar sin conexión» y el personaje, a clics. Devuelve cuándo se pulsó
- * «Jugar sin conexión», para medir cuánto se tarda en la primera decisión.
+ * Desde la portada: «Jugar en el Gremio» y el personaje, a clics. Devuelve cuándo se pulsó
+ * «Jugar en el Gremio», para medir cuánto se tarda en la primera decisión.
  *
  * @param {any} page
  * @param {{name: string, gender?: string, race?: string, klass?: string}} hero
@@ -1496,7 +1514,7 @@ export async function startOffline(page, { name, gender = 'Mujer', race = 'Human
         await page.click('.popup-button-ok');
     }
     await page.waitForSelector('#game-shell', { timeout: 90000 });
-    const offline = page.locator('#game-shell .gs-menu-btn').filter({ hasText: 'Jugar sin conexión' });
+    const offline = page.locator('#game-shell .gs-menu-btn').filter({ hasText: 'Jugar en el Gremio' });
     await offline.waitFor({ state: 'visible', timeout: 30000 });
     const clicked = Date.now();
     await offline.click();
@@ -1529,29 +1547,12 @@ export async function startOffline(page, { name, gender = 'Mujer', race = 'Human
  * @param {{guildPack: any, tries?: number}} input El paquete del gremio (lo que pide su muelle).
  * @returns {Promise<boolean>}
  */
-export async function skipTrial(bot, { guildPack, tries = 120 }) {
-    const goals = boardGoalsFromPack(guildPack);
-    let v = await bot.observe();
-    for (let i = 0; i < tries && !v.done.includes('la-prueba'); i++) {
-        v = await bot.observe();
-        if (await bot.handleLayer(v)) continue;
-        if (v.fight) {
-            await bot.fightTurn(v, goals.get(v.board) ?? null);
-            continue;
-        }
-        if (v.board && v.start.length > 0) {
-            await bot.confirmStart(v);
-            continue;
-        }
-        if (await bot.tapChip(v, /^Saltar la prueba$/, 'saltar la prueba', 'hub.js')) continue;
-        // D-J62: con el modo guiado, «Saltar la prueba» está en la Casa del Gremio, fuera del tablero.
-        if (v.board && !v.fight && await bot.tapChip(v, /^Salir del tablero$/, 'salir del tablero', 'action-chips.js')) continue;
-        if (await bot.hallAct(v, 'hub-skip', 'saltar la prueba (en la Casa del Gremio)')) continue;
-        if (await bot.tapChip(v, /^Iniciar combate/, 'iniciar el combate', 'action-chips.js')) continue;
-        if (v.scene === 'dialogue' && v.vn.next) await bot.act(v, '«Continuar»', () => bot.press(bot.chip(/^Continuar$/)));
-        else await bot.page.waitForTimeout(300);
-    }
-    return v.done.includes('la-prueba');
+export async function skipTrial(bot, { guildPack, tries = 250 }) {
+    // Con el prólogo corto, jugarlo entero cuesta lo mismo que buscar el botón de saltárselo.
+    const run = await runCampaign(bot, {
+        pack: guildPack, stop: (/** @type {any} */ v) => v.done.includes('la-prueba'), maxSteps: tries, log: () => {},
+    });
+    return Boolean(run.reached) || (await bot.observe()).done.includes('la-prueba');
 }
 
 /**

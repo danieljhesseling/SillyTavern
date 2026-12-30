@@ -4,7 +4,7 @@
  * propio con un `--dataRoot` temporal, como `e2e-gremio.mjs`. Pantalla de teléfono (390 × 844),
  * con toques y sin pulsar ninguna tecla:
  *
- *   título → Jugar sin conexión → tu personaje (y el selector de clase) → la novela visual,
+ *   título → Jugar en el Gremio → tu personaje (y el selector de clase) → la novela visual,
  *   sin caja de escribir ni pestañas (J18.7, J18.8) → la pausa y las opciones con su botón →
  *   la ficha → el registro → la primera pelea (el ratero del muelle, J2.1), a toques → hablar
  *   con Tomás → «Continuar» al tablero y su botón al pueblo → contratar → el tablón → Strahd →
@@ -441,7 +441,7 @@ try {
         selectors.cache >= selectors.clicks && selectors.cache > 50, JSON.stringify(selectors));
 
     // 1. El título.
-    const offline = page.locator('#game-shell .gs-menu-btn').filter({ hasText: 'Jugar sin conexión' });
+    const offline = page.locator('#game-shell .gs-menu-btn').filter({ hasText: 'Jugar en el Gremio' });
     await until(async () => await offline.count() === 1, 30000);
     await look('titulo');
 

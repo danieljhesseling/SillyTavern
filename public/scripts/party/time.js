@@ -21,6 +21,7 @@ import { describeSeason } from '../game-engine/world/seasons.js';
 import { coolDown, readWanted } from '../game-engine/campaign/crime.js';
 import { healInjuries, readInjuries, setInjury } from '../game-engine/rules/injuries.js';
 import { tickNeeds, exhaustionInjury, describeNeeds, LETHAL_EXHAUSTION } from '../game-engine/rules/needs.js';
+import { systemOn } from '../game-engine/campaign/parked.js';
 import { describeSurvival } from '../game-engine/rules/mortality.js';
 import { stagesFor, keepOn, hasLetter, describeMode as describeGameMode } from '../game-engine/rules/modes.js';
 import { weeklyBill, settleWeek, describeBill } from '../game-engine/rules/upkeep.js';
@@ -478,6 +479,23 @@ function passNeeds(days) {
 
     // Sistema rico de supervivencia (termorregulación, vitales y producción de campamento).
     tickPartySurvival(hours, { sheltered, runProduction: true });
+
+    // D-J65: aparcada la supervivencia, tampoco cuenta el hambre de siempre; y el agotamiento que
+    // arrastrara una partida de antes se quita, que ya no habría forma de curarlo.
+    if (!systemOn('survival')) {
+        let rested = false;
+        for (const member of partyMembers) {
+            if (member.dead || !readInjuries(member).some(i => i?.id === 'exhaustion')) continue;
+            const patch = setInjury(member, null, 'exhaustion');
+            member.injuries = patch.injuries;
+            member.baseStats = patch.baseStats;
+            Object.assign(member, patch.stats);
+            member.needs = {};
+            rested = true;
+        }
+        if (rested) savePartyState();
+        return;
+    }
 
     /** @type {string[]} */
     const said = [];

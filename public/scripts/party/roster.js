@@ -15,6 +15,7 @@ import { getDefaultDndData, migratePartyMember, createItem, normalizeDndEntityTy
 import { escapeHtml } from '../utils.js';
 import { resolveEntryMapPosition } from './positions.js';
 import { settleCarried, hubRoster } from '../game-engine/campaign/hub.js';
+import { commanderOf } from '../game-engine/campaign/parked.js';
 import { isShellOpen, refreshGameShell } from '../game-engine/ui/shell/game-shell.js';
 import { currentLocationName, partyMembers, setPartyMembers } from './state.js';
 import { openPartyMemberModal } from './sheet.js';
@@ -112,7 +113,7 @@ export function loadPartyForChat() {
             delete chat_metadata.persona;
         }
         // Restore party leader as active speaker
-        const speaker = chat_metadata?.commander?.name || partyMembers[0].name;
+        const speaker = commanderOf(chat_metadata)?.name || partyMembers[0].name;
         console.log('Restoring active chat speaker to', speaker);
         setUserName(speaker, { toastPersonaNameChange: false });
     } else {
@@ -419,7 +420,7 @@ export function setPartyFromWorldEntries(entries, worldName = null) {
     savePartyState();
     console.log('setPartyFromWorldEntries built partyMembers', { partyMembers });
     // Set active chat speaker: Estratega si existe, o el primer miembro del grupo
-    const commanderName = chat_metadata?.commander?.name;
+    const commanderName = commanderOf(chat_metadata)?.name;
     const speaker = commanderName || (partyMembers.length > 0 ? partyMembers[0].name : '');
     if (speaker) {
         console.log('Setting active chat speaker to', speaker);
@@ -661,7 +662,7 @@ export function adoptCarriedParty(carried, { worldName, uids = {}, atStart = fal
     if (atStart) placePartyAtStart(getActiveBoardContext().board);
     savePartyState();
     renderPartyMembers();
-    const speaker = chat_metadata?.commander?.name || (partyMembers[0] ? partyMembers[0].name : '');
+    const speaker = commanderOf(chat_metadata)?.name || (partyMembers[0] ? partyMembers[0].name : '');
     if (speaker) setUserName(speaker, { toastPersonaNameChange: false });
     if (isShellOpen()) refreshGameShell();
 }

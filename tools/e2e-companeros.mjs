@@ -4,7 +4,7 @@
  * J14.7, J14.8, J13.5, J7.4, J14.9 y J7.2). Contra un servidor propio con un `--dataRoot`
  * temporal, como `e2e-gente.mjs`:
  *
- *   título → Jugar sin conexión → tu personaje → saltar la prueba → contratar a Gerd y a Nella →
+ *   título → Jugar en el Gremio → tu personaje → saltar la prueba → contratar a Gerd y a Nella →
  *   dormir en la posada de Puerto Alba varias noches: alguien llega, una ronda, una charla de
  *   pareja con los dos retratos (J14.7, J14.8) → «Grupo» → «Formación y papeles»: Nella delante
  *   y de vigía (J7.4) → viajar: el vigía del camino es Nella, y alguien dice algo por el camino
@@ -332,8 +332,8 @@ try {
     }
     await page.waitForSelector('#game-shell', { timeout: 90000 });
 
-    // 1. Jugar sin conexión, con Iria, y saltar la prueba.
-    const offline = page.locator('#game-shell .gs-menu-btn').filter({ hasText: 'Jugar sin conexión' });
+    // 1. Jugar en el Gremio, con Iria, y saltar la prueba.
+    const offline = page.locator('#game-shell .gs-menu-btn').filter({ hasText: 'Jugar en el Gremio' });
     await until(async () => await offline.count() === 1, 30000);
     await offline.click();
     await page.waitForSelector('.hc-root', { timeout: 120000 });

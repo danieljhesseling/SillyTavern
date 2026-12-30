@@ -49,6 +49,7 @@ import {
     foundPartyOutpost, openSurvivalHubPanel, readPartySurvival, savePartySurvival,
     survivalCampProtection, tickPartySurvival,
 } from './survival.js';
+import { systemOn } from '../game-engine/campaign/parked.js';
 import { startCombat } from './combat-flow.js';
 import { postCombatNarration, syncSceneAudio } from './narration.js';
 import { getPlot } from './plot.js';
@@ -523,7 +524,7 @@ export async function openOverworldMap() {
  */
 export async function openWorldMap(options = {}) {
     if (!chat_metadata) return;
-    if (!options.forceNodeMap && isFreeWorldMode()) {
+    if (!options.forceNodeMap && isFreeWorldMode() && systemOn('overworld')) {
         await openOverworldMap();
         return;
     }
@@ -541,7 +542,7 @@ export async function openWorldMap(options = {}) {
     const stepTo = (/** @type {string} */ name) => goes.find(step => String(step.place).toLowerCase() === String(name).toLowerCase()) ?? null;
     const result = await openCampaignMap({
         ...(guided ? { canTravel: (/** @type {string} */ name) => Boolean(stepTo(name)) } : {}),
-        ...(!inPrologue ? { onOpenOverworld: () => {} } : {}),
+        ...(!inPrologue && systemOn('overworld') ? { onOpenOverworld: () => {} } : {}),
         model,
         title: mapTitle(),
         pack: lastPack,

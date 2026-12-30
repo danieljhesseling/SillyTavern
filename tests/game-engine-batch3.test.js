@@ -97,10 +97,12 @@ describe('el grupo', () => {
 
 describe('prisioneros', () => {
     test('7: se toman, se interrogan una vez, se entregan donde hay autoridad', () => {
-        let list = takePrisoners(null, ['Lobo 1'], { day: 3, place: 'El Pueblo' });
+        let list = takePrisoners(null, ['Bandido 1', 'Lobo 1'], { day: 3, place: 'El Pueblo' });
+        // Un lobo no se rinde ni se interroga: solo se toma a quien puede hablar.
+        expect(list.map(p => p.name)).toEqual(['Bandido 1']);
         const id = list[0].id;
         let chips = prisonerChips(list, { authority: false });
-        expect(chips.map(c => c.label)).toEqual(['Interrogar a Lobo 1', 'Soltar a Lobo 1']);
+        expect(chips.map(c => c.label)).toEqual(['Interrogar a Bandido 1', 'Soltar a Bandido 1']);
         list = dealWith(list, id, 'ask').prisoners;
         chips = prisonerChips(list, { authority: true });
         expect(chips.map(c => c.command)).toEqual([`/prisionero entregar ${id}`, `/prisionero soltar ${id}`]);

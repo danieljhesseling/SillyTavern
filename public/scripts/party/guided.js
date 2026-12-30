@@ -22,11 +22,12 @@ import { chat_metadata } from '../../script.js';
 import { getCurrentWorldLocationMaps } from '../world-info.js';
 import { guidedOn, storySteps, boardOnArrival, boardsByTalk } from '../game-engine/campaign/guided-mode.js';
 import { readPlotState } from '../game-engine/campaign/plot.js';
+import { readDialogueMemory } from '../game-engine/campaign/dialogues.js';
 import { normalizeObjectives } from '../game-engine/campaign/scenarios.js';
 import { reachFrom } from '../game-engine/world/travel.js';
 import { isShellOpen, refreshGameShell } from '../game-engine/ui/shell/game-shell.js';
 import { shownName } from '../game-engine/ui/shown-names.js';
-import { OBJECTIVE_LEFT_KEY, PLOT_STATE_KEY, RUMORS_HEARD_KEY, TAKEN_KEY, VISITED_KEY } from './keys.js';
+import { DIALOGUE_MEMORY_KEY, OBJECTIVE_LEFT_KEY, PLOT_SCENES_PLAYED_KEY, PLOT_STATE_KEY, RUMORS_HEARD_KEY, TAKEN_KEY, VISITED_KEY } from './keys.js';
 import { combatEncounter, currentBoardName, currentLocationName } from './state.js';
 import { currentSeason, getLocationBoards, lastDialogues, lastRumors, lastWorldNpcs, travelLocations } from './world.js';
 import { friendlyFactions } from './factions.js';
@@ -81,6 +82,23 @@ function rumorLeads() {
 }
 
 /**
+ * Los tableros a los que llevará una conversación que aún no se ha tenido.
+ *
+ * @param {any[]} milestones
+ * @returns {string[]}
+ */
+function boardsStillToTalk(milestones) {
+    const played = new Set((Array.isArray(chat_metadata?.[PLOT_SCENES_PLAYED_KEY]) ? chat_metadata[PLOT_SCENES_PLAYED_KEY] : []).map(String));
+    const memory = readDialogueMemory(chat_metadata?.[DIALOGUE_MEMORY_KEY]);
+    const taken = (/** @type {any} */ dialogue) => (dialogue?.nodes ?? []).flatMap((/** @type {any} */ n) => n.options ?? [])
+        .some((/** @type {any} */ o) => !o.repeat && (memory[dialogue.id]?.chosen ?? []).includes(o.id) && boardsByTalk(o).length > 0);
+    return [
+        ...boardsByTalk(lastDialogues.filter(dialogue => !taken(dialogue))),
+        ...boardsByTalk(milestones.filter(m => !played.has(String(m?.id)))),
+    ];
+}
+
+/**
  * Lo que `storySteps` necesita de la partida de ahora.
  *
  * @returns {Parameters<typeof storySteps>[0]}
@@ -108,7 +126,9 @@ function storyInput() {
         // Los tableros a los que ya lleva una conversación escrita (la de Brunilda, a la bodega): a
         // esos se entra hablando, no con un botón. Con las ventanas de historia apagadas no se ven
         // esas conversaciones, y entonces sí sale el botón.
-        talked: storyWindowsOn() ? [...boardsByTalk(lastDialogues), ...boardsByTalk(plot?.milestones ?? [])] : [],
+        // Solo mientras esa conversación esté por tener: si ya pasó (y se salió del tablero, o se
+        // cerró sin ir), el botón es la única forma de volver; sin él, la historia se quedaba parada.
+        talked: storyWindowsOn() ? boardsStillToTalk(plot?.milestones ?? []) : [],
         // J13.7: «Hablar con el posadero» hasta que se presente.
         called: (name) => shownName(name, 'el'),
         // El pueblo de donde se sale: el primer sitio de la partida (el del gremio, o donde empieza la campaña).

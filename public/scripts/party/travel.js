@@ -539,7 +539,8 @@ export function neighbourPlaces() {
  * @returns {Promise<string|false>} El ritmo elegido (`'esperar'` para aguardar al alba), o `false` si no se va.
  */
 export async function askBeforeTravelling(plan) {
-    const duration = routeTimeLabel(plan);
+    // «1 franja» es cómo lo cuenta el motor; a quien juega se le dice en cristiano.
+    const duration = Number(plan.franjas) === 1 ? 'Un rato' : routeTimeLabel(plan);
     const por = plan.legs.length > 1
         ? `Se pasa por ${plan.legs.slice(0, -1).join(', ')}.`
         : 'Se va directo.';
@@ -833,7 +834,10 @@ export async function travelWithTime(name, options = {}) {
         })
         : [];
 
-    const events = sailing ? [] : travelEvents({
+    // D-J66: ir de un barrio a otro (un rato, dentro de la bahía) no es un viaje: nadie os corta el
+    // paso ni os vende nada. Entre una escena y la siguiente, lo que toca es llegar.
+    const stroll = Number(plan.franjas) === 1;
+    const events = sailing || stroll ? [] : travelEvents({
         days: plan.days,
         table: table.length > 0 ? table : DEFAULT_TRAVEL_EVENTS,
         biome,
@@ -842,7 +846,7 @@ export async function travelWithTime(name, options = {}) {
     });
 
     // Quien os tiene ganas y manda por donde pasais os para: peaje, o rodeo.
-    const trouble = sailing ? null : roadTrouble({ factions: getCurrentWorldFactions(), places: plan.legs, purse: partyPurse() });
+    const trouble = sailing || stroll ? null : roadTrouble({ factions: getCurrentWorldFactions(), places: plan.legs, purse: partyPurse() });
     if (trouble?.toll) payFromParty(trouble.toll);
     if (trouble) {
         events.push({ day: 1, id: `peaje_${trouble.faction}`, name: trouble.name, note: trouble.note, days: trouble.days, climate: '' });
@@ -883,12 +887,12 @@ export async function travelWithTime(name, options = {}) {
         })
         : { played: [], tired: false };
     // Ideas 88 y 92: cazarrecompensas o un mercader, si hay a quien preguntar.
-    if (options.confirm && !sailing) {
+    if (options.confirm && !sailing && !stroll) {
         const met = await meetOnTheRoad(random, cards.played.includes('mercader'));
         if (met) trip.push(met);
     }
     // Idea 71: una parada por el camino, con el azar del viaje.
-    const stop = roadStop({ days: plan.days, random });
+    const stop = stroll ? null : roadStop({ days: plan.days, random });
 
     // Un atajo resta y una tormenta suma, pero un viaje nunca dura menos de un dia:
     // llegar antes de salir no lo cuenta nadie.
@@ -1162,7 +1166,7 @@ export async function travelWithTime(name, options = {}) {
     // como mucho por viaje, y no siempre.
     if (!sayRoadLine('viaje')) sayRoadLine('llegada', match.name);
     // Z4: lo que hubo que decidir por el camino, y lo que espera al llegar (o lo que vuelve).
-    playSucesos('viaje', { destino: match.name, sitio: previousPlace || match.name, tiempo: String(weather[weather.length - 1] ?? ''), bioma: biome }, total);
+    if (!stroll) playSucesos('viaje', { destino: match.name, sitio: previousPlace || match.name, tiempo: String(weather[weather.length - 1] ?? ''), bioma: biome }, total);
     playSucesos('llegada', { sitio: match.name });
     // J14.1: al llegar (o de lo que pasó por el camino), a veces alguien del grupo tiene algo que decir.
     afterArrival();

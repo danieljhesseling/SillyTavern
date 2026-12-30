@@ -33,11 +33,14 @@ import { isShellOpen, refreshGameShell } from '../game-engine/ui/shell/game-shel
 import { relieve } from '../game-engine/rules/needs.js';
 import { SURVIVAL_STATE_KEY, CLIMATE_KEY, SKILL_MASTERY_KEY, GUILD_PROGRESSION_KEY } from './keys.js';
 import { recordNoticeProgress } from '../game-engine/campaign/notice-board.js';
+import { systemOn } from '../game-engine/campaign/parked.js';
 import { combatEncounter, currentBoardName, currentLocationName, partyMembers } from './state.js';
 import { currentPet } from './pet.js';
 import { hereLocation, currentSeason, weatherHere, seedOfWorld } from './world.js';
 import { campaignDay, getCurrentSlotLabel, spendDayPart } from './time.js';
 import { postCombatNarration } from './narration.js';
+import { currentSurvival } from './modes.js';
+import { applyFall } from './combat-flow.js';
 import { savePartyState, renderPartyMembers } from './roster.js';
 import { rollDiceDetailed } from './combat-rules.js';
 
@@ -112,6 +115,12 @@ export function survivalStatusSummary() {
  * Bonificaciones de las estaciones del campamento y vigilantes para `party/travel.js`.
  */
 export function survivalCampProtection() {
+    if (!systemOn('survival')) {
+        return {
+            hasFire: false, hasShelter: false, hasPalisade: false, extraWarmth: 0, riskFactor: 1.0,
+            watchBonus: 0, tamedCarryBonus: 0, tamedTravelBonus: 0,
+        };
+    }
     const state = readPartySurvival();
     const hasFire = state.stations.includes('hoguera');
     const hasShelter = state.stations.includes('refugio');
@@ -183,10 +192,15 @@ export function curePartyBiomeAilment(memberId, ailmentId) {
 /**
  * Avanza vitales, temperatura y opcionalmente la producción pasiva del campamento.
  *
+ * Aparcado (`parked.js`), nada. Encendido, solo cuenta donde la campaña pide pasar hambre y sed
+ * (`survival.needs`), y quien llega a cero **cae** por la misma puerta que en un combate: antes
+ * lo mataba aquí mismo, y dormir tres noches seguidas acababa con el grupo entero.
+ *
  * @param {number} hours
  * @param {{sheltered?: boolean, runProduction?: boolean}} [options]
  */
 export function tickPartySurvival(hours, options = {}) {
+    if (!systemOn('survival') || !currentSurvival()?.needs) return;
     if (!chat_metadata || hours <= 0) return;
     let state = readPartySurvival();
     const biome = currentBiome();
@@ -217,13 +231,13 @@ export function tickPartySurvival(hours, options = {}) {
             member.hp = Math.max(0, (Number(member.hp) || 0) - tick.damage);
             partyChanged = true;
             if (member.hp <= 0 && !member.dead) {
-                member.dead = true;
                 const causeText = tick.damageCauses?.length > 0 ? tick.damageCauses.join(' y ') : 'agotamiento extremo';
-                const deathLine = `${member.name} muere por ${causeText}.`;
-                postCombatNarration(`💀 [SUPERVIVENCIA] ${deathLine}`);
+                const fallLine = `${member.name} cae por ${causeText}.`;
+                postCombatNarration(`💀 [SUPERVIVENCIA] ${fallLine}`);
                 if (typeof toastr !== 'undefined' && toastr?.error) {
-                    toastr.error(deathLine, 'Muerte por supervivencia', { timeOut: 9000 });
+                    toastr.error(fallLine, 'Sin fuerzas', { timeOut: 9000 });
                 }
+                applyFall(member, /hipotermia/.test(causeText) ? 'frio' : '');
             }
         }
         alerts.push(...tick.alerts);
@@ -280,6 +294,15 @@ export function tickPartySurvival(hours, options = {}) {
  */
 export function feedPartyFromTavern({ hunger = 80, thirst = 80 } = {}) {
     if (!chat_metadata) return;
+    for (const m of partyMembers) {
+        if (!m || m.dead) continue;
+        m.needs = relieve(m, 'ate');
+        m.needs = relieve(m, 'drank');
+    }
+    if (!systemOn('survival')) {
+        savePartyState();
+        return;
+    }
     const state = readPartySurvival();
     for (const m of partyMembers) {
         if (!m || m.dead) continue;
@@ -290,8 +313,6 @@ export function feedPartyFromTavern({ hunger = 80, thirst = 80 } = {}) {
             hunger: Math.min(100, Math.max(cur.hunger, hunger)),
             thirst: Math.min(100, Math.max(cur.thirst, thirst)),
         };
-        m.needs = relieve(m, 'ate');
-        m.needs = relieve(m, 'drank');
     }
     savePartySurvival(state);
     savePartyState();
@@ -304,6 +325,8 @@ export function feedPartyFromTavern({ hunger = 80, thirst = 80 } = {}) {
  * @param {{sheltered?: boolean}} [options]
  */
 export function recoverPartySleep(hours = 8, options = {}) {
+    // Con el sueño de siempre (`rules/needs.js`) ya se cuenta en `campaign.rest`.
+    if (!systemOn('survival')) return;
     const state = readPartySurvival();
     const sheltered = options.sheltered ?? isShelteredNow();
     for (const m of partyMembers) {
@@ -311,7 +334,8 @@ export function recoverPartySleep(hours = 8, options = {}) {
         const id = String(m.id);
         const rec = applySleepRecovery({ vitals: state.vitals[id], hours, sheltered, campStations: state.stations, member: m });
         state.vitals[id] = rec.vitals;
-        m.needs = relieve(m, 'slept');
+        // Una cabezada no es una noche.
+        if (hours >= 6) m.needs = relieve(m, 'slept');
     }
     savePartySurvival(state);
     savePartyState();
@@ -325,7 +349,7 @@ export function recoverPartySleep(hours = 8, options = {}) {
  * @returns {string}
  */
 export function recordBeastHarvest(enemy, random) {
-    if (!chat_metadata) return '';
+    if (!chat_metadata || !systemOn('survival')) return '';
     const gained = harvestEnemyResources(enemy, random);
     if (Object.keys(gained).length === 0) return '';
     const state = readPartySurvival();
@@ -345,7 +369,7 @@ export function recordBeastHarvest(enemy, random) {
  * @param {boolean} success
  */
 export function rewardForageResources(success) {
-    if (!chat_metadata) return;
+    if (!chat_metadata || !systemOn('survival')) return;
     const state = readPartySurvival();
     const delta = success ? { bayas: 2, agua_pura: 2, hierbas: 1 } : { agua_pura: 1 };
     state.resources = addResources(state.resources, delta);
@@ -370,6 +394,10 @@ export function rewardForageResources(success) {
  * @param {string} [initialTab]
  */
 export async function openSurvivalHubPanel(initialTab = 'estado') {
+    if (!systemOn('survival')) {
+        toastr.info('La supervivencia y el crafteo están aparcados por ahora.', 'Supervivencia');
+        return;
+    }
     if (!chat_metadata) {
         toastr.info('Abre una partida primero.', 'Supervivencia');
         return;
@@ -529,6 +557,7 @@ export function readSkillMastery() {
  * @param {number} [amount]
  */
 export function awardSkillMastery(disciplineId, amount = 10) {
+    if (!systemOn('survival')) return null;
     const res = gainMasteryXp(readSkillMastery(), disciplineId, amount);
     if (chat_metadata) {
         chat_metadata[SKILL_MASTERY_KEY] = res.state;

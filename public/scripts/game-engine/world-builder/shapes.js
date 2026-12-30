@@ -58,7 +58,8 @@ export function solidGrid(width, height) {
 }
 
 /**
- * Si una casilla se puede pisar.
+ * Si una casilla se puede pisar. La cobertura alta (`C`: un montón de cajas, una columna) no:
+ * se está detrás, no encima (`board/terrain.js`).
  *
  * @param {string[][]} grid
  * @param {number} x
@@ -67,7 +68,25 @@ export function solidGrid(width, height) {
  */
 function walkable(grid, x, y) {
     const cell = grid[y]?.[x];
-    return cell !== undefined && cell !== WALL;
+    return cell !== undefined && cell !== WALL && cell !== FULL;
+}
+
+/**
+ * Si una cobertura alta puesta ahí no corta el paso a nadie: con las ocho de alrededor libres,
+ * siempre se le da la vuelta.
+ *
+ * @param {string[][]} grid
+ * @param {number} x
+ * @param {number} y
+ * @returns {boolean}
+ */
+export function roomForFullCover(grid, x, y) {
+    for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+            if ((dx !== 0 || dy !== 0) && !['.', 'c', '~', 'b'].includes(grid[y + dy]?.[x + dx] ?? '')) return false;
+        }
+    }
+    return true;
 }
 
 /**
@@ -147,11 +166,11 @@ export function connectRegions(grid) {
 
         const stepX = best.from.x < best.to.x ? 1 : -1;
         for (let x = best.from.x; x !== best.to.x; x += stepX) {
-            if (grid[best.from.y]?.[x] === WALL) grid[best.from.y][x] = FLOOR;
+            if ([WALL, FULL].includes(grid[best.from.y]?.[x])) grid[best.from.y][x] = FLOOR;
         }
         const stepY = best.from.y < best.to.y ? 1 : -1;
         for (let y = best.from.y; y !== best.to.y; y += stepY) {
-            if (grid[y]?.[best.to.x] === WALL) grid[y][best.to.x] = FLOOR;
+            if ([WALL, FULL].includes(grid[y]?.[best.to.x])) grid[y][best.to.x] = FLOOR;
         }
 
         joined++;
@@ -235,7 +254,7 @@ export function applyCoverBudget(grid, random, budget = {}) {
             const open = [[1, 0], [-1, 0], [0, 1], [0, -1]]
                 .filter(([dx, dy]) => walkable(grid, x + dx, y + dy)).length;
             if (open < 3) continue;
-            grid[y][x] = random() < 0.6 ? HALF : FULL;
+            grid[y][x] = random() < 0.6 || !roomForFullCover(grid, x, y) ? HALF : FULL;
         } else if (grid[y][x] === HALF || grid[y][x] === FULL) {
             grid[y][x] = FLOOR;
         }

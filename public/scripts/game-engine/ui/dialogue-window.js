@@ -445,6 +445,13 @@ export async function openDialogueWindow({
                 } catch (error) {
                     console.error('[charla] no se pudo apuntar la elección', error);
                 }
+                // Despedirse sin más («Te dejo con el agua»), sin respuesta ni nada que decir: se cierra.
+                // Antes quedaba la caja vacía con un «Terminar» que no terminaba nada.
+                const answered = state.log.slice(from).some(line => line.kind === 'npc');
+                if (state.ended && !answered && !result.roll && notes.length === 0 && said.length === 0) {
+                    close(true);
+                    return;
+                }
                 draw(stepLines(state, from, [...notes, ...said]));
             } finally {
                 busy = false;

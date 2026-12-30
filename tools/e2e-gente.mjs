@@ -4,7 +4,7 @@
  * con el pegamento de `party/social.js`. Contra un servidor propio con un `--dataRoot` temporal,
  * como `e2e-saltar-prueba.mjs`:
  *
- *   título → Jugar sin conexión → tu personaje → en el muelle, la fila no ofrece aún el tablón
+ *   título → Jugar en el Gremio → tu personaje → en el muelle, la fila no ofrece aún el tablón
  *   ni contratar (D-J28) → saltar la prueba → la cabecera enseña las partes del día (J14.2) →
  *   la pantalla del pueblo dice quién anda por dónde, sin corazones (J14.4, D-J63) → pulsar a
  *   Gerd: te saluda, «Pasar el rato con Gerd», su escena, entera; el vínculo sube y se va la
@@ -202,8 +202,8 @@ try {
     }
     await page.waitForSelector('#game-shell', { timeout: 90000 });
 
-    // 1. Jugar sin conexión, con Iria.
-    const offline = page.locator('#game-shell .gs-menu-btn').filter({ hasText: 'Jugar sin conexión' });
+    // 1. Jugar en el Gremio, con Iria.
+    const offline = page.locator('#game-shell .gs-menu-btn').filter({ hasText: 'Jugar en el Gremio' });
     await until(async () => await offline.count() === 1, 30000);
     await offline.click();
     await page.waitForSelector('.hc-root', { timeout: 120000 });

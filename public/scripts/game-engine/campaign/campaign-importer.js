@@ -358,7 +358,7 @@ export function wavesFromPack(raw) {
  * que no pelea (se cubre), donde dice el tablero.
  *
  * @param {any} raw
- * @returns {{name: string, x: number, y: number, hp?: number, gender?: string}}
+ * @returns {{name: string, x: number, y: number, hp?: number, gender?: string, if?: any}}
  */
 export function wardFromPack(raw) {
     return {
@@ -367,6 +367,7 @@ export function wardFromPack(raw) {
         y: Math.floor(Number(raw?.y) || 0),
         ...(Number(raw?.hp) > 0 ? { hp: Math.floor(Number(raw.hp)) } : {}),
         ...(text(raw?.gender) ? { gender: text(raw.gender) } : {}),
+        ...(raw?.if && typeof raw.if === 'object' ? { if: raw.if } : {}),
     };
 }
 
@@ -534,6 +535,8 @@ export function buildImportPlan(raw, options = {}) {
             // J12.2 y J8.5: las otras salidas de su pelea, tal cual; las lee `combat/avoid-fight.js`.
             ...(Array.isArray(board.avoid) && board.avoid.length > 0 ? { avoid: board.avoid } : {}),
             ...(board.parley && typeof board.parley === 'object' ? { parley: board.parley } : {}),
+            // D-J66: lo que cambia aquí por lo que se eligió antes; lo lee `campaign/board-prep.js`.
+            ...(Array.isArray(board.prep) && board.prep.length > 0 ? { prep: board.prep } : {}),
             // J5.2: lo que guarda cada cofre (el tesoro de una sala o de un sitio); lo abre `party/loot.js`.
             ...(Array.isArray(board.chests) && board.chests.length > 0 ? { chests: board.chests } : {}),
             // S5 y B6: plantas de mazmorra multipiso y reglas declarativas de tablero.
