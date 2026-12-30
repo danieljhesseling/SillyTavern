@@ -24,6 +24,7 @@
  */
 
 import { describeSorcery, hasCondition, INNATE_SORCERY } from './sorcery.js';
+import { describeClassPools } from './class-pools.js';
 
 /** Las cuatro formas de progresar en magia, en vocabulario cerrado. */
 export const PROGRESSIONS = ['full', 'half', 'third', 'pact'];
@@ -56,9 +57,9 @@ export const FULL_CASTER_SLOTS = [
     [4, 3, 3, 3, 2, 1, 1, 1], [4, 3, 3, 3, 2, 1, 1, 1, 1], [4, 3, 3, 3, 3, 1, 1, 1, 1], [4, 3, 3, 3, 3, 2, 1, 1, 1], [4, 3, 3, 3, 3, 2, 2, 1, 1],
 ];
 
-/** El medio lanzador: nada en el nivel 1, y hasta el 5.º nivel de espacio. */
+/** El medio lanzador (2024): desde el nivel 1 (2 espacios), y hasta el 5.º nivel de espacio. */
 export const HALF_CASTER_SLOTS = [
-    [], [2], [3], [3], [4, 2],
+    [2], [2], [3], [3], [4, 2],
     [4, 2], [4, 3], [4, 3], [4, 3, 2], [4, 3, 2],
     [4, 3, 3], [4, 3, 3], [4, 3, 3, 1], [4, 3, 3, 1], [4, 3, 3, 2],
     [4, 3, 3, 2], [4, 3, 3, 3, 1], [4, 3, 3, 3, 1], [4, 3, 3, 3, 2], [4, 3, 3, 3, 2],
@@ -407,7 +408,8 @@ export function describeSlots(member, classRow) {
     if (casterOf(classRow)?.ritualsOnly && table.maxLevel > 0) return `Solo rituales, sin espacios: hasta los de ${SLOT_LABELS[/** @type {1} */ (table.maxLevel)]}`;
     if (table.pact) return `Espacios de pacto (${table.pact.level}.º): ${left.pact}/${table.pact.count}`;
     const parts = Object.entries(table.slots).map(([level, max]) => `${level}.º ${left.slots[Number(level)] ?? 0}/${max}`);
-    // El hechicero, con sus puntos detrás.
+    // El hechicero, el monje y el paladín, con sus bolsas detrás.
     const points = describeSorcery(member);
-    return [parts.length > 0 ? `Espacios: ${parts.join(' · ')}` : '', points].filter(Boolean).join(' · ');
+    const pools = describeClassPools(member);
+    return [parts.length > 0 ? `Espacios: ${parts.join(' · ')}` : '', points, pools].filter(Boolean).join(' · ');
 }

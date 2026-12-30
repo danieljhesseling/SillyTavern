@@ -2,7 +2,7 @@
 title: SillyTavern RPG Engine - Wiki Central & Hub de Conocimiento
 tags: [home, wiki, moc, silleytavern, rpg, dnd, obsidian, ai-agent, index]
 created: 2026-09-20
-updated: 2026-10-02
+updated: 2026-12-27
 author: DanielJHesseling / Antigravity AI / Claude Opus 5.5
 ---
 
@@ -18,7 +18,10 @@ Bienvenido a la **Wiki de SillyTavern & Motor RPG** (`my-silly`, el fork de Dani
 > | **Jugar** | [[EMPEZAR_UNA_CAMPANA]] |
 > | **Aprender a hacer algo, paso a paso** | **[[Tutoriales]]**: jugar, el móvil, crear campañas con los Gems, el guion en Word y las herramientas |
 > | **Saber qué le falta al juego** | **[[LO_QUE_FALTA]]**: lo que falta fuera del plan, puesto al día el 2026-09-29, con el orden recomendado |
-> | **Ver el plan de ahora** | **[[ROADMAP_SIN_CONEXION]]**: el juego entero sin IA, con gremio, campañas y amigos (J0–J18) |
+> | **Ver el Masterplan actual** | **[[MASTERPLAN_MUNDO_ABIERTO]]**: hoja de ruta unificada de mundo semiabierto → abierto con mejora gráfica (Fases 0–6 ✅) |
+| **Ver el Macro Roadmap «Skyrim 2D»** | **[[ROADMAP_SKYRIM_2D]]**: overworld explorable con niebla y brújula, mazmorras con ritmo, 4 gremios ingresables, mundo vivo, hogar Hearthfire y audio multicapa (`SK1–SK6`) |
+| **Ver el Roadmap Obra Maestra de Rol** | **[[ROADMAP_MASTERPIECE_ROL]]**: hoja de ruta extensa de clases/subclases, dotes, magia nv. 4–9, sets/runas/artefactos, combate táctico, compañeros y endgame (M1–M10) |
+| **Ver el plan base sin conexión** | **[[ROADMAP_SIN_CONEXION]]**: el juego entero sin IA, con gremio, campañas y amigos (J0–J18, 100 %) |
 > | **Ver lo último que se construyó** | La tabla «Cómo va» de [[ROADMAP_SIN_CONEXION]], y la A17 de [[POR_HACER]] |
 > | **Coger una tarea** | [[POR_HACER]], el marcador |
 > | **Entender por qué el juego es así** | [[ROADMAP_MAESTRO]] (el porqué) y [[ROADMAP]] (el acta de las fases A–H), los dos en `archivo/` |
@@ -46,6 +49,9 @@ mindmap
       [[TUTORIAL_GUION_WORD]]
       [[SERVIDOR_PRIVADO]]
     Lo que falta y lo que se hace
+      [[ROADMAP_SKYRIM_2D]]
+      [[ROADMAP_MASTERPIECE_ROL]]
+      [[MASTERPLAN_MUNDO_ABIERTO]]
       [[ROADMAP_SIN_CONEXION]]
       [[LO_QUE_FALTA]]
       [[POR_HACER]]
@@ -113,6 +119,8 @@ El juego de rol añadido en la rama `my-silly`: **255 módulos en `game-engine/`
 - [[Chat-Enhancements]]: Resaltado de términos de Lorebook con tooltips descriptivos y avatares de diálogo en línea.
 
 ### 4. 🧭 Lo que falta, lo que se hace y el porqué
+- **[[ROADMAP_MASTERPIECE_ROL]]** 🏆 **El Roadmap Obra Maestra de Rol (2026-12-27).** Siguiente gran salto tras completar las Fases 0–5, Supervivencia y Unificación de Menús: 10 pilares (`M1`–`M10`) en 4 oleadas para profundizar en **clases/subclases/multiclase**, **dotes (`dotes.json`) y habilidades 5–15**, **magia de círculos 4–9 con metamagia completa y superficies persistentes**, **sets 2/4, runas, encantamiento y artefactos evolutivos**, jefes multifase, compañeros con banter y 13 arcos, supervivencia avanzada y endgame infinito (0 tokens en todo el núcleo).
+- **[[MASTERPLAN_MUNDO_ABIERTO]]** 🗺️ **El Masterplan de Mundo Abierto (2026-12-27).** Radiografía real del proyecto (**465 módulos en `game-engine/`**, 128/128 claves registradas) y hoja de ruta en 6 fases desde campañas guiadas hacia mundo **semiabierto** y **abierto / sandbox**, con mejora gráfica AAA (`MG1`–`MG3`), pilar de **Supervivencia/Crafteo Ark–Palworld** y **auditoría/unificación de menús** (Bloques 1–4). **Fases 0–5 ✅ completadas**; Fase 6 (IA Mixta opcional) pasa a `M10` en [[ROADMAP_MASTERPIECE_ROL]].
 - **[[LO_QUE_FALTA]]** 🔭 **Lo que falta fuera del plan (puesto al día el 2026-09-29).** La radiografía en números, lo que ya es fuerte, el diagnóstico en cinco frases, y lo que falta por áreas: terminar lo empezado, el tablero que pide el guion, la IA, el contenido, la primera hora y lo técnico. Dice adónde fue lo que les quedaba a los roadmaps archivados, el orden recomendado, lo que descartaste (para que nadie lo vuelva a proponer) y lo hecho desde el análisis.
 - **[[POR_HACER]]** 📋 **El marcador**, dividido por quién tiene que actuar: A (se hace), D (decides tú) y P (propuestas). Con la deuda conocida y una prueba manual de cinco minutos.
 - **[[ROADMAP_SIN_CONEXION]]** 🏰 **Jugar sin conexión: tu gremio, tus campañas, tus amigos (2026-09-28). El plan de ahora.** El juego entero sin IA, desde un botón «Jugar sin conexión» en la portada:
@@ -124,7 +132,7 @@ El juego de rol añadido en la rama `my-silly`: **255 módulos en `game-engine/`
   Parte de un repaso del código. Desde el 2026-09-29, también **la cara del juego** (J18): elegir personaje, crearlo en su pantalla y la historia contada como una novela visual.
 
   Trae diez decisiones (D-J1 a D-J10; quedan el nombre del juego y jugar con amigos, aparcado), diecinueve fases (J0–J18), seis hitos jugables (M1–M6) y un marcador.
-- **[[ROADMAP_APK_ANDROID]]** 📱 **Dnd Master como APK de Android (2026-10-03).** El juego dentro de una app que juegas en el móvil sin PC, sin servidor y sin internet: un «servidor de bolsillo» guarda en el teléfono, con copias de seguridad en un archivo. Fases A0–A9, al 0 %; empieza cuando acabe [[ROADMAP_ENTRETENIDO]].
+- **[[ROADMAP_APK_ANDROID]]** 📱 **Dnd Master como APK de Android (2026-10-03).** El juego dentro de una app que juegas en el móvil sin PC, sin servidor y sin internet: un «servidor de bolsillo» guarda en el teléfono, con copias de seguridad en un archivo. Fases A0–A9, **en marcha (~65 % en código)** tras el commit `96736cf01` (`public/scripts/sin-servidor/`, `app-android/`, `tools/apk.mjs`, `CrearAPK.exe`, `MontarAPK.exe` y [[TUTORIAL_APK_ANDROID]]); faltan pruebas y copias reales en móvil (A6–A9).
 - **[[ROADMAP_MUNDO_SEMIABIERTO_STRAHD]]** 🗺️ **El mundo semiabierto, construido con Strahd (2026-10-04).** Barovia entera (de la Casa de la Muerte a Ravenloft, con el Templo de Ámbar, Tsolenka y la lectura de Tarokka) hecha a la vez que un motor y un editor de mundos semiabiertos que sirvan para otras campañas grandes. Fases S0–S11, al 0 %; empieza cuando acabe [[ROADMAP_APK_ANDROID]].
 - Los planes anteriores (el acta de las fases A–H, el maestro, el pegamento, la profundidad, sin tokens y el compendio) están cerrados y en el archivo (sección 6).
 

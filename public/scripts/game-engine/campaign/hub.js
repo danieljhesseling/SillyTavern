@@ -37,14 +37,14 @@ export const HUB_PACK = '/mundos/gremio.pack.json';
 /** El nombre que se propone para el mundo del gremio. */
 export const HUB_WORLD_NAME = 'El Gremio';
 
-/** Con lo que llega quien entra al gremio: para la posada y un mercenario. Solo el primero. */
-export const HUB_START_GOLD = 100;
+/** Con lo que llega quien entra al gremio: lo justo para posada, comida y antorchas. Solo el primero. */
+export const HUB_START_GOLD = 15;
 
 /**
- * D-J11: con lo que llega cada personaje nuevo después del primero: para la posada, no para
- * un mercenario. El gremio ya tiene quien se lo gane.
+ * D-J11: con lo que llega cada personaje nuevo después del primero: casi sin monedas.
+ * El gremio ya tiene quien se lo gane.
  */
-export const HUB_NEXT_HERO_GOLD = 10;
+export const HUB_NEXT_HERO_GOLD = 5;
 
 /**
  * D-J19: en los metadatos del chat de una campaña del tablón, cómo se llama en el tablón. Es

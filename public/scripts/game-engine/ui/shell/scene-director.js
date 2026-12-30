@@ -312,6 +312,12 @@ export function detectSceneEvent(before, after) {
 function sceneForEvent(event, situation) {
     switch (event) {
         case 'game_opened':
+            // En modo un jugador (offline) sin texto nuevo por leer, ir directo a donde lo
+            // dejó el jugador (combate/tablero o pueblo/mapa) en vez de la novela vacía.
+            if (situation?.offline && !situation?.novelNews) {
+                if (situation.combatActive || situation.boardName) return SCENE.COMBAT;
+                if (isSceneAvailable(SCENE.EXPLORATION, situation)) return SCENE.EXPLORATION;
+            }
             return SCENE.DIALOGUE;
         case 'combat_started':
         case 'board_opened':

@@ -942,16 +942,17 @@
             { "id": "bajar", "text": "Bajo a la bodega.", "if": { "milestone": { "id": "la-prueba", "is": "open" } }, "effects": [{ "board": "La bodega del gremio" }], "end": true, "repeat": true },
             { "id": "bodega", "text": "¿Qué me espera en la bodega?", "if": { "milestone": { "id": "la-prueba", "is": "open" } }, "next": "bodega" },
             { "id": "hecho", "text": "Ya he limpiado la bodega.", "if": { "milestone": { "id": "el-tablon", "is": "open" } }, "next": "libro" },
-            { "id": "como-funciona", "text": "¿Cómo funciona esto del gremio?", "next": "gremio" },
-            { "id": "enano", "text": "Esas ratas no saben con quién se meten.", "if": { "species": "Enano" }, "effects": [{ "attitude": 1 }], "next": "enano" },
+            { "id": "como-funciona", "text": "¿Cómo funciona esto del gremio?", "if": { "milestone": { "id": "el-tablon", "is": "not-done" } }, "next": "gremio" },
+            { "id": "enano", "text": "Esas ratas no saben con quién se meten.", "if": { "species": "Enano", "milestone": { "id": "la-prueba", "is": "open" } }, "effects": [{ "attitude": 1 }], "next": "enano" },
             { "id": "semiorco", "text": "En el muelle ya me han mirado raro. ¿Aquí también?", "if": { "species": "Semiorco" }, "effects": [{ "attitude": 1 }], "next": "semiorco" },
             { "id": "veterana", "text": "Reconozco a una veterana cuando la veo.", "if": [{ "background": "soldado" }, { "class": "Soldado" }], "tag": "Soldado", "effects": [{ "attitude": 1 }], "next": "veterana" },
             { "id": "clerigo", "text": "Que los dioses cuiden de esta casa.", "if": { "class": "Clérigo" }, "next": "clerigo" },
             { "id": "picaro", "text": "Bonito libro. ¿Guardas ahí también el oro?", "if": { "class": "Pícaro" }, "next": "picaro" },
-            { "id": "pasado", "text": "¿Por qué dejaste de ser aventurera?", "if": { "attitude": 1 }, "next": "pasado" },
+            { "id": "pasado", "text": "¿Por qué dejaste de ser aventurera?", "if": { "attitude": 1, "milestone": { "id": "el-gremio", "is": "done" } }, "hidden": true, "next": "pasado" },
             {
               "id": "adelanto",
               "text": "¿Me adelantas algo de oro para el equipo?",
+              "if": { "milestone": { "id": "el-tablon", "is": "done" } },
               "check": {
                 "skill": "persuasion",
                 "dc": 13,
@@ -970,8 +971,9 @@
           "journal": "La prueba del gremio: bajar a la bodega y acabar con las ratas.",
           "effects": [{ "milestone": "el-gremio" }],
           "options": [
+            { "id": "prueba-bajar", "text": "Bajo ahora mismo a la bodega.", "effects": [{ "board": "La bodega del gremio" }], "end": true, "repeat": true },
             { "id": "prueba-consejo", "text": "¿Algún consejo?", "next": "consejo" },
-            { "id": "prueba-voy", "text": "Voy ahora mismo.", "end": true }
+            { "id": "prueba-voy", "text": "Antes quiero prepararme en el puerto.", "end": true }
           ]
         },
         {
@@ -1217,7 +1219,7 @@
             { "id": "esta-hoja", "text": "Esta hoja ha visto mucho.", "if": { "class": ["Guerrero", "Bárbaro", "Soldado"] }, "effects": [{ "attitude": 1 }], "next": "hoja" },
             { "id": "brazo-de-mago", "text": "¿Tienes algo para alguien que no sabe usar la espada?", "if": { "class": ["Mago", "Bardo"] }, "next": "mago" },
             { "id": "buen-fuego", "text": "Buen fuego. Casi como los de casa.", "if": { "species": "Enano" }, "effects": [{ "attitude": 1 }], "next": "enano" },
-            { "id": "el-mar", "text": "¿Nunca sales a pescar con los del puerto?", "if": { "attitude": 1 }, "next": "mar" },
+            { "id": "el-mar", "text": "¿Nunca sales a pescar con los del puerto?", "if": { "attitude": 1 }, "hidden": true, "next": "mar" },
             { "id": "adios", "text": "Te dejo trabajar.", "end": true, "repeat": true }
           ]
         },
@@ -1297,7 +1299,7 @@
             "¿Y qué más te hace falta?"
           ],
           "options": [
-            { "id": "que-llevo", "text": "¿Qué me hace falta para salir de campaña?", "next": "lista" },
+            { "id": "que-llevo", "text": "¿Qué me hace falta para salir de campaña?", "if": { "milestone": { "id": "el-gremio", "is": "done" } }, "next": "lista" },
             { "id": "el-norte", "text": "¿Qué se lleva la gente que va al norte?", "next": "norte" },
             { "id": "la-tiza", "text": "¿Qué apuntas tanto con esa tiza?", "next": "tiza" },
             { "id": "mostrador-solo", "text": "Bonito mostrador. ¿Lo dejas solo a menudo?", "if": { "class": ["Pícaro", "Pícara"] }, "effects": [{ "attitude": -1 }], "next": "picaro" },
@@ -1327,7 +1329,7 @@
           "mood": "triste",
           "line": "Quién compra qué, y quién vuelve a comprar. Cuando alguien no vuelve, borro su nombre. Hay semanas que borro más que apunto.",
           "options": [
-            { "id": "la-mochila", "text": "¿Y esa mochila vieja de la trastienda?", "if": { "attitude": 1 }, "next": "mochila" },
+            { "id": "la-mochila", "text": "¿Y esa mochila vieja de la trastienda?", "if": { "attitude": 1 }, "hidden": true, "next": "mochila" },
             { "id": "tiza-siento", "text": "Lo siento.", "reply": { "text": "No lo sientas. Tú vuelve, y así no tengo que borrarte.", "mood": "triste" }, "next": "inicio" }
           ]
         },
@@ -1377,7 +1379,7 @@
             { "id": "las-tumbas", "text": "¿Quién está enterrado detrás de la capilla?", "next": "tumbas" },
             { "id": "rezar-aqui", "text": "¿Puedo rezar aquí, Madre?", "if": { "class": "Clérigo" }, "effects": [{ "attitude": 1 }], "next": "clerigo" },
             { "id": "curar-igual", "text": "¿Me curarás igual que a los demás?", "if": { "species": ["Semiorco", "Tiflin"] }, "effects": [{ "attitude": 1 }], "next": "igual" },
-            { "id": "los-pescadores", "text": "Dicen que a los pescadores no les cobras.", "if": { "attitude": 1 }, "next": "limosna" },
+            { "id": "los-pescadores", "text": "Dicen que a los pescadores no les cobras.", "if": { "attitude": 1 }, "hidden": true, "next": "limosna" },
             { "id": "adios", "text": "Me voy, Madre.", "end": true, "repeat": true }
           ]
         },

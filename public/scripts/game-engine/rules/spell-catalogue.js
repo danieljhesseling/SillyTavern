@@ -91,6 +91,12 @@ export const SPELL_CONDITIONS = {
     'Magia innata': { label: 'Magia innata', effect: 'sus conjuros: +1 a la CD y ventaja al atacar con ellos' },
     'Conjuro rápido': { label: 'Conjuro rápido', effect: 'su próximo conjuro de una acción se lanza con la acción adicional' },
     'Conjuro cuidadoso': { label: 'Conjuro cuidadoso', effect: 'su próximo conjuro de área no toca a los suyos' },
+    'Conjuro gemelo': { label: 'Conjuro gemelo', effect: 'alcanza a un objetivo adicional' },
+    'Conjuro potenciado': { label: 'Conjuro potenciado', effect: 'potencia los dados de daño del conjuro' },
+    'Conjuro sutil': { label: 'Conjuro sutil', effect: 'lanza sin componentes verbales ni somáticos' },
+    'Conjuro extendido': { label: 'Conjuro extendido', effect: 'duplica la duración del conjuro' },
+    'Conjuro transmutado': { label: 'Conjuro transmutado', effect: 'cambia el elemento del conjuro' },
+    'Conjuro aumentado': { label: 'Conjuro aumentado', effect: 'impone desventaja en la primera salvación' },
 };
 
 /** Todos los estados que un conjuro puede dejar. */

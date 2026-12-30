@@ -29,6 +29,14 @@ export const MAGIC_ITEMS = {
     'Pergamino de Paso sin rastro': { spell: 'mag-paso-sin-rastro', kind: 'scroll' },
     'Varita de destellos': { spell: 'hab-luz-severa', kind: 'wand', charges: 3 },
     'Varita de escarcha': { spell: 'mag-cono-escarcha', kind: 'wand', charges: 3 },
+    // Oleada 2 (M4.4): pergaminos de círculos 4–7.
+    'Pergamino de Polimorfar': { spell: 'conj-polimorfar', kind: 'scroll' },
+    'Pergamino de Muro de fuego': { spell: 'mag-muro-fuego', kind: 'scroll' },
+    'Pergamino de Muro de fuerza': { spell: 'conj-muro-fuerza', kind: 'scroll' },
+    'Pergamino de Desintegrar': { spell: 'conj-desintegrar', kind: 'scroll' },
+    'Pergamino de Cadena de relámpagos': { spell: 'conj-cadena-relampagos', kind: 'scroll' },
+    'Pergamino de Sanar': { spell: 'conj-sanar', kind: 'scroll' },
+    'Pergamino de Teletransporte': { spell: 'conj-teletransporte', kind: 'scroll' },
 };
 
 /** @param {any} value @returns {string} */
@@ -327,5 +335,31 @@ export function scrollCheck({ spell, classList, maxLevel, roll, modifier = 0 }) 
         success,
         reason: '',
         lines: [`📜 Es de un nivel que aún no lanza: d20(${d20}) ${modifier >= 0 ? '+' : ''}${modifier} = ${total} vs CD ${dc}${success ? '.' : ': se le escapa, y el pergamino se deshace.'}`],
+    };
+}
+
+/** Pociones tácticas especiales (Oleada 2, M4.4). */
+export const TACTICAL_POTIONS = {
+    'pocion-velocidad': { id: 'pocion-velocidad', name: 'Poción de velocidad', condition: 'Acelerado', rounds: 5, describe: 'Acción extra, +2 CA y doble movimiento durante 5 rondas.' },
+    'pocion-resistencia': { id: 'pocion-resistencia', name: 'Poción de resistencia elemental', condition: 'Resguardado', rounds: 10, describe: 'Resiste daño elemental y mejora salvaciones.' },
+    'pocion-invisibilidad': { id: 'pocion-invisibilidad', name: 'Poción de invisibilidad', condition: 'Invisible', rounds: 5, describe: 'Vuelve invisible al bebedor durante 5 rondas.' },
+    'pocion-fuerza-gigante': { id: 'pocion-fuerza-gigante', name: 'Poción de fuerza de gigante', condition: 'Inspirado', rounds: 5, bonusDamage: 3, describe: '+3 al daño cuerpo a cuerpo y ventaja en Atletismo.' },
+};
+
+/**
+ * Bebe una poción táctica y devuelve el estado resultante.
+ * @param {any} member
+ * @param {string} potionId
+ * @returns {{ok: boolean, reason: string, condition: string, rounds: number, line: string}}
+ */
+export function drinkTacticalPotion(member, potionId) {
+    const pot = /** @type {Record<string, any>} */ (TACTICAL_POTIONS)[String(potionId)];
+    if (!pot) return { ok: false, reason: 'Poción desconocida.', condition: '', rounds: 0, line: '' };
+    return {
+        ok: true,
+        reason: '',
+        condition: pot.condition,
+        rounds: pot.rounds,
+        line: `🧪 ${text(member?.name) || 'El héroe'} bebe ${pot.name}: ${pot.describe}`,
     };
 }

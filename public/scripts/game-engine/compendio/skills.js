@@ -21,6 +21,7 @@ import {
     describeAbility,
 } from '../rules/abilities.js';
 import { magicInData } from '../rules/grimoire.js';
+import { CLASS_POOL_IDS } from '../rules/class-pools.js';
 
 /** Los cuatro vocabularios, juntos, para poder comprobarlos de una pasada. */
 export const CLOSED_FIELDS = {
@@ -84,6 +85,12 @@ export function validateAbility(row) {
 
     if (row?.sorceryCost !== undefined && !(Number.isInteger(Number(row.sorceryCost)) && Number(row.sorceryCost) > 0)) {
         errors.push(`${name}: "sorceryCost" son los puntos de hechicería que cuesta: un número entero.`);
+    }
+    if (row?.pool !== undefined && !CLASS_POOL_IDS.includes(text(row.pool))) {
+        errors.push(`${name}: "pool" dice "${text(row.pool)}", que no existe. Vale: ${CLASS_POOL_IDS.join(', ')}.`);
+    }
+    if (row?.poolCost !== undefined && !(Number.isInteger(Number(row.poolCost)) && Number(row.poolCost) > 0)) {
+        errors.push(`${name}: "poolCost" son los puntos de la bolsa que cuesta: un número entero.`);
     }
 
     // Una salvacion sin CD es una salvacion contra que: el panel escribe «CD undefined».
@@ -158,6 +165,10 @@ export function asAbility(row) {
     if (number(row?.usesPerRest, 0) > 0) ability.usesPerRest = number(row.usesPerRest, 1);
     // La Metamagia del hechicero: lo que cuesta en puntos de hechicería (rules/sorcery.js).
     if (number(row?.sorceryCost, 0) > 0) ability.sorceryCost = number(row.sorceryCost, 1);
+    if (CLASS_POOL_IDS.includes(text(row?.pool)) && number(row?.poolCost, 0) > 0) {
+        ability.pool = text(row.pool);
+        ability.poolCost = number(row.poolCost, 1);
+    }
     // El alcance va siempre, aunque sea cuerpo a cuerpo: `describeAbility` lo escribe, y
     // sin el sale «undefined ft» en la lista de todo el que no sea sobre si mismo.
     ability.rangeFeet = Math.max(0, number(row?.rangeFeet, 5));

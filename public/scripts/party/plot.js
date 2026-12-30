@@ -25,6 +25,7 @@ import {
     readPlot, startPlot, plotEvent, focusOf, describeFocus, plotFromFaction, chooseEnding, actOf, visibleOpen,
     secretsOf, readPlotState,
 } from '../game-engine/campaign/plot.js';
+import { openThreads, companionSuggestion } from '../game-engine/campaign/parallel-threads.js';
 import { withJob } from '../game-engine/campaign/company.js';
 import { getBondProgress } from '../game-engine/campaign/bonds.js';
 import { attitudeBonus } from '../game-engine/campaign/attitudes.js';
@@ -1148,5 +1149,33 @@ export function getPlotAftermathRows() {
  */
 export function validatePackAftermath(pack) {
     return checkLaters(pack);
+}
+
+/**
+ * S4: hilos paralelos abiertos ahora mismo.
+ */
+export function activeThreadsNow() {
+    const plot = getPlot();
+    if (!plot) return [];
+    return openThreads(plot, readPlotState(chat_metadata?.[PLOT_STATE_KEY]));
+}
+
+/**
+ * G6.3: sugerencia natural de un compañero si hay varios hilos abiertos o días sin avanzar.
+ */
+export function companionLeadNow() {
+    const plot = getPlot();
+    if (!plot) return null;
+    const state = readPlotState(chat_metadata?.[PLOT_STATE_KEY]);
+    const days = Object.values(state.since ?? {}).map(Number).filter(Number.isFinite);
+    const lastAdvanceDay = days.length > 0 ? Math.max(...days) : 1;
+    return companionSuggestion({
+        plot,
+        state,
+        here: currentLocationName,
+        companions: partyMembers.slice(1).filter(m => !m.dead),
+        day: Math.max(1, campaignDay()),
+        lastAdvanceDay,
+    });
 }
 

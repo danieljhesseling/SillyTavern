@@ -21,6 +21,7 @@
 
 import { applyKin } from '../compendio/kin.js';
 import { describeBackground } from './backgrounds.js';
+import { originFeatForBackground } from '../rules/origin-traits.js';
 import { genderOf } from './grammar.js';
 import { readFaceChoice } from './face-choice.js';
 import { SKILLS } from '../rules/checks.js';
@@ -284,6 +285,10 @@ export function buildHeroEntry(answers, where = {}) {
             race: text(answers?.race),
             gender: text(answers?.gender),
             background: text(answers?.background),
+            ...(originFeatForBackground(answers?.background) ? {
+                originFeat: originFeatForBackground(answers?.background),
+                featIds: [originFeatForBackground(answers?.background)],
+            } : {}),
             level: 1,
             image: text(answers?.image),
             // D-J52: la cara sin arte que eligió (iniciales, icono o emoji), si eligió una.

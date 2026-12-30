@@ -69,7 +69,7 @@
       "hitDie": "1d10",
       "kit": ["forma-cuero-tachonado", "forma-arco-largo", "forma-espada-corta", "forma-cuerda", "forma-bolsa-componentes"],
       "effects": [{ "stat": "dexterity", "modifier": 2 }, { "stat": "charisma", "modifier": -1 }],
-      "casting": { "progression": "half", "ability": "wisdom", "mode": "known", "known": { "2": 2, "3": 3, "5": 4, "7": 5, "9": 6, "11": 7, "13": 8, "15": 9, "17": 10, "19": 11 }, "focus": "Druidic" },
+      "casting": { "progression": "half", "ability": "wisdom", "mode": "known", "known": { "1": 2, "2": 3, "3": 4, "5": 6, "7": 7, "9": 9, "11": 10, "13": 11, "15": 12, "17": 14, "19": 15 }, "focus": "Druidic" },
       "note": "Llega antes, ve primero y dispara desde donde no le ven."
     },
     {
@@ -79,7 +79,7 @@
       "kit": ["forma-cota-malla", "forma-espada-larga", "forma-escudo", "forma-jabalina"],
       "effects": [{ "stat": "strength", "modifier": 2 }, { "stat": "charisma", "modifier": 1 }, { "stat": "dexterity", "modifier": -1 }],
       "casting": { "progression": "half", "ability": "charisma", "mode": "prepared", "prepares": "half", "focus": "Divine" },
-      "note": "Delante con la espada y el escudo, y con las manos cura. Desde el nivel 2 gasta sus conjuros en golpes de luz (Castigo divino). Es lento: la cota pesa."
+      "note": "Delante con la espada y el escudo, y con las manos cura. Desde el nivel 1 lanza conjuros divinos y gasta sus espacios en golpes de luz (Castigo divino). Es lento: la cota pesa."
     },
     {
       "id": "monje", "name": "Monje", "kind": "clase", "weight": 7,

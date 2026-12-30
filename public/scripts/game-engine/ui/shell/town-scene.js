@@ -25,7 +25,7 @@ import { sightHome, spreadLooks } from '../../campaign/guided-mode.js';
 
 /**
  * @typedef {import('../../campaign/town.js').TownPlace} TownPlace
- * @typedef {{id: string, label: string, detail: string, enabled: boolean, cost?: number}} CardAction
+ * @typedef {{id: string, label: string, detail: string, enabled: boolean, cost?: number, target?: string}} CardAction
  * @typedef {{id: string, label: string, icon: string, actions: CardAction[]}} ServiceCard
  * @typedef {import('./action-chips.js').ActionChip} ActionChip
  */
@@ -341,13 +341,13 @@ export function currentTownPlace() {
 
 /**
  * @param {string} tag
- * @param {string} className
- * @param {string} [content]
+ * @param {string} [className]
+ * @param {string|Node|Array<string|Node>} [content]
  * @returns {HTMLElement}
  */
-function el(tag, className, content) {
+function el(tag, className = '', content) {
     const node = document.createElement(tag);
-    node.className = className;
+    if (className) node.className = className;
     if (content !== undefined) {
         if (Array.isArray(content)) {
             for (const item of content) {
@@ -391,20 +391,27 @@ function cssUrl(art) {
  * @param {string} pack
  * @returns {string}
  */
-function placeArt(place, here, night, pack) {
+function placeArt(place, here, night, pack, stateArt = '') {
+    if (stateArt) {
+        const fromPlace = firstArt('place', { id: stateArt, night });
+        if (fromPlace) return fromPlace;
+        if (/\.(png|webp|jpg|jpeg)$/i.test(stateArt)) return stateArt;
+    }
     return (place.art ? firstArt('place', { id: place.art, night }) : '') || firstArt('scene', { name: here, pack, night });
 }
 
 /**
- * El retrato en pixel de alguien del paquete, o vacío. Con `mood`, su gesto si está dibujado.
+ * El retrato en pixel de alguien del paquete, o un retrato procedural sin silueta (`MG2`) si se
+ * pide con `fallback`. Con `mood`, su gesto si está dibujado.
  *
  * @param {string} name
  * @param {string} pack
  * @param {string} [mood]
+ * @param {{trade?: string, fallback?: boolean}} [opts]
  * @returns {string}
  */
-function faceOf(name, pack, mood = '') {
-    return name ? firstArt('portrait', { name, pack, ...(mood ? { mood } : {}) }) : '';
+function faceOf(name, pack, mood = '', { trade = '', fallback = false } = {}) {
+    return name ? firstArt('portrait', { name, pack, ...(mood ? { mood } : {}), ...(trade ? { trade } : {}), ...(fallback ? { fallback: true } : {}) }) : '';
 }
 
 /**
@@ -450,7 +457,25 @@ export function renderTownSelector(town, ctx) {
     const head = el('div', 'gs-places-title gs-town-title');
     head.appendChild(el('i', 'fa-solid fa-signs-post'));
     head.appendChild(el('span', '', `Sitios de ${town.here}`));
+    const activeState = /** @type {any} */ (ctx.data)?.location?.activeState;
+    if (activeState?.label) {
+        const badge = el('span', 'ts-state-badge', String(activeState.label));
+        head.appendChild(badge);
+    }
     section.appendChild(head);
+
+    // E9.1 / MG3: avisos de agenda orgánica del día (cierre de tiendas, fiesta, cuenta semanal).
+    const agenda = /** @type {any} */ (ctx.data)?.agenda;
+    if (agenda?.lines?.length > 0) {
+        const strip = el('div', `ts-agenda${agenda.urgent ? ' ts-agenda-urgent' : ''}`);
+        for (const line of agenda.lines) {
+            const item = el('span', 'ts-agenda-item');
+            item.appendChild(el('i', `fa-solid ${agenda.urgent ? 'fa-clock' : 'fa-calendar-day'}`));
+            item.appendChild(el('span', '', String(line)));
+            strip.appendChild(item);
+        }
+        section.appendChild(strip);
+    }
 
     const grid = el('div', 'gs-town-grid');
     for (const place of town.places) {
@@ -459,11 +484,11 @@ export function renderTownSelector(town, ctx) {
         card.title = place.closed ? `${place.name}: ${place.closedLine || place.closed}` : `Entrar en ${place.name}`;
         // D-J29: cerrado se ve en la tarjeta, con su cartel; entrar se puede, comprar no.
         card.classList.toggle('gs-town-closed', Boolean(place.closed));
-        const art = placeArt(place, town.here, night, pack);
+        const art = placeArt(place, town.here, night, pack, /** @type {any} */ (ctx.data)?.location?.stateArt ?? '');
         const scene = el('span', `gs-town-place-art${art ? '' : ' gs-town-place-bare'}`);
         if (art) scene.style.setProperty('--gs-town-art', cssUrl(art));
         else scene.appendChild(el('i', `fa-solid ${place.icon}`));
-        const face = faceOf(place.keeper?.name ?? '', pack);
+        const face = faceOf(place.keeper?.name ?? '', pack, '', { trade: place.keeper?.trade ?? '', fallback: true });
         if (face) scene.appendChild(pixelImage(face, 'gs-town-place-face', place.keeper?.name ?? ''));
         card.appendChild(scene);
         const body = el('span', 'gs-town-place-body');
@@ -612,7 +637,22 @@ function placeActs(place, town, ctx) {
             }));
         // Lo del propio sitio, con su nombre de aquí («La taberna»), no el del servicio («La posada»).
         const own = card.id === PLACE_KINDS[place.kind].service;
-        if (acts.length > 0) groups.push({ title: own ? place.name : card.label, acts });
+        if (card.id === 'posada' && place.kind === 'posada' && acts.length > 0) {
+            const stay = [];
+            const stable = [];
+            const leisure = [];
+            for (const act of acts) {
+                const aid = String(act.id ?? '');
+                if (/^inn-mount:/.test(aid)) stable.push(act);
+                else if (/^(inn-common|inn-room|inn-suite|inn-meal|inn-provisions|inn-letter:)/.test(aid)) stay.push(act);
+                else leisure.push(act);
+            }
+            if (stay.length > 0) groups.push({ title: 'Alojamiento y mesa', acts: stay });
+            if (leisure.length > 0) groups.push({ title: 'Taberna y ocio', acts: leisure });
+            if (stable.length > 0) groups.push({ title: 'Establos', acts: stable });
+        } else if (acts.length > 0) {
+            groups.push({ title: own ? place.name : card.label, acts });
+        }
     }
     // J14.3 y J14.4: tu gente de aquí: quedar con ella (gasta la parte del día) o charlar.
     const yours = town.yours?.[place.id] ?? [];
@@ -806,10 +846,11 @@ function renderShopTradeCounter({ dock, place, town, ctx, groups, hello, showToa
             const activePane = shelfPanel.querySelector('.trade-pane.active');
             if (activePane) {
                 activePane.querySelectorAll('.gs-shop-item-card[data-cat]').forEach(card => {
-                    if (f.cat === 'all' || card.getAttribute('data-cat') === f.cat) {
-                        card.style.display = 'grid';
+                    const cardEl = /** @type {HTMLElement} */ (card);
+                    if (f.cat === 'all' || cardEl.getAttribute('data-cat') === f.cat) {
+                        cardEl.style.display = 'grid';
                     } else {
-                        card.style.display = 'none';
+                        cardEl.style.display = 'none';
                     }
                 });
             }
@@ -851,8 +892,8 @@ function renderShopTradeCounter({ dock, place, town, ctx, groups, hello, showToa
         const gold = getGold();
         gridBuy.querySelectorAll('.gs-shop-item-card[data-cost]').forEach(cardNode => {
             const cost = Number(cardNode.getAttribute('data-cost')) || 0;
-            const actionPill = cardNode.querySelector('.gs-item-action-pill');
-            const priceTag = cardNode.querySelector('.gs-price-tag');
+            const actionPill = /** @type {HTMLElement|null} */ (cardNode.querySelector('.gs-item-action-pill'));
+            const priceTag = /** @type {HTMLElement|null} */ (cardNode.querySelector('.gs-price-tag'));
             if (gold < cost) {
                 cardNode.classList.add('disabled');
                 if (actionPill) {
@@ -874,7 +915,7 @@ function renderShopTradeCounter({ dock, place, town, ctx, groups, hello, showToa
     const updatePurse = (delta) => {
         const newGold = Math.max(0, getGold() + delta);
         setGold(newGold);
-        purseBadge.innerHTML = `<i class="fa-solid fa-coins"></i> ${newGold} táleros`;
+        purseBadge.innerHTML = `<i class="fa-solid fa-coins"></i> ${newGold} oro`;
         updateBuyCardsAffordability();
     };
 
@@ -888,7 +929,7 @@ function renderShopTradeCounter({ dock, place, town, ctx, groups, hello, showToa
         paneInspect.className = 'trade-pane';
         filterRow.style.display = 'flex';
         hello.textContent = '«Cuerda, antorchas, pan duro... Elige con cabeza, muchacho.»';
-        const activeChip = filterRow.querySelector('.gs-cat-filter-chip.active');
+        const activeChip = /** @type {HTMLElement|null} */ (filterRow.querySelector('.gs-cat-filter-chip.active'));
         if (activeChip) activeChip.click();
     });
 
@@ -901,7 +942,7 @@ function renderShopTradeCounter({ dock, place, town, ctx, groups, hello, showToa
         paneInspect.className = 'trade-pane';
         filterRow.style.display = 'flex';
         hello.textContent = '«Déjame ver qué traes de esas cloacas. Si tiene valor, te pagaré lo justo.»';
-        const activeChip = filterRow.querySelector('.gs-cat-filter-chip.active');
+        const activeChip = /** @type {HTMLElement|null} */ (filterRow.querySelector('.gs-cat-filter-chip.active'));
         if (activeChip) activeChip.click();
     });
 
@@ -956,7 +997,11 @@ function renderShopTradeCounter({ dock, place, town, ctx, groups, hello, showToa
     }
 
     buyItems.forEach(item => {
-        const card = el('div', `gs-shop-item-card${getGold() < item.cost ? ' disabled' : ''}`);
+        const rarityClass = /legend/i.test(`${item.name} ${item.desc}`) ? 'rpg-rarity-legendary'
+            : /diamante|reliquia/i.test(item.name) ? 'rpg-rarity-rare'
+                : /perla|agua bendita|poci[oó]n/i.test(item.name) ? 'rpg-rarity-uncommon'
+                    : 'rpg-rarity-common';
+        const card = el('div', `gs-shop-item-card ${rarityClass}${getGold() < item.cost ? ' disabled' : ''}`);
         card.dataset.cat = item.cat;
         card.setAttribute('data-cost', item.cost.toString());
 
@@ -992,7 +1037,7 @@ function renderShopTradeCounter({ dock, place, town, ctx, groups, hello, showToa
                 return;
             }
             updatePurse(-item.cost);
-            showToast(`Has comprado <strong>${item.name}</strong> por ${item.cost} táleros.`);
+            showToast(`Has comprado <strong>${item.name}</strong> por ${item.cost} oro.`);
             if (item.run) item.run();
         });
 
@@ -1062,7 +1107,7 @@ function renderShopTradeCounter({ dock, place, town, ctx, groups, hello, showToa
 
         card.addEventListener('click', () => {
             updatePurse(item.price);
-            showToast(`Has vendido <strong>${item.name}</strong> y recibes +${item.price} táleros.`);
+            showToast(`Has vendido <strong>${item.name}</strong> y recibes +${item.price} oro.`);
             if (item.run) item.run();
 
             card.style.transition = 'all 0.2s ease';
@@ -1177,7 +1222,7 @@ export function renderTownScene(panel, town, ctx) {
 
     const scene = el('section', 'gs-town-scene');
     scene.dataset.place = place.id;
-    const art = placeArt(place, town.here, night, pack);
+    const art = placeArt(place, town.here, night, pack, /** @type {any} */ (ctx.data)?.location?.stateArt ?? '');
     const backdrop = el('div', 'gs-town-backdrop');
     if (art) backdrop.style.setProperty('--gs-town-art', cssUrl(art));
     scene.appendChild(backdrop);
@@ -1238,7 +1283,8 @@ export function renderTownScene(panel, town, ctx) {
 
     // Quien atiende, grande, de pie sobre la caja.
     const stage = el('div', 'gs-town-stage');
-    const face = (mood ? faceOf(place.keeper?.name ?? '', pack, mood) : '') || faceOf(place.keeper?.name ?? '', pack);
+    const face = (mood ? faceOf(place.keeper?.name ?? '', pack, mood, { trade: place.keeper?.trade ?? '' }) : '')
+        || faceOf(place.keeper?.name ?? '', pack, '', { trade: place.keeper?.trade ?? '', fallback: true });
     if (face) {
         const portrait = el('div', 'gs-town-portrait');
         if (mood) portrait.dataset.mood = mood;
@@ -1285,7 +1331,7 @@ export function renderTownScene(panel, town, ctx) {
 
     const purseBadge = el('span', 'gs-purse-badge');
     purseBadge.id = 'purse-display';
-    purseBadge.innerHTML = `<i class="fa-solid fa-coins"></i> ${currentGold} táleros`;
+    purseBadge.innerHTML = `<i class="fa-solid fa-coins"></i> ${currentGold} oro`;
     colHead.appendChild(purseBadge);
     interlocutorCol.appendChild(colHead);
 
@@ -1294,15 +1340,15 @@ export function renderTownScene(panel, town, ctx) {
     if (place.kind === 'tienda') {
         const statusBox = el('div', 'gs-trade-status-box');
         const affBadge = el('div', 'gs-affinity-badge');
-        affBadge.innerHTML = '<i class="fa-solid fa-handshake"></i> Afinidad: Amistosa';
+        affBadge.innerHTML = '<i class="fa-solid fa-handshake"></i> Comercio justo';
         statusBox.appendChild(affBadge);
 
         const discNote = el('div', 'gs-discount-note');
-        discNote.innerHTML = '<i class="fa-solid fa-tags"></i> Precio de hoy: <strong>−10%</strong> (sois conocidos)';
+        discNote.innerHTML = '<i class="fa-solid fa-tags"></i> Recompra de botín: <strong>50%</strong> del valor base';
         statusBox.appendChild(discNote);
 
         const capNote = el('div', 'gs-capacity-note');
-        capNote.innerHTML = '<i class="fa-solid fa-weight-hanging"></i> Carga: 14/30 lb';
+        capNote.innerHTML = '<i class="fa-solid fa-coins"></i> Surtido semanal del carro';
         statusBox.appendChild(capNote);
         talkCard.appendChild(statusBox);
     } else {
@@ -1407,9 +1453,11 @@ export function renderTownScene(panel, town, ctx) {
             let iconClass = 'fa-circle-dot';
             const t = group.title.toLowerCase();
             if (t.includes('tu gente')) iconClass = 'fa-users';
+            else if (t.includes('alojamiento') || t.includes('mesa')) iconClass = 'fa-bed';
+            else if (t.includes('establo')) iconClass = 'fa-horse';
+            else if (t.includes('ocio') || t.includes('taberna') || t.includes('posada')) iconClass = 'fa-beer-mug-empty';
             else if (t.includes('mirar') || t.includes('entorno')) iconClass = 'fa-magnifying-glass';
-            else if (t.includes('trabajos') || t.includes('ocio')) iconClass = 'fa-hammer';
-            else if (t.includes('taberna') || t.includes('posada')) iconClass = 'fa-beer-mug-empty';
+            else if (t.includes('trabajos')) iconClass = 'fa-hammer';
             else if (t.includes('forja') || t.includes('herrería')) iconClass = 'fa-anvil';
             else if (t.includes('tienda') || t.includes('comprar')) iconClass = 'fa-store';
             else if (t.includes('capilla') || t.includes('templo')) iconClass = 'fa-hands-praying';
@@ -1428,14 +1476,19 @@ export function renderTownScene(panel, town, ctx) {
             const pane = el('div', `gs-submenu-pane ${index === 0 ? 'active' : ''}`);
             pane.id = paneId;
 
-            const isTradeStyle = group.title === 'Comprar' || group.title === 'Forja' || place.kind === 'tienda' || place.kind === 'herreria' || (place.kind === 'posada' && group.title === place.name);
+            const isTradeStyle = group.title === 'Comprar'
+                || group.title === 'Forja'
+                || place.kind === 'tienda'
+                || place.kind === 'herreria'
+                || (place.kind === 'posada' && (group.title === place.name || group.title === 'Alojamiento y mesa' || group.title === 'Taberna y ocio' || group.title === 'Establos'));
             const grid = el('div', isTradeStyle ? 'gs-service-grid-sub' : 'gs-act-list-sub');
 
             for (const act of group.acts) {
             // Comprobar si la opción es de continuar misión o campaña (resaltado en amarillo/dorado)
+                const actAny = /** @type {any} */ (act);
                 const isMission = Boolean(
-                    act.campaign ||
-                act.isQuest ||
+                    actAny.campaign ||
+                    actAny.isQuest ||
                 String(act.id).startsWith('hub-continue:') ||
                 String(act.id).startsWith('quest-') ||
                 act.label?.includes('★') ||

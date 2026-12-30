@@ -1,0 +1,470 @@
+{
+  "locations": [
+    {
+      "name": "Torre de Van Richten",
+      "type": "ruins",
+      "hidden": true,
+      "region": "Lago Baratok",
+      "biome": "bosque",
+      "description": "Una torre vieja en un islote del lago Baratok, unida a la orilla por un camino de tierra. La levantó un mago muerto hace siglos y la puerta de hierro no tiene pomo.",
+      "sights": [
+        {
+          "verbo": "examinar",
+          "text": "propio: la puerta de hierro sin pomo",
+          "skill": "investigation"
+        },
+        {
+          "verbo": "buscar",
+          "text": "propio: huellas en el camino de tierra",
+          "skill": "survival",
+          "found": "propio: Hay muchas huellas de lobo. Y otras de botas pequeñas y ligeras que llegan hasta el pie de la torre y no vuelven."
+        }
+      ],
+      "routes": [
+        {
+          "to": "Argynvostholt",
+          "days": 1,
+          "kind": "sendero"
+        },
+        {
+          "to": "Aldea de Krezk",
+          "days": 1,
+          "kind": "sendero"
+        }
+      ],
+      "map": {
+        "x": 34,
+        "y": 24
+      }
+    },
+    {
+      "name": "Guarida de los Hombres Lobo",
+      "type": "dungeon",
+      "hidden": true,
+      "region": "Lago Baratok",
+      "biome": "cueva",
+      "factionName": "Los Hijos de la Madre Noche",
+      "description": "Unas cuevas sobre el lago, con la entrada tallada como la boca de un lobo. Dentro huele a sangre y a humo, y se oyen niños.",
+      "sights": [
+        {
+          "verbo": "examinar",
+          "text": "propio: la boca de lobo tallada en la entrada",
+          "skill": "investigation",
+          "found": "propio: En la piedra hay roces de cuerda y arañazos de uñas pequeñas. Por aquí han metido a niños a rastras."
+        },
+        {
+          "verbo": "mirar",
+          "text": "propio: el altar del fondo de la cueva",
+          "skill": "perception",
+          "found": "propio: Es una mujer de piedra con cabeza de lobo, rodeada de ofrendas: monedas, huesos y juguetes."
+        }
+      ],
+      "routes": [
+        {
+          "to": "Torre de Van Richten",
+          "days": 1,
+          "opensWith": [
+            {
+              "key": "La barca de Nikolai",
+              "label": "la barca de Nikolai"
+            }
+          ],
+          "gateNote": "propio: La torre está en un islote del lago, y solo se llega en barca",
+          "kind": "paso"
+        },
+        {
+          "to": "Aldea de Krezk",
+          "days": 1,
+          "kind": "paso"
+        }
+      ],
+      "map": {
+        "x": 16,
+        "y": 20
+      }
+    }
+  ],
+  "boards": [
+    {
+      "id": "islote_torre",
+      "name": "El islote de la torre",
+      "locationName": "Torre de Van Richten",
+      "map": [
+        "####################",
+        "#WWWWWWWWWWWWWWWWWW#",
+        "#Ww..............wW#",
+        "#W....#######.....W#",
+        "#W....#.....#.....W#",
+        "#.....o.....#.....W#",
+        "#W....#.....#.....W#",
+        "#W....###o###.....W#",
+        "#Ww..............wW#",
+        "#WWWWWWWW..WWWWWWWW#",
+        "#WWWWWWWW..WWWWWWWW#",
+        "####################"
+      ],
+      "partyStart": [
+        {
+          "x": 6,
+          "y": 5
+        },
+        {
+          "x": 9,
+          "y": 7
+        },
+        {
+          "x": 8,
+          "y": 5
+        },
+        {
+          "x": 9,
+          "y": 6
+        }
+      ],
+      "enemies": [
+        {
+          "name": "Hombre Lobo",
+          "x": 9,
+          "y": 10
+        },
+        {
+          "name": "Lobo gris",
+          "x": 10,
+          "y": 10
+        },
+        {
+          "name": "Lobo gris",
+          "x": 1,
+          "y": 5
+        },
+        {
+          "name": "Enjambre de murciélagos",
+          "x": 16,
+          "y": 2
+        }
+      ],
+      "waves": [
+        {
+          "round": 3,
+          "names": [
+            "Lobo gris",
+            "Lobo gris"
+          ],
+          "x": 9,
+          "y": 9,
+          "tell": "propio: Más aullidos en el camino de tierra: vienen más lobos."
+        }
+      ],
+      "avoid": [
+        {
+          "kind": "esconderse",
+          "text": "propio: Encerraros en la torre y no hacer ruido hasta el alba",
+          "dc": 13,
+          "success": {
+            "who": "{companero}",
+            "text": "propio: Han dado vueltas al islote toda la noche… y con la primera luz se han cansado y se han ido.",
+            "effects": [
+              "time",
+              "time"
+            ]
+          },
+          "failure": {
+            "who": "{companero}",
+            "text": "propio: ¡Murciélagos por la aspillera! ¡Nos han encontrado!"
+          }
+        },
+        {
+          "kind": "huir",
+          "text": "propio: Cruzar el camino de tierra antes de que os corten el paso",
+          "dc": 13
+        }
+      ],
+      "parley": {
+        "leader": "Hombre Lobo",
+        "convencer": {
+          "text": "propio: Plantarte en la puerta de la torre con la plata en la mano: el primero que entre, la prueba",
+          "skill": "intimidation",
+          "dc": 16,
+          "success": {
+            "who": "Hombre Lobo",
+            "text": "propio: Grrr… Plata. No vale la pena. ¡Manada, a la niebla!"
+          },
+          "partial": {
+            "who": "Hombre Lobo",
+            "text": "propio: Grrr… Esperad. Dad vueltas."
+          },
+          "failure": {
+            "who": "Hombre Lobo",
+            "text": "propio: Ja, ja… ¿Una moneda de plata? ¡A por {él|ella}!"
+          }
+        },
+        "engañar": {
+          "text": "propio: Aullar desde lo alto de la torre como la manada de Kiril",
+          "dc": 15,
+          "success": {
+            "who": "Hombre Lobo",
+            "text": "propio: ¿La manada de Kiril? …Nos vamos al bosque. Ahora."
+          },
+          "failure": {
+            "who": "Hombre Lobo",
+            "text": "propio: Ese aullido no es de los nuestros."
+          }
+        },
+        "no": [
+          "entregarse",
+          "sobornar"
+        ]
+      }
+    },
+    {
+      "id": "cueva_madre_noche",
+      "name": "La cueva de la Madre Noche",
+      "locationName": "Guarida de los Hombres Lobo",
+      "map": [
+        "####################",
+        "#.....#^^^^^^#.....#",
+        "#.CC..#^^^^^^#..CC.#",
+        "#.....#^^^^^^#.....#",
+        "##.####......####.##",
+        "#..................#",
+        "#....~~......~~....#",
+        "#....~~..^^..~~....#",
+        "#.........^^.......#",
+        "#..................#",
+        "#..................#",
+        "####################"
+      ],
+      "partyStart": [
+        {
+          "x": 8,
+          "y": 10
+        },
+        {
+          "x": 9,
+          "y": 10
+        },
+        {
+          "x": 10,
+          "y": 10
+        },
+        {
+          "x": 11,
+          "y": 10
+        }
+      ],
+      "enemies": [
+        {
+          "name": "Kiril Stoyanovich",
+          "x": 9,
+          "y": 2
+        },
+        {
+          "name": "Lobo gris",
+          "x": 16,
+          "y": 3
+        },
+        {
+          "name": "Lobo gris",
+          "x": 4,
+          "y": 6
+        }
+      ],
+      "avoid": [
+        {
+          "kind": "esconderse",
+          "text": "propio: Abrir las jaulas de los niños mientras Kiril reza a la estatua",
+          "dc": 16,
+          "success": {
+            "who": "{companero}",
+            "text": "propio: Uno a uno, con la mano en la boca… Ya están todos fuera. Kiril ni se ha dado la vuelta.",
+            "effects": [
+              {
+                "fame": 1
+              }
+            ]
+          },
+          "failure": {
+            "who": "Kiril Stoyanovich",
+            "text": "propio: ¿Un llanto? …¿Quién está ahí?"
+          }
+        },
+        {
+          "kind": "huir",
+          "text": "propio: Salir de la cueva antes de que os huelan",
+          "dc": 13
+        }
+      ],
+      "parley": {
+        "leader": "Kiril Stoyanovich",
+        "convencer": {
+          "text": "propio: Ponerte entre Kiril y las jaulas con el arma de plata en alto",
+          "skill": "intimidation",
+          "dc": 17,
+          "success": {
+            "who": "Kiril Stoyanovich",
+            "text": "propio: Plata… Volveré a por ellos. ¡Lobos, por el fondo!",
+            "effects": [
+              {
+                "fame": 1
+              }
+            ]
+          },
+          "partial": {
+            "who": "Kiril Stoyanovich",
+            "text": "propio: Grrr… Atrás. Por ahora."
+          },
+          "failure": {
+            "who": "Kiril Stoyanovich",
+            "text": "propio: La plata no asusta a la Madre Noche."
+          }
+        },
+        "engañar": {
+          "text": "propio: Gritar que los del pueblo vienen por la entrada con plata y fuego",
+          "dc": 16,
+          "success": {
+            "who": "Kiril Stoyanovich",
+            "text": "propio: ¿Plata y fuego por la entrada? …Al túnel del fondo, lobos. Ya."
+          },
+          "failure": {
+            "who": "Kiril Stoyanovich",
+            "text": "propio: Aquí solo huele a gente de fuera."
+          }
+        },
+        "no": [
+          "entregarse",
+          "sobornar"
+        ]
+      }
+    }
+  ],
+  "quests": [
+    {
+      "id": "q-enc-islote-torre",
+      "name": "El islote de la torre",
+      "act": 3,
+      "boardId": "islote_torre",
+      "description": "propio: La manada cruza el camino de tierra y rodea la torre. Hay que guardar las dos puertas cinco rondas, hasta que se canse; si un lobo entra, se acabó. El lago es hondo: a quien caiga, le cuesta salir.",
+      "objectives": [
+        {
+          "type": "hold",
+          "label": "propio: Que no entren en la torre: guardar las dos puertas cinco rondas",
+          "cells": [
+            {
+              "x": 6,
+              "y": 5
+            },
+            {
+              "x": 9,
+              "y": 7
+            }
+          ],
+          "rounds": 5
+        }
+      ]
+    },
+    {
+      "id": "q-enc-cueva-madre-noche",
+      "name": "La cueva de la Madre Noche",
+      "act": 4,
+      "boardId": "cueva_madre_noche",
+      "description": "Kiril espera en el fondo de la cueva, junto a la estatua de la Madre Noche. Los niños están en las jaulas de los lados.",
+      "objectives": [
+        {
+          "type": "eliminate",
+          "label": "Acabar con Kiril",
+          "target": "Kiril Stoyanovich"
+        }
+      ]
+    }
+  ],
+  "npcs": [
+    {
+      "id": "zuleika-toranescu",
+      "name": "Zuleika Toranescu",
+      "trade": "Mujer lobo de la manada",
+      "where": "Guarida de los Hombres Lobo",
+      "wants": "Que Kiril muera por entregar a su marido Emil al conde.",
+      "knows": "Dónde duerme Kiril y cuántos de la manada le son leales de verdad.",
+      "secret": "Si Kiril muere, soltará a los niños de las jaulas.",
+      "voice": "Baja y furiosa. Reza a la Madre Noche delante de la estatua.",
+      "service": "",
+      "aspecto": "propio: Mujer de unos treinta, con el pelo negro largo y salvaje, orejas de lobo, ojos amarillos y colmillos. Capa de piel gris sobre los hombros y corpiño marrón."
+    },
+    {
+      "id": "nikolai-barquero",
+      "name": "Nikolai",
+      "trade": "propio: Barquero del lago Baratok",
+      "where": "Torre de Van Richten",
+      "wants": "propio: Que le paguen lo que le prometió el viejo de la torre antes de irse.",
+      "knows": "propio: Que el viejo de la torre se marchó hace un mes en un carro de feria, y que desde entonces los lobos rondan el islote.",
+      "secret": "propio: Vio a una mujer vistani entrar en la torre por una ventana alta, sin tocar la puerta. No se lo ha contado a nadie.",
+      "voice": "propio: Masculla entre dientes y escupe al agua antes de cada frase.",
+      "service": "",
+      "aspecto": "propio: Hombre de unos cuarenta y cinco, con una barba negra espesa y cejas pobladas. Gorra de visera parda y abrigo de lona marrón con cuello claro; un remo al hombro."
+    }
+  ],
+  "contracts": [
+    {
+      "id": "e-aullidos-en-la-torre",
+      "title": "Aullidos en la torre",
+      "verb": "aguantar",
+      "chain": {
+        "id": "c-la-manada",
+        "part": 1,
+        "of": 2
+      },
+      "patron": "Szoldar Szoldarovich",
+      "faction": {
+        "id": "los-hijos-de-la-madre-noche",
+        "against": true
+      },
+      "where": "Torre de Van Richten",
+      "act": 3,
+      "noFight": false,
+      "reward": 30,
+      "rewardText": "30 de oro, y Szoldar os enseña dónde duerme la manada",
+      "twist": "La manada no busca comida: busca al viejo que vivía en la torre. Alguien le ha dicho al conde que el cazador de vampiros está en Barovia.",
+      "boardId": "islote_torre"
+    },
+    {
+      "id": "e-los-ninos-de-la-cueva",
+      "title": "Los niños de la cueva",
+      "verb": "silenciar",
+      "chain": {
+        "id": "c-la-manada",
+        "part": 2,
+        "of": 2
+      },
+      "patron": "Zuleika Toranescu",
+      "faction": {
+        "id": "los-hijos-de-la-madre-noche",
+        "against": true
+      },
+      "where": "Guarida de los Hombres Lobo",
+      "act": 3,
+      "noFight": false,
+      "reward": 50,
+      "rewardText": "50 de oro de la ofrenda a la Madre Noche, y los niños vuelven a casa",
+      "twist": "Kiril encierra niños robados en jaulas y los hace pelear entre ellos: al que gana lo convierte en lobo. Zuleika quiere que muera porque entregó a su marido al conde.",
+      "boardId": "cueva_madre_noche"
+    }
+  ],
+  "rumors": [
+    {
+      "id": "r-emil-vive",
+      "by": "Zuleika Toranescu",
+      "where": "Guarida de los Hombres Lobo",
+      "text": "Mi marido Emil no está muerto: el conde lo tiene encerrado en las mazmorras de su castillo.",
+      "truth": "si",
+      "leadsTo": "Castillo Ravenloft"
+    },
+    {
+      "id": "r-la-puerta-sin-pomo",
+      "by": "Nikolai",
+      "where": "Torre de Van Richten",
+      "text": "propio: La puerta de hierro no tiene pomo, pero el viejo entraba sin llave. Tocaba algo de la pared, a la izquierda, y la puerta se abría sola.",
+      "truth": "si",
+      "leadsTo": ""
+    }
+  ]
+}

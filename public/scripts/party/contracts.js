@@ -38,12 +38,20 @@ import {
 import {
     generateBoardOfContracts, contractsFromFactions, expireContracts, describeContract,
 } from '../game-engine/campaign/contracts.js';
+import {
+    buildContractChain, startChain, readChain, currentChainStep, resolveChainStep, chainBonusTotals, isChainReadyForBoard,
+} from '../game-engine/campaign/contract-chains.js';
+import { companyBonuses } from '../game-engine/campaign/company-investments.js';
+import { rollCheck, skillModifier } from '../game-engine/rules/checks.js';
+import { rollDiceDetailed } from './combat-rules.js';
+import { lastWorldNpcs } from './world.js';
+import { enterBoard } from './board.js';
 import { readGuild, boardSize, completeContract } from '../game-engine/campaign/guild.js';
 import { generateBoard } from '../game-engine/world-builder/dungeon-generator.js';
 import { formParty, readReasons } from '../game-engine/rules/companions.js';
 import { isShellOpen, refreshGameShell } from '../game-engine/ui/shell/game-shell.js';
 import {
-    BENCH_KEY, BOARD_KEY, CASES_KEY, DEBT_KEY, DISPATCHES_KEY, GUILD_KEY, NEMESES_KEY, PLOT_STATE_KEY, TAKEN_KEY,
+    BENCH_KEY, BOARD_KEY, CASES_KEY, CONTRACT_CHAIN_KEY, DEBT_KEY, DISPATCHES_KEY, GUILD_KEY, NEMESES_KEY, PLOT_STATE_KEY, TAKEN_KEY,
     WRITTEN_DONE_KEY,
 } from './keys.js';
 import { currentBoardName, currentLocationName, partyMembers, setPartyMembers } from './state.js';
@@ -94,16 +102,22 @@ export function deliverTakenContract() {
 export function finishTakenContract(taken) {
     const guild = getGuild();
     const done = completeContract(guild, taken);
+    const bonuses = companyBonuses(guild);
+    const chain = readChain(chat_metadata?.[CONTRACT_CHAIN_KEY]);
+    const chainTotals = chain && chain.contractId === String(taken?.id) ? chainBonusTotals(chain) : { extraGold: 0, extraFame: 0 };
+    const rewardMult = 1 + (bonuses.rewardBonus || 0);
+    const totalGold = Math.round(done.gold * rewardMult) + chainTotals.extraGold;
 
     // El pago va al grupo, al mismo bolsillo del que sale la cena.
     const holder = partyMembers.find(m => (m.hp || 0) > 0) ?? partyMembers[0];
-    if (holder) holder.gold = (Number(holder.gold) || 0) + done.gold;
+    if (holder) holder.gold = (Number(holder.gold) || 0) + totalGold;
 
     guild.renown = done.renown;
     chat_metadata[GUILD_KEY] = guild;
     delete chat_metadata[TAKEN_KEY];
+    delete chat_metadata[CONTRACT_CHAIN_KEY];
     countStat('contracts');
-    countStat('gold', Number(done.gold) || 0);
+    countStat('gold', totalGold);
 
     noteDeed(`Entregasteis el encargo «${taken.title}»${taken.patron ? ` (lo pedía ${taken.patron})` : ''}.`);
     // Idea 85: al sitio le va mejor.
@@ -119,7 +133,7 @@ export function finishTakenContract(taken) {
     }
     notePlot({ kind: 'contract', id: String(taken.id), faction: String(taken.faction || ''), against: Boolean(taken.against) });
     // Idea 52: donde se entrega, se sabe.
-    raiseFame(String(taken.locationName ?? '') || currentLocationName);
+    raiseFame(String(taken.locationName ?? '') || currentLocationName, 1 + chainTotals.extraFame);
     // Ideas 105 y 131: quien iba solo para este encargo, se va.
     dismissGuests(String(taken.id), 'cumplido');
     // Idea 30: el encargo de un compañero pesa el doble en su vínculo.
@@ -716,6 +730,14 @@ export async function acceptContract(id) {
 
     chat_metadata[TAKEN_KEY] = contract;
     chat_metadata[BOARD_KEY] = board.filter((/** @type {any} */ c) => String(c?.id) !== String(id));
+    // E9.4: encargo procedural en cadena de 3–5 pasos (rastro, obstáculo, giro opcional, tablero y entrega).
+    const chain = buildContractChain({
+        contract,
+        places: places.map((/** @type {any} */ l) => String(l?.name ?? '')).filter(Boolean),
+        npcs: lastWorldNpcs,
+        random,
+    });
+    chat_metadata[CONTRACT_CHAIN_KEY] = startChain(chain);
     saveMetadata();
 
     const line = `Aceptado: ${describeContract(contract, Number(getCampaignCalendar()?.day) || 1)}`;
@@ -734,4 +756,65 @@ export async function acceptContract(id) {
     toastr.success(`${placeName} — ${boardName}`, 'Encargo aceptado');
     renderLocationMapsPreview();
     return line;
+}
+
+/**
+ * E9.4: abre el paso actual de la cadena del encargo activo en un diálogo limpio.
+ *
+ * @returns {Promise<void>}
+ */
+export async function openContractChainStep() {
+    const state = readChain(chat_metadata?.[CONTRACT_CHAIN_KEY]);
+    const step = currentChainStep(state);
+    if (!state || !step) {
+        toastr.info('No hay ningún paso pendiente en el encargo actual.', 'Encargo');
+        return;
+    }
+    if (isChainReadyForBoard(state)) {
+        const taken = chat_metadata?.[TAKEN_KEY];
+        const boardTitle = taken?.boardName || (taken?.title ? `${taken.title} (encargo)` : '');
+        if (boardTitle) enterBoard(boardTitle);
+        renderLocationMapsPreview();
+        return;
+    }
+
+    const body = $('<div class="cc-root gs-panel"></div>');
+    body.append($('<div class="cc-step"></div>').text(`Paso ${state.index + 1} de ${state.steps.length} · ${state.title}`));
+    body.append($('<h3 class="gs-popup-title"></h3>').text(step.title));
+    body.append($('<p></p>').text(step.text));
+    const optionsBox = $('<div class="cc-options"></div>');
+    /** @type {Popup|null} */
+    let popup = null;
+    for (const option of step.options) {
+        const btn = $('<button type="button" class="menu_button cc-opt"></button>')
+            .attr('data-opt', option.id)
+            .append('<i class="fa-solid fa-chevron-right"></i>')
+            .append($('<span></span>').text(option.label));
+        btn.on('click', () => {
+            let success = true;
+            if (option.skill) {
+                const roller = partyMembers.filter(m => !m.dead && (Number(m.hp) || 0) > 0)
+                    .reduce((/** @type {any} */ best, m) => (!best || skillModifier(m, String(option.skill)).modifier > skillModifier(best, String(option.skill)).modifier ? m : best), null);
+                if (roller) {
+                    const check = rollCheck({ member: roller, skill: String(option.skill), rollD20: () => rollDiceDetailed('1d20', 20).total, dc: Number(option.dc) || 12 });
+                    success = check.success;
+                    postCombatNarration(check.said);
+                }
+            }
+            const res = resolveChainStep(state, { optionId: option.id, success });
+            if (chat_metadata) {
+                chat_metadata[CONTRACT_CHAIN_KEY] = res.state;
+                saveMetadata();
+            }
+            if (res.line) postCombatNarration(`📜 [ENCARGO] ${res.line}`);
+            void popup?.completeAffirmative();
+            if (res.readyForBoard) toastr.success('¡Camino despejado! Ya podéis entrar al tablero del encargo.', step.title);
+            else if (res.finished) toastr.success(res.line || 'Cadena completada.', step.title);
+            if (isShellOpen()) refreshGameShell();
+        });
+        optionsBox.append(btn);
+    }
+    body.append(optionsBox);
+    popup = new Popup(body[0], POPUP_TYPE.TEXT, '', { okButton: 'Cerrar', allowVerticalScrolling: true, leftAlign: true });
+    await popup.show();
 }

@@ -13,6 +13,7 @@ import { zoneOverlay } from '../game-engine/board/spell-zones.js';
 import { isPlainFace } from '../game-engine/ui/pixel-art.js';
 import { normalizeElevation } from '../game-engine/board/heights.js';
 import { normalizeZones } from '../game-engine/board/zones.js';
+import { buildDynamicBattleBoard } from '../game-engine/world-builder/dungeon-ecology.js';
 import { escapeHtml } from '../utils.js';
 import {
     getDistanceInFeet, getAttackRangeFeet, getPlayerDamageFormula, getPlayerAttackModifier, getPlayerAttackParts,
@@ -20,7 +21,7 @@ import {
 import { describeAttackBonus } from '../game-engine/rules/attack-bonus.js';
 import { weaponBonus } from '../game-engine/rules/equipment.js';
 import {
-    normalizeTerrain, setCell as setTerrainCell, getTerrainOptions, cellKey,
+    normalizeTerrain, setCell as setTerrainCell, getTerrainOptions, cellKey, isPassable,
 } from '../game-engine/board/terrain.js';
 import { isArea } from '../game-engine/rules/area.js';
 import { supportActions } from '../game-engine/campaign/pet.js';
@@ -50,6 +51,9 @@ import { bondChoices, resolveBondMove } from './bond-play.js';
 import { createCombatLogPanel, setRound, renderLogFilters, logFilterOf } from '../game-engine/ui/combat-log.js';
 import { usesLeft, canUseAbility, describeAbility } from '../game-engine/rules/abilities.js';
 import { findOpportunityAttacks } from '../game-engine/combat/opportunity.js';
+import { describeEnemyIntent } from '../game-engine/combat/enemy-ai.js';
+import { combatSpeedMultiplier, evaluateObjectiveProgress } from '../game-engine/combat/encounter-director.js';
+import { normalizeReactionPrefs } from '../game-engine/combat/synergies.js';
 import { isShellOpen, refreshGameShell } from '../game-engine/ui/shell/game-shell.js';
 import { buildInitiative } from '../game-engine/ui/combat-vtt/initiative.js';
 import { buildSummary } from '../game-engine/ui/combat-vtt/summary.js';
@@ -58,8 +62,9 @@ import { holdRedraw } from './combat-fx.js';
 import { LOCATION_MAPS_MANUAL_HIDDEN_KEY } from './keys.js';
 import { bookLineFor } from './guild-pay.js';
 import {
-    combatBoardSelection, combatEncounter, combatLogEntries, currentBoardName, currentLocationName, partyMembers,
-    setCombatBoardSelection, setCurrentBoardName, setCurrentLocationName, usedReactions,
+    combatBoardSelection, combatEncounter, combatLogEntries, currentBoardName, currentLocationName,
+    dynamicCombatBoard, partyMembers, setCombatBoardSelection, setCurrentBoardName, setCurrentLocationName,
+    setDynamicCombatBoard, usedReactions,
 } from './state.js';
 import { currentPet, petSupport } from './pet.js';
 import { abilityVictims, carriedNames, getAbilityCatalogue, knownAbilitiesOf, useAbility } from './magic.js';
@@ -406,6 +411,19 @@ function openTargetCard(member, enemy) {
     });
     const intent = planFor(enemy);
     const intentTarget = partyMembers.find(m => String(m.id) === String(intent.targetId ?? intent.focusId ?? ''));
+    const boardCtxForIntent = getActiveBoardContext();
+    const intentBadge = describeEnemyIntent({
+        actor: enemy,
+        targets: partyMembers.filter(m => m && !m.dead && (Number(m.hp) || 0) > 0).map(m => ({
+            id: m.id, name: m.name, gridX: Number(m.mapPosition?.gridX) || 0, gridY: Number(m.mapPosition?.gridY) || 0,
+            currentHp: Number(m.hp) || 0, maxHp: Number(m.maxHp) || 1,
+        })),
+        allies: getAliveEnemies(),
+        terrain: boardCtxForIntent.terrain,
+        gridWidth: boardCtxForIntent.gridWidth,
+        gridHeight: boardCtxForIntent.gridHeight,
+        telegraphs: Array.isArray(/** @type {any} */ (combatEncounter).telegraphs) ? /** @type {any} */ (combatEncounter).telegraphs : [],
+    });
 
     // Las que este personaje se sabe y van sobre un enemigo, cada una con su veredicto:
     // un conjuro de 120 ft no esta "fuera de alcance" porque la espada llegue a 5.
@@ -466,6 +484,13 @@ function openTargetCard(member, enemy) {
     // De dónde sale el número del ataque: «+5 al ataque: +3 de Fuerza y +2 de competencia».
     if (card.inRange) root.append($('<div class="tc-bonus"></div>').text(describeAttackBonus(attackParts)));
     if (intentTarget) root.append($('<div class="tc-intent"></div>').text(`Va a por ${intentTarget.name}.`));
+    if (intentBadge?.label) {
+        root.append(
+            $('<div class="tc-intent"></div>')
+                .append(`<i class="fa-solid ${escapeHtml(intentBadge.icon)}" aria-hidden="true"></i> `)
+                .append(document.createTextNode(`${intentBadge.label}${intentBadge.detail ? ` — ${intentBadge.detail}` : ''}`)),
+        );
+    }
     // R3: lo que alcanzaría cada habilidad de área, antes de usarla. Colocarse importa.
     for (const ability of knownAbilitiesOf(member).filter(a => a.target === 'enemy' && isArea(a.area))) {
         const { victims } = abilityVictims(member, 'party', ability, enemy);
@@ -1094,8 +1119,53 @@ function vttOptionsNow(visible, gridWidth, gridHeight) {
  */
 function mountVttHud(view, backBtn) {
     const tools = $('<div class="vtt-tools vtt-island"></div>').append(backBtn);
+    if (combatEncounter.active) {
+        // Oleada C6: botón de ritmo 1× / 2×.
+        const readSpeed = () => {
+            try { return combatSpeedMultiplier(window.localStorage.getItem('sillytavern_combatSpeed')); } catch { return 1; }
+        };
+        let speedNow = readSpeed();
+        const speedBtn = $('<button type="button" class="vtt-speed-btn" title="Cambiar velocidad de combate"></button>')
+            .toggleClass('is-fast', speedNow === 2)
+            .html(`<i class="fa-solid fa-forward-fast"></i> ${speedNow}×`)
+            .on('click', () => {
+                speedNow = speedNow === 2 ? 1 : 2;
+                try { window.localStorage.setItem('sillytavern_combatSpeed', String(speedNow)); } catch { /* noop */ }
+                speedBtn.toggleClass('is-fast', speedNow === 2).html(`<i class="fa-solid fa-forward-fast"></i> ${speedNow}×`);
+            });
+        // Oleada C5: conmutador de reacciones (Auto / Desactivado).
+        const readPolicy = () => {
+            try {
+                const raw = JSON.parse(window.localStorage.getItem('sillytavern_reactionPolicy') || '{}');
+                return normalizeReactionPrefs(raw).policy;
+            } catch { return 'auto'; }
+        };
+        let reactPolicy = readPolicy();
+        const reactBtn = $('<button type="button" class="vtt-react-btn" title="Control de reacciones (Escudo / Contrahechizo)"></button>')
+            .toggleClass('is-off', reactPolicy === 'off')
+            .html(`<i class="fa-solid fa-shield-halved"></i> Reacc: ${reactPolicy === 'off' ? 'Off' : 'Auto'}`)
+            .on('click', () => {
+                reactPolicy = reactPolicy === 'off' ? 'auto' : 'off';
+                try { window.localStorage.setItem('sillytavern_reactionPolicy', JSON.stringify({ policy: reactPolicy })); } catch { /* noop */ }
+                reactBtn.toggleClass('is-off', reactPolicy === 'off').html(`<i class="fa-solid fa-shield-halved"></i> Reacc: ${reactPolicy === 'off' ? 'Off' : 'Auto'}`);
+            });
+        tools.append(speedBtn, reactBtn);
+    }
     $(view.hud.topLeft).prepend(tools);
     if (!combatEncounter.active) return tools;
+
+    // Oleada C6: banner compacto de objetivo activo.
+    const encObj = /** @type {any} */ (combatEncounter).tacticalObjective;
+    if (encObj) {
+        const prog = evaluateObjectiveProgress({
+            objective: encObj,
+            round: Number(combatEncounter.round) || 1,
+            enemies: combatEncounter.enemies,
+            party: partyMembers,
+        });
+        const banner = $(`<div class="vtt-objective-banner" role="status"><i class="fa-solid ${escapeHtml(String(encObj.icon || 'fa-khanda'))}" aria-hidden="true"></i><span><strong>${escapeHtml(prog.headline)}</strong> · ${escapeHtml(prog.detail)}</span><span class="vtt-objective-meta">${escapeHtml(prog.progressText)}</span></div>`);
+        view.hud.topRight.appendChild(banner[0]);
+    }
 
     const tracker = buildTracker({
         turnOrder: combatEncounter.turnOrder,
@@ -1283,7 +1353,48 @@ function drawLocationMapsPreview() {
     // la localidad y saltar al mapa del mundo no son cosas que ofrecer — y con un combate
     // en marcha, la pestana World era la puerta por la que se huia sin decidirlo.
     const locBoards = getLocationBoards(loc);
-    const selectedBoard = locBoards.find(/** @param {{ name: string }} b */ (b) => b.name === currentBoardName) || null;
+    let selectedBoard = locBoards.find(/** @param {{ name: string }} b */ (b) => b.name === currentBoardName)
+        || (dynamicCombatBoard && (currentBoardName === dynamicCombatBoard.name || combatEncounter.active) ? dynamicCombatBoard : null);
+    if (!selectedBoard && combatEncounter.active) {
+        const firstEnemy = combatEncounter.enemies?.[0];
+        const arena = buildDynamicBattleBoard({
+            name: String(firstEnemy?.name || 'Encuentro'),
+            biome: String(loc?.biome || 'exterior'),
+            seed: `${currentLocationName}:${firstEnemy?.name || 'combate'}:resume`,
+            partySize: Math.max(1, partyMembers.filter(m => m && !m.dead).length),
+            enemyCount: Math.max(1, (combatEncounter.enemies ?? []).length),
+            cr: Number(firstEnemy?.cr) || 2,
+        });
+        setDynamicCombatBoard(arena);
+        setCurrentBoardName(arena.name);
+        // Al reconstruir una arena tras recargar (F5), reubicar cualquier ficha que hubiera
+        // quedado encima de un muro o fuera de límites (p. ej. y=0) en una casilla libre.
+        const takenCells = new Set();
+        const livingParty = partyMembers.filter(m => m && !m.dead);
+        livingParty.forEach((member, idx) => {
+            const gx = Number(member.mapPosition?.gridX) || 0;
+            const gy = Number(member.mapPosition?.gridY) || 0;
+            if (!isPassable(arena.terrain, gx, gy, arena.gridWidth, arena.gridHeight) || takenCells.has(cellKey(gx, gy))) {
+                const free = arena.partyStart.find(c => !takenCells.has(cellKey(c.x, c.y))) ?? arena.partyStart[idx % arena.partyStart.length] ?? arena.partyStart[0];
+                if (free) member.mapPosition = { locationName: currentLocationName, gridX: free.x, gridY: free.y };
+            }
+            takenCells.add(cellKey(Number(member.mapPosition?.gridX) || 0, Number(member.mapPosition?.gridY) || 0));
+        });
+        const livingEnemies = (combatEncounter.enemies ?? []).filter((/** @type {any} */ e) => e && (Number(e.currentHp) || 0) > 0);
+        livingEnemies.forEach((/** @type {any} */ enemy, idx) => {
+            const ex = Number(enemy.gridX) || 0;
+            const ey = Number(enemy.gridY) || 0;
+            if (!isPassable(arena.terrain, ex, ey, arena.gridWidth, arena.gridHeight) || takenCells.has(cellKey(ex, ey))) {
+                const free = arena.enemySpawns.find(c => !takenCells.has(cellKey(c.x, c.y))) ?? arena.enemySpawns[idx % arena.enemySpawns.length] ?? arena.enemySpawns[0];
+                if (free) {
+                    enemy.gridX = free.x;
+                    enemy.gridY = free.y;
+                }
+            }
+            takenCells.add(cellKey(Number(enemy.gridX) || 0, Number(enemy.gridY) || 0));
+        });
+        selectedBoard = arena;
+    }
 
     if (!selectedBoard) contentRoot.append(leaveLocBtn, viewTabs, locationPanel, worldPanel);
 
@@ -1295,7 +1406,10 @@ function drawLocationMapsPreview() {
         }
     }
 
-    const tokens = /** @type {import('../world-map-renderer.js').TokenData[]} */ (buildTokens(currentLocationName));
+    const tokens = /** @type {import('../world-map-renderer.js').TokenData[]} */ ([
+        ...buildTokens(currentLocationName),
+        ...(combatEncounter.active ? buildEnemyTokens() : []),
+    ]);
 
     // ---- Board drill-down: if a board is selected, show it instead of the location ----
     if (selectedBoard) {
@@ -1309,6 +1423,7 @@ function drawLocationMapsPreview() {
         backBtn.prop('disabled', Boolean(heldBack));
         backBtn.on('click', () => {
             if (holdDuringCombat(combatEncounter, 'board')) return;
+            setDynamicCombatBoard(null);
             setCurrentBoardName('');
             setCombatBoardSelection({ tokenId: null, boardName: '', locationName: '' });
             saveCurrentBoard();
@@ -1431,12 +1546,17 @@ function drawLocationMapsPreview() {
             hazards: visibleHazards(selectedBoard).map((/** @type {any} */ h) => ({ x: h.x, y: h.y, name: h.name, kind: h.kind, note: h.tell })),
             // J19.6: las zonas de conjuro del combate, a la vista, con lo que hacen.
             spellZones: zoneOverlay(activeSpellZones()),
+            // Oleada C3: superficies elementales activas (DOS2/BG3).
+            surfaces: Array.isArray(/** @type {any} */ (combatEncounter).surfaces) ? /** @type {any} */ (combatEncounter).surfaces : [],
+            // Oleada C4: zonas telegrafiadas de jefe (Into the Breach).
+            telegraphs: Array.isArray(/** @type {any} */ (combatEncounter).telegraphs) ? /** @type {any} */ (combatEncounter).telegraphs : [],
             // E2.1: la penumbra y la oscuridad, y quién lleva la luz.
             light: lightNow,
             // J12.10 y J12.11: los acantilados se dibujan, y la casilla dice su sala y su altura.
             elevation: normalizeElevation(selectedBoard.elevation),
             zones: normalizeZones(selectedBoard.zones),
-            // El bioma de las casillas en pixel, por el tipo del sitio si el nombre no lo dice.
+            // El bioma de las casillas en pixel, por el bioma explícito del tablero o el tipo del sitio.
+            biome: String(selectedBoard.biome || ''),
             locationType: String(loc.type ?? ''),
             tokens: allBoardTokens,
             onTokenClick: (tokenId) => handleCombatTokenClick(tokenId),

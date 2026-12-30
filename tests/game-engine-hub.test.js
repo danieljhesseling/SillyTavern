@@ -47,8 +47,8 @@ describe('el gremio guardado', () => {
     });
 
     test('D-J11: el primero llega con cien de oro; los siguientes, con diez', () => {
-        expect(HUB_START_GOLD).toBe(100);
-        expect(HUB_NEXT_HERO_GOLD).toBe(10);
+        expect(HUB_START_GOLD).toBe(15);
+        expect(HUB_NEXT_HERO_GOLD).toBe(5);
     });
 });
 

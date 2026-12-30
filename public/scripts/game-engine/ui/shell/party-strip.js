@@ -23,6 +23,9 @@ import { describeDeathSaves } from '../../rules/death-saves.js';
  * @property {number} hp
  * @property {number} maxHp
  * @property {number} hpPct
+ * @property {number} tempHp
+ * @property {number} tempHpPct
+ * @property {Array<{icon: string, label: string, tone: 'critico'|'aviso'}>} survivalFlags
  * @property {boolean} fallen
  * @property {boolean} bloodied
  * @property {number} rank
@@ -45,9 +48,10 @@ const BLOODIED_AT = 0.5;
  * @param {any} [input.bonds]
  * @param {any} [input.calendar]
  * @param {any} [input.xpTable] Los umbrales del paquete de reglas activo.
+ * @param {Record<string, any>} [input.survivalVitals] Vitales de supervivencia por id de miembro (U2).
  * @returns {{chips: PartyChip[], moment: string}}
  */
-export function buildPartyStrip({ party = [], bonds = null, calendar = null, xpTable = null } = {}) {
+export function buildPartyStrip({ party = [], bonds = null, calendar = null, xpTable = null, survivalVitals = null } = {}) {
     const members = Array.isArray(party) ? party.filter(Boolean) : [];
     // The day and the bond ranks come from the same view model the campaign tab uses:
     // two panels reading the same thing cannot disagree about what rank somebody is.
@@ -58,6 +62,16 @@ export function buildPartyStrip({ party = [], bonds = null, calendar = null, xpT
         const id = String(member?.id ?? '');
         const maxHp = Number(member?.maxHp) || 0;
         const hp = Math.max(0, Number(member?.hp) || 0);
+        const tempHp = Math.max(0, Number(member?.tempHp) || 0);
+        const vit = survivalVitals && typeof survivalVitals === 'object' ? survivalVitals[id] : null;
+        /** @type {Array<{icon: string, label: string, tone: 'critico'|'aviso'}>} */
+        const survivalFlags = [];
+        if (vit) {
+            if (Number(vit.hunger) <= 25) survivalFlags.push({ icon: 'fa-drumstick-bite', label: `Hambre (${vit.hunger}%)`, tone: Number(vit.hunger) <= 10 ? 'critico' : 'aviso' });
+            if (Number(vit.thirst) <= 25) survivalFlags.push({ icon: 'fa-droplet', label: `Sed (${vit.thirst}%)`, tone: Number(vit.thirst) <= 10 ? 'critico' : 'aviso' });
+            if (vit.thermalBand === 'hipotermia' || vit.thermalBand === 'frio') survivalFlags.push({ icon: 'fa-snowflake', label: `Frío (${vit.warmth} °C)`, tone: vit.thermalBand === 'hipotermia' ? 'critico' : 'aviso' });
+            if (vit.thermalBand === 'insolacion' || vit.thermalBand === 'calor') survivalFlags.push({ icon: 'fa-sun', label: `Calor (${vit.warmth} °C)`, tone: vit.thermalBand === 'insolacion' ? 'critico' : 'aviso' });
+        }
         return {
             id,
             name: String(member?.name || ''),
@@ -65,6 +79,9 @@ export function buildPartyStrip({ party = [], bonds = null, calendar = null, xpT
             hp,
             maxHp,
             hpPct: maxHp > 0 ? Math.min(100, Math.round((hp / maxHp) * 100)) : 0,
+            tempHp,
+            tempHpPct: maxHp > 0 ? Math.min(100, Math.round((tempHp / maxHp) * 100)) : 0,
+            survivalFlags,
             fallen: maxHp > 0 && hp <= 0,
             bloodied: maxHp > 0 && hp > 0 && hp / maxHp < BLOODIED_AT,
             rank: rankById.get(id) ?? 0,

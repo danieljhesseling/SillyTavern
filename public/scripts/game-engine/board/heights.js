@@ -308,3 +308,45 @@ export function levelRegion(terrain, gridWidth, gridHeight, x, y, elevation) {
     }
     return out;
 }
+
+// ---------------------------------------------------------------- Oleada 3 (M5.2): Altura, Caída y Entorno Interactivo
+
+/** Bono de ataque por terreno elevado en ataques a distancia (+2). */
+export function heightAttackBonus(height, ranged = true) {
+    return height === 'above' && ranged ? 2 : 0;
+}
+
+/** Dados de daño por caída según los pies descendidos (1d6 por cada 10 pies, tope 20d6). */
+export function fallDamageDice(feet) {
+    const dice = Math.min(20, Math.max(0, Math.floor((Number(feet) || 0) / 10)));
+    return dice > 0 ? `${dice}d6` : '';
+}
+
+/** Objetos interactivos de tablero (estilo BG3 / Divinity). */
+export const INTERACTIVE_PROPS = {
+    palanca: { id: 'palanca', label: 'Palanca', describe: 'Abre una compuerta o activa una trampa de la sala.' },
+    lampara: { id: 'lampara', label: 'Lámpara colgante', describe: 'Cae e incendia una zona de 2×2 casillas (2d6 fuego).' },
+    compuerta: { id: 'compuerta', label: 'Compuerta', describe: 'Libera agua o aceite sobre el pasillo.' },
+    brasero: { id: 'brasero', label: 'Brasero', describe: 'Vuelca ascuas encendidas y despeja la oscuridad cercana.' },
+};
+
+/**
+ * Activa un objeto interactivo del tablero.
+ * @param {{prop: any, actors?: any[]}} input
+ */
+export function triggerBoardProp({ prop, actors = [] }) {
+    const kind = String(prop?.kind ?? 'palanca');
+    const def = /** @type {Record<string, any>} */ (INTERACTIVE_PROPS)[kind] ?? INTERACTIVE_PROPS.palanca;
+    const hit = kind === 'lampara' || kind === 'brasero'
+        ? (Array.isArray(actors) ? actors : []).filter(a => Math.hypot((Number(a.x ?? a.gridX) || 0) - (Number(prop?.x) || 0), (Number(a.y ?? a.gridY) || 0) - (Number(prop?.y) || 0)) <= 2)
+        : [];
+    return {
+        triggered: true,
+        kind,
+        damageDice: kind === 'lampara' ? '2d6' : kind === 'brasero' ? '1d6' : '',
+        damageType: kind === 'lampara' || kind === 'brasero' ? 'Fire' : '',
+        surface: kind === 'compuerta' ? 'agua' : (kind === 'lampara' || kind === 'brasero') ? 'fuego' : '',
+        affected: hit,
+        line: `⚙️ ${def.label} activada: ${def.describe}`,
+    };
+}

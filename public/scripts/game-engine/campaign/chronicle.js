@@ -53,10 +53,15 @@ export const TAG_CATEGORIES = {
     'FIESTA': 'mundo', 'CARTA': 'mundo', 'SUCESO': 'mundo', 'GUARDIAS': 'mundo', 'DIRECTOR': 'mundo', 'DUELO': 'mundo', 'NEMESIS': 'mundo',
     // J10.1: un camino que se abre por la reputación, la fama, una llave o un guía.
     'CAMINO': 'mundo',
+    // Fases 2 y 3: ley y crimen, inversiones de compañía, cazador y acciones legendarias.
+    'CAZADOR': 'mundo', 'LEY': 'mundo', 'COMPAÑÍA': 'gremio', 'LEGENDARIA': 'combate',
+    // Oleadas 1–4: progresión de clase, guaridas, Torre del Abismo y caza élite.
+    'SUBCLASE': 'grupo', 'MULTICLASE': 'grupo', 'DOTE': 'grupo', 'ESTILO': 'grupo',
+    'GUARIDA': 'combate', 'ABISMO': 'combate', 'CAZA ÉLITE': 'combate',
     'GREMIO': 'gremio', 'ENCARGO': 'gremio',
     'COMBAT': 'combate', 'BOARD': 'combate', 'TABLERO': 'combate',
-    'TIENDA': 'comercio', 'POSADA': 'comercio', 'TABERNA': 'comercio', 'TEMPLO': 'comercio', 'HERRERÍA': 'comercio', 'ROBO': 'comercio',
-    'CAMPAÑA': 'viaje', 'VIAJE': 'viaje', 'EXPLORAR': 'viaje', 'ATAJO': 'viaje', 'CAMPO': 'viaje',
+    'TIENDA': 'comercio', 'POSADA': 'comercio', 'TABERNA': 'comercio', 'TEMPLO': 'comercio', 'HERRERÍA': 'comercio', 'ROBO': 'comercio', 'CRAFTEO': 'comercio',
+    'CAMPAÑA': 'viaje', 'VIAJE': 'viaje', 'EXPLORAR': 'viaje', 'ATAJO': 'viaje', 'CAMPO': 'viaje', 'SUPERVIVENCIA': 'viaje', 'COCINA': 'viaje', 'OVERWORLD': 'viaje',
     // J10.2: lo que se ve al examinar algo del sitio.
     'MIRAR': 'viaje',
     'CAMPAMENTO': 'campamento', 'CHARLA': 'campamento', 'DESCANSO': 'campamento',
@@ -169,6 +174,79 @@ export function foldPlan(lines) {
     }
     close();
     return plan;
+}
+
+/**
+ * T8: crónica unificada que reúne en una sola línea temporal deduplicada lo relevante del chat,
+ * los hechos (`deeds`), secretos sonsacados, estados de localización, cartas sorteadas y
+ * avistamientos del cazador.
+ *
+ * @param {Object} [input]
+ * @param {any[]} [input.chat]
+ * @param {any[]} [input.deeds]
+ * @param {any} [input.secrets]
+ * @param {any} [input.locationStates]
+ * @param {any} [input.worldDraws]
+ * @param {any} [input.hunterState]
+ * @param {Category|''} [input.category]
+ * @param {number} [input.limit]
+ * @returns {Array<{source: string, category: Category, title: string, text: string, day: number}>}
+ */
+export function unifiedChronicle({
+    chat = [],
+    deeds = [],
+    secrets = null,
+    locationStates = null,
+    worldDraws = null,
+    hunterState = null,
+    category = '',
+    limit = 40,
+} = {}) {
+    /** @type {Array<{source: string, category: Category, title: string, text: string, day: number}>} */
+    const items = [];
+    const seen = new Set();
+    const push = (/** @type {{source: string, category: Category, title: string, text: string, day: number}} */ row) => {
+        const clean = String(row.text ?? '').trim();
+        if (!clean) return;
+        if (category && row.category !== category) return;
+        const key = clean.toLowerCase();
+        if (seen.has(key)) return;
+        seen.add(key);
+        items.push({ ...row, text: clean });
+    };
+
+    for (const entry of chronicleOf(chat)) {
+        if (!category && entry.minor) continue;
+        push({ source: 'chat', category: entry.category, title: entry.tag, text: entry.text.split('\n')[0], day: 0 });
+    }
+    for (const d of Array.isArray(deeds) ? deeds : []) {
+        if (!d) continue;
+        push({ source: 'deed', category: 'mundo', title: 'Hecho', text: String(d.text ?? d), day: Math.max(0, Math.floor(Number(d.day) || 0)) });
+    }
+    for (const [who, val] of Object.entries(secrets?.known && typeof secrets.known === 'object' ? secrets.known : {})) {
+        const secret = String(/** @type {any} */ (val)?.secret ?? '').trim();
+        if (secret) push({ source: 'secret', category: 'hilo', title: 'Secreto', text: `${who}: ${secret}`, day: Math.max(0, Math.floor(Number(/** @type {any} */ (val)?.day) || 0)) });
+    }
+    for (const [place, val] of Object.entries(locationStates && typeof locationStates === 'object' ? locationStates : {})) {
+        const id = String(/** @type {any} */ (val)?.id ?? '').trim();
+        const reason = String(/** @type {any} */ (val)?.reason ?? '').trim();
+        if (id) push({ source: 'state', category: 'mundo', title: 'Cambio', text: `${place}: ${reason || id}`, day: Math.max(0, Math.floor(Number(/** @type {any} */ (val)?.day) || 0)) });
+    }
+    for (const reading of Array.isArray(worldDraws?.reading) ? worldDraws.reading : []) {
+        push({ source: 'draw', category: 'hilo', title: 'Destino', text: String(reading), day: 1 });
+    }
+    if (hunterState && Number(hunterState.sightings) > 0 && !hunterState.defeated) {
+        push({
+            source: 'hunter',
+            category: 'mundo',
+            title: 'Cazador',
+            text: `Avistamientos del cazador: ${hunterState.sightings}${hunterState.lastPlace ? ` (último cerca de ${hunterState.lastPlace})` : ''}.`,
+            day: Math.max(0, Math.floor(Number(hunterState.lastSeenDay) || 0)),
+        });
+    }
+
+    const cap = Math.max(1, Math.floor(Number(limit) || 40));
+    return items.slice(-cap);
 }
 
 /**

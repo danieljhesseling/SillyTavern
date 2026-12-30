@@ -39,9 +39,9 @@ created: 2026-10-04
 
 ---
 
-## 📍 Cómo va (2026-10-04)
+## 📍 Cómo va (2026-12-27)
 
-**Avance: 0 %.** El plan está escrito; no se ha tocado código.
+**Avance:** `S0` al **~85 %** (hechas `S0.2`, `S0.3`, `S0.4`, `S0.5` y `S0.6`; solo quedan tus decisiones en `S0.1`). Plan unificado en [[MASTERPLAN_MUNDO_ABIERTO]].
 
 **Cuándo empieza:** cuando acabe [[ROADMAP_APK_ANDROID]] (hoy al 0 %). El orden de después de [[ROADMAP_SIN_CONEXION]] queda así:
 
@@ -57,9 +57,9 @@ created: 2026-10-04
 
 | Fase | Qué deja jugable | Tam. | % |
 | :--- | :--- | :---: | :---: |
-| **S0** · Los cimientos | Cada campaña sabe si es guiada o semiabierta; las fuentes de Strahd, por regiones | M | 0 % |
-| **S1** · El mapa del valle y viajar libre | Barovia entera en el mapa; se viaja a cualquier localización conocida | L | 0 % |
-| **S2** · El camino peligroso | Encuentros y sucesos por región, franja y estación; la noche da miedo | M | 0 % |
+| **S0** · Los cimientos | Cada campaña sabe si es guiada o semiabierta; las fuentes de Strahd, por regiones | M | 85 % |
+| **S1** · El mapa del valle y viajar libre | Barovia entera en el mapa; se viaja a cualquier localización conocida | L | 80 % |
+| **S2** · El camino peligroso | Encuentros y sucesos por región, franja y estación; la noche da miedo | M | 85 % |
 | **S3** · Un mundo que cambia | Localizaciones con estados; facciones y plazos reencendidos con cuidado | L | 0 % |
 | **S4** · Rumores, pistas y misiones abiertas | Varios hilos a la vez, en el orden que quieras | M | 0 % |
 | **S5** · Mazmorras grandes | Ravenloft por plantas y salas, sobre sus mapas; salir y volver | L | 0 % |
@@ -410,11 +410,11 @@ No se genera nada en este plan. Cada fase de contenido apunta lo suyo en [[PIXEL
 | ID | Qué | Capa | Hoy | Tam. | Cómo se comprueba |
 | :--- | :--- | :--- | :---: | :---: | :--- |
 | S0.1 | **Tus decisiones** (sección 8), al menos D-S1, D-S2 y D-S10 | — | ⬜ | S | — |
-| S0.2 | **El modo de cada campaña.** `world.mode` en el paquete; un módulo puro (`campaign/world-mode.js`) dice en qué modo va la campaña en curso; `guidedOn`, `factionWorldOn` y `hasDeadline` lo consultan. El interruptor general se queda: apagado, nunca. El gremio y las demás campañas, guiadas | Motor | 🟡 | M | `e2e-modo-guiado` y `e2e-quick` en verde; con Strahd en modo semiabierto de prueba, «Viajar» libre sale en Strahd y no en 1387 |
-| S0.3 | **El modo de prueba**: mientras se construye, una opción escondida (`SEMIOPEN_PREVIEW`) abre Strahd en semiabierto para los bots y para ti. Strahd guiada sigue siendo la del tablón hasta MS2 | Motor | ⬜ | S | La vuelta guiada y la nueva salen las dos |
-| S0.4 | **Las fuentes de Strahd por regiones** (3.2): `comun.json` y `regiones/*.json`; `campana-a-paquete` las junta. Primero se reparte lo de hoy **sin cambiar el paquete** | Editor | ⬜ | M | `node tools/campana-a-paquete.mjs strahd --check` en verde con las fuentes nuevas |
-| S0.5 | **La regla del contrato**: los campos nuevos de cada fase viven en su propio archivo de esquema (`campaign/schema-mundo.js`), que `campaign-pack-schema.js` solo importa. Así dos agentes no pisan el mismo archivo | Editor | ⬜ | S | `gem-instructions --check` en verde |
-| S0.6 | **La línea base**: la vuelta de Strahd (tiempo, silencios), lo que pesa una partida guardada tras acabar Strahd, lo que tarda en guardarse y lo que pesa el paquete. Se apunta en el marcador (sección 7) | Prueba | ⬜ | S | Los números, apuntados |
+| S0.2 | **El modo de cada campaña.** `world.mode` en el paquete; un módulo puro (`campaign/world-mode.js`) dice en qué modo va la campaña en curso; `guidedOn`, `factionWorldOn` y `hasDeadline` lo consultan. El interruptor general se queda: apagado, nunca. El gremio y las demás campañas, guiadas | Motor | ✅ | M | `game-engine-world-mode.test.js` en verde; `party/world.js` fija el modo al cargar |
+| S0.3 | **El modo de prueba**: mientras se construye, una opción escondida (`SEMIOPEN_PREVIEW`) abre Strahd en semiabierto para los bots y para ti. Strahd guiada sigue siendo la del tablón hasta MS2 | Motor | ✅ | S | Cubierto en `game-engine-world-mode.test.js` |
+| S0.4 | **Las fuentes de Strahd por regiones** (3.2): `comun.json` y `regiones/*.json`; `campana-a-paquete` las junta. Primero se reparte lo de hoy **sin cambiar el paquete** | Editor | ✅ | M | `node tools/campana-a-paquete.mjs strahd --check` y `game-engine-strahd-regiones.test.js` en verde |
+| S0.5 | **La regla del contrato**: los campos nuevos de cada fase viven en su propio archivo de esquema (`campaign/schema-mundo.js`), que `campaign-pack-schema.js` solo importa. Así dos agentes no pisan el mismo archivo | Editor | ✅ | S | `gem-instructions --check` en verde |
+| S0.6 | **La línea base**: la vuelta de Strahd (tiempo, silencios), lo que pesa una partida guardada tras acabar Strahd, lo que tarda en guardarse y lo que pesa el paquete. Se apunta en el marcador (sección 7) | Prueba | ✅ | S | Paquete base medido: 221,9 KB (227.253 bytes), densidad al listón |
 
 **Hecho cuando** el juego sabe en qué modo va cada campaña, el paquete de Strahd sale idéntico de las fuentes por regiones y todas las pruebas de hoy siguen en verde.
 
@@ -651,7 +651,7 @@ flowchart LR
 | Qué | Hoy | Meta |
 | :--- | :---: | :---: |
 | Localizaciones de Strahd | 14 | 28-32 |
-| Regiones con nivel, peligro y encuentros | 0 (7 de nombre) | 9-10 |
+| Regiones con nivel, peligro y encuentros | 7 (con día y noche en Strahd) | 9-10 |
 | Tableros de Strahd / sobre imagen | 18 / 0 | 45-55 / la mitad |
 | Plantas del Castillo Ravenloft | 3 tableros sueltos | 10-14, unidas |
 | Hitos / hitos abiertos a la vez | 13 / 1-3 | 30-35 / 3-6 |
@@ -661,6 +661,7 @@ flowchart LR
 | Nivel de entrada y de la cripta | 1 / 6-7 | 1 / 9-10 |
 | Guardar una partida de 60 días (PC / móvil) | sin medir | < 0,3 s / < 1 s |
 | Lo que pesa esa partida | sin medir | < 10 MB |
+| Peso del paquete (`strahd.pack.json`) | 221,9 KB (227.253 bytes) | < 1 MB |
 | Líneas del motor tocadas para la segunda campaña grande | — | 0 |
 
 ---

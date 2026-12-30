@@ -25,6 +25,10 @@ import {
 import { describeLesson, LESSON } from '../game-engine/campaign/masters.js';
 import { isIndoors, isNight } from '../game-engine/world/visibility.js';
 import { fireAt } from '../game-engine/board/living-terrain.js';
+import {
+    propagateSurfaceReaction, placeSurfacePatch, surfaceFromElement,
+} from '../game-engine/board/surfaces.js';
+import { spendLegendaryResistance } from '../game-engine/combat/boss-phases.js';
 import { WATCH, readWanted, magicIsCrime } from '../game-engine/campaign/crime.js';
 import { noteDealt } from '../game-engine/combat/tally.js';
 import { enemyAttackBonus } from '../game-engine/combat/ai-2024.js';
@@ -64,7 +68,9 @@ import {
     saveCombatState, getCurrentTurnState, getEnemyByInstanceId, getAliveEnemies, getCurrentActingMember,
     getTargetArmorClass, enemyTokenId, boardCellOf,
 } from './combat-state.js';
-import { floatOnToken } from './combat-log.js';
+import { floatOnToken, showCombatDiceRoll } from './combat-log.js';
+import { evaluateTacticalSynergy } from '../game-engine/combat/synergies.js';
+import { stageAoe, stageCombo } from './combat-fx.js';
 import { damagePartyMember } from './enemy-turn.js';
 import { shieldAgainst } from './spell-turn.js';
 import { judgeCurrentScenario, checkScenarioOutcome, endCombat } from './combat-flow.js';
@@ -1689,6 +1695,66 @@ export function resolveAbilityOnBoard({ actor, side, ability, subject }) {
                 const shield = shieldAgainst(target, { attackTotal: plan.attackTotal, targetAc: getTargetArmorClass(target, actor).ac });
                 if (shield.blocked) Object.assign(plan, { hit: false, damage: 0, condition: '', conditionRounds: 0, lines: [...plan.lines.slice(0, 2), ...shield.lines, '❌ Falla.'] });
             }
+            // M5.1: Resistencia legendaria de jefes ante salvaciones fallidas.
+            if (victim.kind === 'enemy' && ability.resolution === 'save' && !plan.saved && (target.boss || /** @type {any} */ (target).legendary)) {
+                const lr = spendLegendaryResistance(target);
+                if (lr.used) {
+                    plan.saved = true;
+                    plan.damage = ability.halfOnSave ? Math.floor((Number(plan.damage) || 0) / 2) : 0;
+                    if (plan.condition) plan.condition = '';
+                    lines.push(lr.line);
+                }
+            }
+            // Feedback visual de la tirada de ataque o salvación del conjuro/habilidad.
+            const ri = plan.rollInfo;
+            const modText = ri && ri.modifier >= 0 ? `+${ri.modifier}` : `${ri?.modifier ?? 0}`;
+            const blowType = `${ability.damageType || ''} ${ability.name || ''}`.trim();
+            if (ri?.kind === 'attack') {
+                showCombatDiceRoll({
+                    title: `${actor.name}: ${ability.name}`,
+                    subtitle: `Objetivo: ${target.name}`,
+                    formula: `1d20${modText}`,
+                    detail: `d20(${ri.natural}) ${modText} = ${ri.total} vs CA ${ri.dc}`,
+                    total: ri.total,
+                    dc: ri.dc,
+                    natural: ri.natural,
+                    glyph: 'd20',
+                    stage: {
+                        by: actor,
+                        at: target,
+                        style: 'spell',
+                        hit: plan.hit,
+                        roll: { natural: ri.natural, rolls: ri.rolls },
+                        edge: ri.edge,
+                        against: 'CA',
+                        side: side === 'enemy' ? 'enemy' : 'you',
+                        damageType: blowType,
+                    },
+                });
+            } else if (ri?.kind === 'save') {
+                showCombatDiceRoll({
+                    title: `${target.name}: salvación (${ability.name})`,
+                    subtitle: `${actor.name} · CD ${ri.dc}`,
+                    formula: `1d20${modText}`,
+                    detail: `d20(${ri.natural}) ${modText} = ${ri.total} vs CD ${ri.dc}`,
+                    total: ri.total,
+                    dc: ri.dc,
+                    natural: ri.natural,
+                    glyph: 'd20',
+                    stage: {
+                        by: actor,
+                        at: target,
+                        style: 'spell',
+                        hit: !plan.saved,
+                        save: true,
+                        roll: { natural: ri.natural, rolls: ri.rolls },
+                        edge: ri.edge,
+                        against: 'CD',
+                        side: victim.kind === 'enemy' ? 'enemy' : 'you',
+                        damageType: blowType,
+                    },
+                });
+            }
             if (area || ray > 0) {
                 lines.push(rays > 1 ? `➤ Rayo ${ray + 1}:` : `➤ ${target.name}:`);
                 lines.push(...plan.lines.slice(1));
@@ -1703,7 +1769,34 @@ export function resolveAbilityOnBoard({ actor, side, ability, subject }) {
                     lines.push(`🛡️ ${target.name}: ${felt.note} (${felt.damage}).`);
                     plan.damage = felt.damage;
                 }
+                // Oleada C5: sinergia elemental sobre superficie o estado (Mojado ×1.5, Aceitado ×1.5, etc.).
+                const encSyn = /** @type {any} */ (combatEncounter);
+                const synergy = evaluateTacticalSynergy({
+                    attacker: actor,
+                    target,
+                    damageType: ability.damageType,
+                    distanceFeet: getDistanceInFeet(boardCellOf(actor).x, boardCellOf(actor).y, victim.x, victim.y),
+                    surfaces: Array.isArray(encSyn.surfaces) ? encSyn.surfaces : [],
+                    terrain: context.terrain,
+                });
+                if (plan.damage > 0 && synergy.multiplier > 1) {
+                    plan.damage = Math.max(1, Math.round(plan.damage * synergy.multiplier));
+                    encSyn.combosTriggered = (Number(encSyn.combosTriggered) || 0) + 1;
+                    lines.push(`✨ Sinergia (${synergy.summary}): ${plan.damage} de daño.`);
+                }
                 if (plan.damage > 0 && victim.kind !== 'party' && stopsRegeneration(ability.damageType)) /** @type {any} */ (target).regenBlocked = true;
+            }
+            if (plan.damage > 0) {
+                showCombatDiceRoll({
+                    title: `${ability.name}: daño`,
+                    subtitle: `Objetivo: ${target.name}`,
+                    formula: String(ability.damage || ''),
+                    detail: `${plan.damage} de daño`,
+                    total: plan.damage,
+                    dc: null,
+                    glyph: 'dmg',
+                    stage: { dice: String(ability.damage || ''), modifier: 0, crit: Boolean(plan.crit) },
+                });
             }
             lines.push(...applyAbilityPlan({ actor, side, victim, plan }));
             if (ability.drain && victim.kind !== side) drained += plan.damage;
@@ -1724,9 +1817,33 @@ export function resolveAbilityOnBoard({ actor, side, ability, subject }) {
                     target.activeConditions = (Array.isArray(target.activeConditions) ? target.activeConditions : []).filter((/** @type {string} */ c) => c !== combo.remove);
                 }
                 if (combo.add) applyTimedCondition(target, victim.kind === 'enemy' ? String(target.instanceId) : String(target.id), combo.add, combo.rounds);
-                lines.push(`${ELEMENT_ICONS[/** @type {keyof typeof ELEMENT_ICONS} */ (element)] ?? '✨'} ${target.name}: ${combo.line}.`);
+                let extraNote = '';
+                if (combo.bonusDamage) {
+                    const extra = Math.max(1, rollDiceDetailed(combo.bonusDamage, 6).total);
+                    if (victim.kind === 'enemy') {
+                        target.currentHp = Math.max(0, (Number(target.currentHp) || 0) - extra);
+                        floatOnToken(enemyTokenId(target), `-${extra}`, 'crit');
+                    } else {
+                        lines.push(...damagePartyMember(target, extra, false));
+                    }
+                    extraNote = ` (+${extra} de daño)`;
+                }
+                stageCombo({ target, title: combo.title || '¡Combo!', text: extraNote.trim(), element });
+                lines.push(`${ELEMENT_ICONS[/** @type {keyof typeof ELEMENT_ICONS} */ (element)] ?? '✨'} ${combo.title ? `${combo.title} ` : ''}${target.name}: ${combo.line}${extraNote}.`);
             }
         }
+    }
+
+    // Fase 3 (MG1): onda mágica de área si cubre varias casillas.
+    if ((isArea(ability) || cells.length > 1) && cells.length > 0) {
+        stageAoe({
+            cells,
+            center: cells[0],
+            element: element || '',
+            damageType: String(ability?.damageType ?? ''),
+            gridWidth: Number(context.gridWidth) || 20,
+            gridHeight: Number(context.gridHeight) || 15,
+        });
     }
 
     // E1.3 (cosecha propia): el agua lleva el rayo: quien está en la misma agua, a 15 pies como
@@ -1774,6 +1891,35 @@ export function resolveAbilityOnBoard({ actor, side, ability, subject }) {
             terrain = out.terrain;
             hazards = out.hazards;
             said.push(...out.lines);
+            // Oleada 2 (M3.3) + Oleada C3: propagación BFS en cadena y creación elemental persistente.
+            const encAny = /** @type {any} */ (combatEncounter);
+            let surfList = Array.isArray(encAny.surfaces) ? [...encAny.surfaces] : [];
+            let chainTriggered = false;
+            for (const c of cells) {
+                const sr = propagateSurfaceReaction(surfList, { x: c.x, y: c.y, element });
+                if (sr.reacted) {
+                    surfList = sr.surfaces;
+                    chainTriggered = true;
+                    said.push(sr.line);
+                    encAny.combosTriggered = (Number(encAny.combosTriggered) || 0) + 1;
+                    if (sr.bonusDice) {
+                        const bonusDmg = Math.max(1, rollDiceDetailed(sr.bonusDice, 6).total);
+                        const affectedSet = new Set(sr.affectedCells.map(cell => `${cell.x},${cell.y}`));
+                        for (const enemy of (combatEncounter.enemies ?? [])) {
+                            if ((Number(enemy?.currentHp) || 0) <= 0) continue;
+                            if (affectedSet.has(`${Number(enemy.gridX) || 0},${Number(enemy.gridY) || 0}`)) {
+                                enemy.currentHp = Math.max(0, (Number(enemy.currentHp) || 0) - bonusDmg);
+                                said.push(`💥 ${enemy.name} sufre ${bonusDmg} de daño por la reacción en cadena.`);
+                            }
+                        }
+                    }
+                }
+            }
+            const createdKind = surfaceFromElement(element);
+            if (!chainTriggered && createdKind && (!wet || createdKind !== 'fuego')) {
+                surfList = placeSurfacePatch(surfList, cells.slice(0, 9), createdKind);
+            }
+            encAny.surfaces = surfList;
             // R6: los barriles que ha tocado el fuego revientan.
             said.push(...explodeBarrels(out.changed.filter(c => c.from === 'barrel')));
         }
@@ -1821,6 +1967,7 @@ function applyAbilityPlan({ actor, side, victim, plan }) {
     /** @type {string[]} */
     const lines = [];
     const target = victim.ref;
+    const targetTokenId = victim.kind === 'enemy' ? enemyTokenId(target) : target.id;
     if (plan.damage > 0) {
         if (victim.kind === 'enemy') {
             target.currentHp = Math.max(0, (Number(target.currentHp) || 0) - plan.damage);
@@ -1828,7 +1975,7 @@ function applyAbilityPlan({ actor, side, victim, plan }) {
                 combatEncounter.tally = noteDealt(combatEncounter.tally, actor.id, plan.damage, target.currentHp === 0);
                 if (target.currentHp === 0) recordFeat(actor, 'kill', String(target.name));
             }
-            floatOnToken(enemyTokenId(target), `-${plan.damage}`, 'damage');
+            floatOnToken(enemyTokenId(target), `-${plan.damage}`, plan.crit ? 'crit' : 'damage');
             lines.push(`❤️ Estado de ${target.name}: ${target.currentHp}/${target.maxHp}`);
             if (target.currentHp === 0) {
                 lines.push(`☠️ ${target.name} cae derrotado.`);
@@ -1837,6 +1984,10 @@ function applyAbilityPlan({ actor, side, victim, plan }) {
         } else {
             lines.push(...damagePartyMember(target, plan.damage, plan.crit));
         }
+    } else if (plan.hit === false) {
+        floatOnToken(targetTokenId, 'Falla', 'bark');
+    } else if (plan.saved && !plan.healing && !plan.condition) {
+        floatOnToken(targetTokenId, 'Salva', 'bark');
     }
     if (plan.healing > 0) {
         if (victim.kind === 'enemy') {
@@ -1855,9 +2006,13 @@ function applyAbilityPlan({ actor, side, victim, plan }) {
                 lines.push(`🙌 ${target.name} vuelve en si.`);
             }
         }
+        floatOnToken(targetTokenId, `+${plan.healing}`, 'heal');
     }
     if (plan.condition) {
         applyTimedCondition(target, victim.kind === 'enemy' ? String(target.instanceId) : String(target.id), plan.condition, plan.conditionRounds);
+        if (!(plan.damage > 0) && !(plan.healing > 0)) {
+            floatOnToken(targetTokenId, conditionSaid(plan.condition, target), 'bark');
+        }
     }
     return lines;
 }
@@ -1976,6 +2131,9 @@ function castSpellExtras({ actor, side, ability, spell, cells, victims, aim }) {
                     const hit = resolveZoneEffect({ effect: { ...zone.effect, name: zone.name }, roll, saveModifier: abilityModifier(target, zone.effect.save), targetName: target.name });
                     lines.push(...hit.lines);
                     lines.push(...applyAbilityPlan({ actor, side, victim, plan: { damage: hit.damage, healing: 0, crit: false, condition: hit.condition, conditionRounds: hit.conditionRounds } }));
+                    if (hit.damage === 0 && !hit.condition) {
+                        floatOnToken(victim.kind === 'enemy' ? enemyTokenId(target) : target.id, 'Salva', 'bark');
+                    }
                     if (hit.condition && spell.concentration) {
                         target.spellMarks = [...(Array.isArray(target.spellMarks) ? target.spellMarks : []), { casterId, spellId: spell.id, condition: hit.condition }];
                     }

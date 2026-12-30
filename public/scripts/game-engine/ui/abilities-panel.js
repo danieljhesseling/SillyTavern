@@ -86,7 +86,7 @@ export async function openAbilitiesPanel({ abilities, party, conditions, Popup, 
         known[String(member.id)] = [...(Array.isArray(member.abilities) ? member.abilities : [])].map(String);
     }
 
-    const root = $('<div class="ab-root"></div>');
+    const root = $('<div class="ab-root gs-panel"></div>');
     root.append($('<div class="ab-intro"></div>').text(
         'Cada habilidad es una fila de datos: lo que cuesta, cuántas veces, a quién alcanza '
         + 'y qué hace. Se guardan con las reglas de la campaña.',

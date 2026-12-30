@@ -149,7 +149,7 @@ export function withMotionRow(list, row = motionOptionRow()) {
  * @returns {Promise<void>}
  */
 export async function openGameOptions({ Popup, POPUP_TYPE, rows, onPick, onAdvanced = null }) {
-    const root = $('<div class="go-root"></div>');
+    const root = $('<div class="go-root gs-panel"></div>');
     root.append($('<h3 class="go-title"></h3>').text('Opciones'));
     const list = $('<div class="go-list"></div>');
     root.append(list);

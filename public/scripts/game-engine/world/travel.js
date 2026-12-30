@@ -86,6 +86,58 @@ export const DEFAULT_TRAVEL_EVENTS = [
 export const MIN_DAYS = 1;
 export const MAX_DAYS = 60;
 
+/** S1.2: tipos de ruta y sus etiquetas legibles. */
+export const ROUTE_KINDS = /** @type {const} */ (['camino', 'sendero', 'rio', 'paso', 'campo_traviesa']);
+export const ROUTE_KIND_LABELS = /** @type {Record<string, string>} */ ({
+    camino: 'Camino',
+    sendero: 'Sendero',
+    rio: 'Río',
+    paso: 'Paso de montaña',
+    campo_traviesa: 'A campo traviesa',
+});
+
+const SLOT_ORDER = ['morning', 'afternoon', 'night'];
+
+/**
+ * Peso numérico de un tramo para elegir el camino más corto: 1 franja = 1/3 de día.
+ *
+ * @param {{days: number, franjas?: number}} edge
+ * @returns {number}
+ */
+function edgeWeight(edge) {
+    return edge.franjas && edge.franjas > 0 ? edge.franjas / 3 : edge.days;
+}
+
+/**
+ * En qué franja se llega tras recorrer un viaje en franjas o en días.
+ *
+ * @param {{slot?: string, franjas?: number, days?: number}} input
+ * @returns {{slot: string, arrivesAtNight: boolean, crossesDay: boolean}}
+ */
+export function arrivalSlot({ slot = 'morning', franjas = 0, days: d = 0 } = {}) {
+    const f = Math.max(0, Math.floor(Number(franjas) || 0));
+    if (f > 0) {
+        const idx = Math.max(0, SLOT_ORDER.indexOf(String(slot || 'morning').toLowerCase()));
+        const total = idx + f;
+        const nextSlot = SLOT_ORDER[total % SLOT_ORDER.length];
+        return { slot: nextSlot, arrivesAtNight: nextSlot === 'night', crossesDay: total >= SLOT_ORDER.length };
+    }
+    return { slot: 'morning', arrivesAtNight: false, crossesDay: Math.max(0, Math.floor(Number(d) || 0)) > 0 };
+}
+
+/**
+ * Cómo se dice la duración de una ruta en franjas o en días.
+ *
+ * @param {{days?: number, franjas?: number}} input
+ * @returns {string}
+ */
+export function routeTimeLabel({ days: d = 1, franjas = 0 } = {}) {
+    const f = Math.max(0, Math.floor(Number(franjas) || 0));
+    if (f > 0) return `${f} ${f === 1 ? 'franja' : 'franjas'}`;
+    const n = Math.max(1, Math.round(Number(d) || 1));
+    return `${n} ${n === 1 ? 'día' : 'días'}`;
+}
+
 /**
  * @param {any} value
  * @returns {string}
@@ -144,22 +196,33 @@ export function routesOf(location, friendly = [], season = '', done = []) {
     const waiting = (/** @type {any} */ route) => Boolean(text(route?.closedUntil)) && !finished.has(text(route.closedUntil));
 
     return (Array.isArray(location?.routes) ? location.routes : [])
-        .map((/** @type {any} */ route) => ({
-            to: text(route?.to),
-            days: days(route?.days),
-            note: outOfSeason(route)
-                ? [text(route?.note), `Cerrado: ${describeSeasons(route?.seasons)}`].filter(Boolean).join('. ')
-                : waiting(route)
-                    ? [text(route?.note), 'Cerrado por ahora: se abrirá más adelante en la historia'].filter(Boolean).join('. ')
-                    : text(route?.note),
-            // Un paso cerrado sigue en la lista: se ve que existe y que ahora no se puede. Uno
-            // cerrado por su puerta (J10.1, `route-gates.js`) no lo abre caerle bien a quien lo
-            // nombre la nota: se abre con lo que pide la puerta.
-            closed: (Boolean(route?.closed) && (Boolean(route?.gated) || !opensForYou(route))) || outOfSeason(route) || waiting(route),
-            // Y una ruta vale para ir y volver salvo que diga lo contrario. Sin esto el
-            // campo existia en el archivo y no hacia nada, que es peor que no existir.
-            oneWay: Boolean(route?.oneWay),
-        }))
+        .map((/** @type {any} */ route) => {
+            const franjas = Number(route?.franjas) > 0 ? Math.max(1, Math.min(3, Math.round(Number(route.franjas)))) : 0;
+            const kind = ROUTE_KINDS.includes(/** @type {any} */ (text(route?.kind).toLowerCase())) ? text(route.kind).toLowerCase() : '';
+            const danger = route?.danger !== undefined && route?.danger !== null && Number.isFinite(Number(route.danger))
+                ? Math.max(0, Math.min(3, Math.round(Number(route.danger))))
+                : null;
+            return {
+                to: text(route?.to),
+                days: days(route?.days),
+                note: outOfSeason(route)
+                    ? [text(route?.note), `Cerrado: ${describeSeasons(route?.seasons)}`].filter(Boolean).join('. ')
+                    : waiting(route)
+                        ? [text(route?.note), 'Cerrado por ahora: se abrirá más adelante en la historia'].filter(Boolean).join('. ')
+                        : text(route?.note),
+                // Un paso cerrado sigue en la lista: se ve que existe y que ahora no se puede. Uno
+                // cerrado por su puerta (J10.1, `route-gates.js`) no lo abre caerle bien a quien lo
+                // nombre la nota: se abre con lo que pide la puerta.
+                closed: (Boolean(route?.closed) && (Boolean(route?.gated) || !opensForYou(route))) || outOfSeason(route) || waiting(route),
+                // Y una ruta vale para ir y volver salvo que diga lo contrario. Sin esto el
+                // campo existia en el archivo y no hacia nada, que es peor que no existir.
+                oneWay: Boolean(route?.oneWay),
+                // S1.2: solo si la ruta los declara (para no alterar el formato de las rutas clásicas).
+                ...(franjas > 0 ? { franjas } : {}),
+                ...(kind ? { kind } : {}),
+                ...(danger !== null ? { danger } : {}),
+            };
+        })
         .filter((/** @type {any} */ route) => route.to);
 }
 
@@ -173,20 +236,20 @@ export function routesOf(location, friendly = [], season = '', done = []) {
  * @param {any[]} locations
  * @param {string[]} [friendly] Facciones que te abren lo que cerraron.
  * @param {string} [season] La estación de hoy (idea 74).
- * @returns {Map<string, Array<{to: string, days: number, note: string}>>}
+ * @returns {Map<string, Array<{to: string, days: number, note: string, franjas?: number, kind?: string, danger?: number|null}>>}
  */
 export function buildRouteMap(locations, friendly = [], season = '', done = []) {
-    /** @type {Map<string, Array<{to: string, days: number, note: string}>>} */
+    /** @type {Map<string, Array<{to: string, days: number, note: string, franjas?: number, kind?: string, danger?: number|null}>>} */
     const graph = new Map();
 
-    /** @param {string} from @param {{to: string, days: number, note: string}} edge */
+    /** @param {string} from @param {{to: string, days: number, note: string, franjas?: number, kind?: string, danger?: number|null}} edge */
     const add = (from, edge) => {
         if (!graph.has(from)) graph.set(from, []);
         const already = graph.get(from) ?? [];
         // Si hay dos rutas al mismo sitio manda la corta: alguien escribio un atajo.
         const existing = already.find(e => e.to === edge.to);
         if (!existing) already.push(edge);
-        else if (edge.days < existing.days) Object.assign(existing, edge);
+        else if (edgeWeight(edge) < edgeWeight(existing)) Object.assign(existing, edge);
     };
 
     for (const location of (Array.isArray(locations) ? locations : [])) {
@@ -196,8 +259,16 @@ export function buildRouteMap(locations, friendly = [], season = '', done = []) 
 
         for (const route of routesOf(location, friendly, season, done)) {
             if (route.closed) continue;
-            add(from, { to: route.to, days: route.days, note: route.note });
-            if (!route.oneWay) add(route.to, { to: from, days: route.days, note: route.note });
+            const edge = {
+                to: route.to,
+                days: route.days,
+                note: route.note,
+                ...(route.franjas ? { franjas: route.franjas } : {}),
+                ...(route.kind ? { kind: route.kind } : {}),
+                ...(route.danger !== undefined ? { danger: route.danger } : {}),
+            };
+            add(from, edge);
+            if (!route.oneWay) add(route.to, { ...edge, to: from });
         }
     }
 
@@ -219,7 +290,7 @@ export function buildRouteMap(locations, friendly = [], season = '', done = []) 
  * @param {string[]} [input.done] Los hitos cumplidos (U7: `cerrado_hasta`).
  * @param {boolean} [input.directOnly] Solo por un camino directo: de un sitio a su vecino. Si
  *   hay que pasar por otro, no se puede, y se dice por dónde (`via`).
- * @returns {{ok: boolean, days: number, legs: string[], reason: string, via?: string}}
+ * @returns {{ok: boolean, days: number, legs: string[], reason: string, via?: string, franjas?: number, kind?: string, danger?: number|null}}
  */
 export function planTravel({ from, to, locations, friendly = [], season = '', done = [], directOnly = false }) {
     const start = text(from);
@@ -258,7 +329,16 @@ export function planTravel({ from, to, locations, friendly = [], season = '', do
     // la posada a la otra punta del mapa de un salto.
     const direct = fromHere.filter(edge => edge.to === end);
     if (directOnly && direct.length > 0) {
-        return { ok: true, days: days(Math.min(...direct.map(edge => edge.days))), legs: [end], reason: '' };
+        const bestDirect = direct.reduce((best, edge) => (edgeWeight(edge) < edgeWeight(best) ? edge : best));
+        return {
+            ok: true,
+            days: bestDirect.franjas && bestDirect.franjas > 0 ? 1 : days(bestDirect.days),
+            legs: [end],
+            reason: '',
+            ...(bestDirect.franjas ? { franjas: bestDirect.franjas } : {}),
+            ...(bestDirect.kind ? { kind: bestDirect.kind } : {}),
+            ...(bestDirect.danger !== undefined && bestDirect.danger !== null ? { danger: bestDirect.danger } : {}),
+        };
     }
 
     // Dijkstra sobre una lista de rutas: son cuatro sitios, no cuatro mil, y lo que se
@@ -268,6 +348,8 @@ export function planTravel({ from, to, locations, friendly = [], season = '', do
     const cost = new Map([[start, 0]]);
     /** @type {Map<string, string>} */
     const cameFrom = new Map();
+    /** @type {Map<string, {to: string, days: number, note: string, franjas?: number, kind?: string, danger?: number|null}>} */
+    const edgeUsed = new Map();
     /** @type {Set<string>} */
     const settled = new Set();
 
@@ -285,10 +367,11 @@ export function planTravel({ from, to, locations, friendly = [], season = '', do
         if (here === end) break;
 
         for (const edge of graph.get(here) ?? []) {
-            const total = best + edge.days;
+            const total = best + edgeWeight(edge);
             if (total < (cost.get(edge.to) ?? Infinity)) {
                 cost.set(edge.to, total);
                 cameFrom.set(edge.to, here);
+                edgeUsed.set(edge.to, edge);
             }
         }
     }
@@ -310,19 +393,41 @@ export function planTravel({ from, to, locations, friendly = [], season = '', do
 
     /** @type {string[]} */
     const legs = [];
-    for (let at = end; at && at !== start; at = cameFrom.get(at) ?? '') legs.unshift(at);
+    /** @type {Array<{to: string, days: number, note: string, franjas?: number, kind?: string, danger?: number|null}>} */
+    const hopEdges = [];
+    for (let at = end; at && at !== start; at = cameFrom.get(at) ?? '') {
+        legs.unshift(at);
+        const hop = edgeUsed.get(at);
+        if (hop) hopEdges.unshift(hop);
+    }
+    const allFranjas = hopEdges.length > 0 && hopEdges.every(e => (e.franjas ?? 0) > 0);
+    const totalFranjas = allFranjas ? hopEdges.reduce((sum, e) => sum + (e.franjas ?? 0), 0) : 0;
+    const totalDays = totalFranjas > 0 ? Math.max(1, Math.ceil(totalFranjas / 3)) : days(Math.ceil((cost.get(end) ?? 0) - 1e-9));
+    const maxDanger = hopEdges.reduce((top, e) => (e.danger !== undefined && e.danger !== null && (top === null || e.danger > top) ? e.danger : top), /** @type {number|null} */ (null));
+    const firstKind = hopEdges[0]?.kind ?? '';
 
     if (directOnly && legs.length > 1) {
         return {
             ok: false,
-            days: days(cost.get(end)),
+            days: totalDays,
             legs,
             reason: `No hay camino directo de "${start}" a "${end}": se llega por ${legs.slice(0, -1).join(' y ')}.`,
             via: legs[0],
+            ...(totalFranjas > 0 && totalFranjas <= 3 ? { franjas: totalFranjas } : {}),
+            ...(firstKind ? { kind: firstKind } : {}),
+            ...(maxDanger !== null ? { danger: maxDanger } : {}),
         };
     }
 
-    return { ok: true, days: days(cost.get(end)), legs, reason: '' };
+    return {
+        ok: true,
+        days: totalDays,
+        legs,
+        reason: '',
+        ...(totalFranjas > 0 && totalFranjas <= 3 ? { franjas: totalFranjas } : {}),
+        ...(firstKind ? { kind: firstKind } : {}),
+        ...(maxDanger !== null ? { danger: maxDanger } : {}),
+    };
 }
 
 /**
@@ -332,6 +437,9 @@ export function planTravel({ from, to, locations, friendly = [], season = '', do
  * @property {number} days Lo que cuesta: el camino directo, o el viaje entero si es lejos.
  * @property {string} via Por dónde se empieza, si es lejos.
  * @property {string} reason Por qué no se puede, si no se puede.
+ * @property {number} [franjas]
+ * @property {string} [kind]
+ * @property {number|null} [danger]
  */
 
 /**
@@ -357,7 +465,15 @@ export function reachFrom({ from, locations, friendly = [], season = '', done = 
     for (const name of all.map((/** @type {any} */ l) => text(l?.name)).filter(Boolean)) {
         if (name === start || out[name]) continue;
         const plan = planTravel({ from: start, to: name, locations: all, friendly, season, done, directOnly: true });
-        if (plan.ok) out[name] = { reach: 'near', days: plan.days, via: '', reason: '' };
+        if (plan.ok) out[name] = {
+            reach: 'near',
+            days: plan.days,
+            via: '',
+            reason: '',
+            franjas: plan.franjas ?? 0,
+            kind: plan.kind ?? '',
+            danger: plan.danger ?? null,
+        };
         else if (plan.via) {
             // J10.1: si hay rodeo pero el paso directo está cerrado por su puerta, también se
             // dice por qué y qué lo abre: ese es el atajo que se gana.

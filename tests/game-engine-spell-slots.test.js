@@ -34,8 +34,8 @@ describe('los espacios de conjuro (J19.1)', () => {
     test('las tablas del SRD: completo, medio y un tercio', () => {
         expect(slotsFor(cls('clerigo'), 1).slots).toEqual({ 1: 2 });
         expect(slotsFor(cls('druida'), 20).slots).toEqual({ 1: 4, 2: 3, 3: 3, 4: 3, 5: 3, 6: 2, 7: 2, 8: 1, 9: 1 });
-        // El explorador no lanza en el nivel 1, y en el 5 llega al 2.º nivel.
-        expect(slotsFor(cls('explorador'), 1).slots).toEqual({});
+        // El explorador (2024) lanza desde el nivel 1, y en el 5 llega al 2.º nivel.
+        expect(slotsFor(cls('explorador'), 1).slots).toEqual({ 1: 2 });
         expect(slotsFor(cls('explorador'), 2).slots).toEqual({ 1: 2 });
         expect(slotsFor(cls('explorador'), 5).slots).toEqual({ 1: 4, 2: 2 });
         expect(slotsFor(caballero, 2).slots).toEqual({});
@@ -45,7 +45,7 @@ describe('los espacios de conjuro (J19.1)', () => {
 
     test('medio y un tercio son el completo a la mitad y al tercio del nivel, redondeando arriba', () => {
         for (let level = 1; level <= 20; level++) {
-            expect(HALF_CASTER_SLOTS[level - 1]).toEqual(level < 2 ? [] : FULL_CASTER_SLOTS[Math.ceil(level / 2) - 1]);
+            expect(HALF_CASTER_SLOTS[level - 1]).toEqual(FULL_CASTER_SLOTS[Math.ceil(level / 2) - 1]);
             expect(THIRD_CASTER_SLOTS[level - 1]).toEqual(level < 3 ? [] : FULL_CASTER_SLOTS[Math.ceil(level / 3) - 1]);
         }
         expect(FULL_CASTER_SLOTS).toHaveLength(20);
@@ -122,7 +122,8 @@ describe('los espacios de conjuro (J19.1)', () => {
     test('los espacios en una línea para la ficha', () => {
         expect(describeSlots({ level: 3, slotsUsed: { 1: 1 } }, cls('mago'))).toBe('Espacios: 1.º 3/4 · 2.º 2/2');
         expect(describeSlots({ level: 5, slotsUsed: { pacto: 1 } }, brujo)).toBe('Espacios de pacto (3.º): 1/2');
-        expect(describeSlots({ level: 1 }, cls('explorador'))).toBe('');
+        expect(describeSlots({ level: 1 }, cls('explorador'))).toBe('Espacios: 1.º 2/2');
+        expect(describeSlots({ level: 1 }, cls('guerrero'))).toBe('');
         expect(stepValue({ 1: 2, 4: 3, 10: 4 }, 9)).toBe(3);
         expect(stepValue(null, 9)).toBe(0);
     });
@@ -134,7 +135,7 @@ describe('conocidos y preparados (J19.2)', () => {
         expect([1, 4, 10].map(level => cantripsKnown(cls('druida'), level))).toEqual([2, 3, 4]);
         expect(cantripsKnown(cls('explorador'), 5)).toBe(0);
         expect([1, 5, 10, 20].map(level => spellsKnownCount(cls('bardo'), level))).toEqual([4, 8, 14, 22]);
-        expect([1, 2, 5].map(level => spellsKnownCount(cls('explorador'), level))).toEqual([0, 2, 4]);
+        expect([1, 2, 5].map(level => spellsKnownCount(cls('explorador'), level))).toEqual([2, 3, 6]);
         expect(spellsKnownCount(cls('mago'), 5)).toBe(0);
         // Un lanzador «known» sin tabla usa la del SRD más parecida.
         expect(spellsKnownCount(caballero, 3)).toBe(3);
@@ -217,8 +218,10 @@ describe('conocidos y preparados (J19.2)', () => {
         expect(clerigo4.newCantrips).toBe(1);
         expect(clerigo4.cantripOptions.map(s => s.id)).not.toContain('conj-llama-sagrada');
 
+        const explorador1 = spellChoicesAtLevel({ classRow: cls('explorador'), level: 1, catalogue });
+        expect(explorador1).toMatchObject({ newSpells: 2, newSpellLevel: true, maxSpellLevel: 1 });
         const explorador2 = spellChoicesAtLevel({ classRow: cls('explorador'), level: 2, catalogue });
-        expect(explorador2).toMatchObject({ newSpells: 2, newSpellLevel: true, maxSpellLevel: 1 });
+        expect(explorador2).toMatchObject({ newSpells: 1, newSpellLevel: false, maxSpellLevel: 1 });
 
         const mago1 = spellChoicesAtLevel({ classRow: cls('mago'), level: 1, catalogue });
         expect(mago1).toMatchObject({ newCantrips: 3, newSpells: 6 });

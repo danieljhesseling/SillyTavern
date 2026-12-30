@@ -31,7 +31,7 @@
  * Y lo valida con el mismo `validatePack` que usa el juego al importar.
  */
 
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -49,8 +49,10 @@ const folder = join(ROOT, 'wiki', 'campanas', id);
 const original = JSON.parse(readFileSync(join(folder, 'original.json'), 'utf8'));
 /** @param {string} name */
 const optional = (name) => (existsSync(join(folder, name)) ? JSON.parse(readFileSync(join(folder, name), 'utf8')) : {});
-const book = optional('libro.json');
-const extra = optional('mejoras.json');
+const hasRegions = existsSync(join(folder, 'comun.json')) || existsSync(join(folder, 'regiones'));
+const commonRaw = hasRegions ? optional('comun.json') : null;
+const book = hasRegions ? {} : optional('libro.json');
+const extra = hasRegions ? {} : optional('mejoras.json');
 
 const { validatePack } = await import(pathToFileURL(join(ROOT, 'public/scripts/game-engine/campaign/campaign-pack.js')).href);
 
@@ -124,25 +126,52 @@ function buildPlot(plot, quests, boards) {
 }
 
 const base = clean(original);
-const mid = clean(book);
-const over = clean(extra);
 delete base.$schema;
 delete base.title;
 delete base.description;
 
+/** @type {any[]} */
+let layers;
+/** @type {any} */
+let metaLayer;
+if (hasRegions) {
+    const common = clean(commonRaw ?? {});
+    const regionOrder = Array.isArray(common.regionOrder) ? common.regionOrder.map(String) : [];
+    delete common.regionOrder;
+    const regionesDir = join(folder, 'regiones');
+    const available = existsSync(regionesDir)
+        ? readdirSync(regionesDir).filter(name => name.endsWith('.json')).sort()
+        : [];
+    const orderedFiles = [
+        ...regionOrder.map(slug => `${slug}.json`).filter(name => available.includes(name)),
+        ...available.filter(name => !regionOrder.includes(name.slice(0, -5))),
+    ];
+    const regionLayers = orderedFiles.map(file => clean(JSON.parse(readFileSync(join(regionesDir, file), 'utf8'))));
+    layers = [base, common, ...regionLayers];
+    metaLayer = common;
+} else {
+    const mid = clean(book);
+    const over = clean(extra);
+    layers = [base, mid, over];
+    metaLayer = over;
+}
+
 /**
- * Las tres capas de una lista, por su clave: el original, lo del libro y las mejoras.
+ * Junta una lista por su clave a través de todas las capas (legado o regional).
  *
  * @param {string} section
  * @param {string} key
  */
-const layered = (section, key) => mergeBy(mergeBy(base[section], mid[section], key), over[section], key);
+const layered = (section, key) => layers.reduce((acc, layer) => mergeBy(acc, layer[section], key), []);
 
 const pack = { ...base };
 pack.version = 1;
-const { factions: bookFactions, ...bookWorld } = mid.world ?? {};
-pack.world = { ...base.world, ...bookWorld, ...(over.world ?? {}) };
-if (bookFactions) pack.world.factions = mergeBy(base.world?.factions, bookFactions, 'name');
+pack.world = { ...base.world };
+for (const layer of layers.slice(1)) {
+    const { factions: layerFactions, ...layerWorld } = layer.world ?? {};
+    pack.world = { ...pack.world, ...layerWorld };
+    if (layerFactions) pack.world.factions = mergeBy(pack.world?.factions, layerFactions, 'name');
+}
 pack.locations = bothWays(layered('locations', 'name'));
 pack.confidants = layered('confidants', 'name');
 pack.bestiary = layered('bestiary', 'name');
@@ -155,12 +184,12 @@ for (const [section, key] of [['npcs', 'id'], ['contracts', 'id'], ['rumors', 'i
     const rows = layered(section, key);
     if (rows.length > 0) pack[section] = rows;
 }
-if (over.abilitiesFrom) {
-    const source = JSON.parse(readFileSync(join(ROOT, over.abilitiesFrom.pack), 'utf8'));
-    const wanted = new Set(over.abilitiesFrom.ids);
+if (metaLayer.abilitiesFrom) {
+    const source = JSON.parse(readFileSync(join(ROOT, metaLayer.abilitiesFrom.pack), 'utf8'));
+    const wanted = new Set(metaLayer.abilitiesFrom.ids);
     pack.abilities = mergeBy((source.abilities ?? []).filter(a => wanted.has(a.id)), base.abilities ?? [], 'id');
 }
-const plot = buildPlot(over.plot, pack.quests, pack.boards);
+const plot = buildPlot(metaLayer.plot, pack.quests, pack.boards);
 if (plot) pack.plot = plot;
 
 const found = validatePack(pack);

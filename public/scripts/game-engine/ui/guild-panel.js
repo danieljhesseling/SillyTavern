@@ -53,7 +53,7 @@ export async function openGuildPanel({
     let retrieved = '';
     let room = '';
 
-    const root = $('<div class="gd-root"></div>');
+    const root = $('<div class="gd-root gs-panel"></div>');
 
     // ---- La cabecera: quién eres y cuánto tienes -------------------------
     const head = $('<div class="gd-head"></div>');
@@ -62,7 +62,7 @@ export async function openGuildPanel({
     root.append(head);
 
     // ---- Accesos directos a las salas del gremio (J3.1 / J15.4) ----------
-    const nav = $('<div class="gd-nav" style="display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 16px;"></div>');
+    const nav = $('<div class="gd-nav"></div>');
     const rooms = [
         { id: 'chest', label: 'Cofre', icon: 'fa-box-archive' },
         { id: 'training', label: 'Entrenar', icon: 'fa-dumbbell' },

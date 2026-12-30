@@ -288,10 +288,13 @@ describe('offline: scenes change by actions', () => {
         expect(detectSceneEvent(classic, { ...classic, story: '2:b' })).toBeNull();
     });
 
-    test('another chat, offline, is opening a game: from the guild to a campaign', () => {
+    test('another chat, offline, is opening a game: goes straight to combat/town without empty «Continuar»', () => {
         const strahd = { ...pier, chatId: 'strahd', locationName: 'Aldea de Barovia', boardName: 'Taberna' };
         expect(detectSceneEvent(town, strahd)).toBe('game_opened');
-        expect(directScene(town, strahd, SCENE.EXPLORATION).scene).toBe(SCENE.DIALOGUE);
+        expect(directScene(town, strahd, SCENE.EXPLORATION).scene).toBe(SCENE.COMBAT);
+        expect(directScene(town, { ...strahd, novelNews: true }, SCENE.EXPLORATION).scene).toBe(SCENE.DIALOGUE);
+        expect(directScene({ hasChat: false }, { ...town, combatActive: true, boardName: '' }, null).scene).toBe(SCENE.COMBAT);
+        expect(directScene({ hasChat: false }, town, null).scene).toBe(SCENE.EXPLORATION);
         expect(detectSceneEvent({ ...town, offline: false }, { ...strahd, offline: false })).toBe('board_opened');
     });
 

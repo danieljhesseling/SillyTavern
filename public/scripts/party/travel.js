@@ -15,7 +15,15 @@ import { createSeededRandom, rollWith } from '../game-engine/combat/seeded-rando
 import { derive } from '../game-engine/campaign/seed.js';
 import {
     planTravel, reachFrom, travelEvents, describeTravel, rollWeather, DEFAULT_TRAVEL_EVENTS, MIN_DAYS,
+    ROUTE_KIND_LABELS, arrivalSlot, routeTimeLabel,
 } from '../game-engine/world/travel.js';
+import { isFreeWorldMode } from '../game-engine/campaign/world-mode.js';
+import { regionOf, levelWarning, dangerLabel } from '../game-engine/world/regions.js';
+import { rollRegionEncounter } from '../game-engine/world/encounters.js';
+import { companyBonuses } from '../game-engine/campaign/company-investments.js';
+import { advanceHunter } from '../game-engine/world/hunter.js';
+import { lastWorldHunter } from './world.js';
+import { HUNTER_STATE_KEY } from './keys.js';
 import { newsFor, standingWith } from '../game-engine/campaign/factions.js';
 import { rollDiceDetailed } from './combat-rules.js';
 import { travelShortcut, watchBonus, whoCan } from '../game-engine/rules/field-uses.js';
@@ -28,7 +36,14 @@ import {
     canCamp, nightRisk, defaultGuards, resolveNight, campMorning, MAX_GUARDS,
 } from '../game-engine/campaign/camp.js';
 import { talkPairs, campTalkPrompt, makePeace } from '../game-engine/campaign/camp-talk.js';
-import { guardsAt, settleGuards } from '../game-engine/campaign/crime.js';
+import { pickPartyBanter } from '../game-engine/campaign/party-banter.js';
+import { rollWorldDirectorEvent } from '../game-engine/campaign/world-director.js';
+
+/** Ids de banter ya mostrados en esta sesión (sin crear clave nueva en chat_metadata). */
+const sessionBanterSeen = [];
+/** @type {string[]} Ids de sucesos del Director de Mundo Vivo ya mostrados en esta sesión. */
+const sessionDirectorSeen = [];
+import { guardsAt, settleGuards, bountyByRegion, guardEncounterChoices, resolveBribe } from '../game-engine/campaign/crime.js';
 import { seaLegs, fareFor, sailingDays, describeVoyage } from '../game-engine/world/ships.js';
 import { holdDuringCombat } from '../game-engine/combat/combat-hold.js';
 import { relieve, readNeeds } from '../game-engine/rules/needs.js';
@@ -45,6 +60,7 @@ import { readPlotState } from '../game-engine/campaign/plot.js';
 import { withJob } from '../game-engine/campaign/company.js';
 import { roadEncounter, roadStop } from '../game-engine/world/road.js';
 import { forageCheck, forageResult } from '../game-engine/campaign/forage.js';
+import { rewardForageResources, survivalCampProtection, awardSkillMastery } from './survival.js';
 import { arrivalLines } from '../game-engine/campaign/recruit.js';
 import { readReasons } from '../game-engine/rules/companions.js';
 import { describeLootItem, declaredLootNames } from '../game-engine/combat/loot-items.js';
@@ -59,8 +75,9 @@ import { travelRolesOf, guardsOf } from '../game-engine/campaign/formation.js';
 import { openMeetupScene } from '../game-engine/ui/meetup-scene.js';
 import { firesideTalk } from './roce.js';
 import {
-    APPROVAL_KEY, ARRIVALS_HEARD_KEY, BOARD_KEY, GRAVES_KEY, MOUNTS_KEY, NEWS_KEY, PLOT_STATE_KEY,
-    RUMORS_HEARD_KEY, TAKEN_KEY, VISITED_KEY, WANTED_KEY, WEATHER_TODAY_KEY,
+    APPROVAL_KEY, ARRIVALS_HEARD_KEY, BOARD_KEY, DEEDS_KEY, FAME_KEY, GRAVES_KEY, MOUNTS_KEY, NEMESES_KEY,
+    NEWS_KEY, PLOT_STATE_KEY, RUMORS_HEARD_KEY, TAKEN_KEY, TRAVEL_STREAK_KEY, VISITED_KEY, WANTED_KEY,
+    WEATHER_TODAY_KEY, GUILD_KEY,
 } from './keys.js';
 import {
     combatEncounter, currentLocationName, partyMembers, setCurrentBoardName, setCurrentLocationName, setTalkingTo,
@@ -68,7 +85,7 @@ import {
 import { currentPet, petMeetsTown } from './pet.js';
 import {
     campaignCompendium, currentSeason, enemiesInSeason, hereLocation, lastCompendium, lastConfidantEntries, lastHub, lastPack,
-    lastRumors, lastWorldNpcs, leaveMark, saveCurrentBoard, saveCurrentLocation, travelLocations, weatherHere,
+    lastRumors, lastWorldNpcs, lastWorldRegions, leaveMark, saveCurrentBoard, saveCurrentLocation, travelLocations, weatherHere,
 } from './world.js';
 import { friendlyFactions, getCurrentWorldFactions, rulerOf } from './factions.js';
 import {
@@ -153,6 +170,7 @@ export function runForage() {
         if (result.ate) member.needs = relieve(member, 'ate');
         if (result.drank) member.needs = relieve(member, 'drank');
     }
+    rewardForageResources(Boolean(roll?.success));
     savePartyState();
     // J14.2: la cabecera dice en qué se fue la parte del día.
     spendDayPart('forrajear', { label: 'Cazar y forrajear' });
@@ -326,10 +344,20 @@ export async function campNight() {
     // J7.4: el vigía de la formación hace la primera guardia; los demás, los que mejor ven.
     const suggested = guardsOf(getPartyFormation(), living, defaultGuards(living, perception), MAX_GUARDS);
     const weather = weatherHere();
+    const campProt = survivalCampProtection();
 
-    const body = $('<div class="cp-root"></div>');
-    body.append($('<h3></h3>').text(`Acampar en ${currentLocationName}`));
+    const body = $('<div class="cp-root gs-panel"></div>');
+    body.append($('<h3 class="gs-popup-title"></h3>').text(`Acampar en ${currentLocationName}`));
     if (weather) body.append($('<p class="cp-weather"></p>').text(`Hoy: ${weather}.`));
+    const builtLabels = [
+        campProt.hasFire ? 'Hoguera (+12 °C)' : '',
+        campProt.hasShelter ? 'Refugio (+10 °C, +25 % sueño)' : '',
+        campProt.hasPalisade ? 'Empalizada (-35 % riesgo, +2 guardia)' : '',
+        campProt.tamedTravelBonus > 0 ? `Fauna domada (+${Math.round(campProt.tamedTravelBonus * 100)} % marcha)` : '',
+    ].filter(Boolean);
+    if (builtLabels.length > 0) {
+        body.append($('<p class="cp-weather"></p>').text(`Estaciones activas: ${builtLabels.join(' · ')}.`));
+    }
     const fire = $('<input type="checkbox" class="cp-fire">').prop('checked', true);
     body.append($('<label class="cp-row"></label>').append(fire)
         .append($('<span></span>').text(' Encender fuego: abriga y deja cocinar, pero se ve de lejos.')));
@@ -380,13 +408,13 @@ export async function campNight() {
     const beasts = enemiesInSeason().map((/** @type {any} */ e) => String(e?.name || '')).filter(Boolean);
     const night = resolveNight({
         // R4: una Luz alumbra como un fuego, aunque no lo haya.
-        risk: nightRisk({ locationType: String(here?.locationType ?? here?.type ?? ''), fire: lit || Boolean(whoCan(living, 'campLight')) || fieldLightOn(), hostile }),
+        risk: nightRisk({ locationType: String(here?.locationType ?? here?.type ?? ''), fire: lit || campProt.hasFire || Boolean(whoCan(living, 'campLight')) || fieldLightOn(), hostile }) * campProt.riskFactor * (campProt.tamedTravelBonus > 0 ? Math.max(0.75, 1 - campProt.tamedTravelBonus * 0.35) : 1),
         guards,
         random,
         rollD20: () => rollDiceDetailed('1d20', 20).total,
         // R3: quien sabe dar la voz hace mejor guardia.
         // R5: la mascota también vigila. J19.8: y el ritual Alarma, si se puso para esta noche.
-        perceptionOf: (/** @type {any} */ m) => perception(m) + watchBonus(living).amount + (petDoes(currentPet(), 'guardia') ? 2 : 0) + alarmBonus(),
+        perceptionOf: (/** @type {any} */ m) => perception(m) + watchBonus(living).amount + campProt.watchBonus + (petDoes(currentPet(), 'guardia') ? 2 : 0) + alarmBonus(),
         purse: partyPurse(),
         intruder: beasts.length > 0 ? beasts[Math.floor(random() * beasts.length) % beasts.length] : '',
     });
@@ -416,9 +444,9 @@ export async function campNight() {
         }
     }
 
-    // Y se duerme, al raso.
+    // Y se duerme, al raso (takeRest ya sincroniza el sueño en supervivencia).
     await takeRest('largo', { under: 'cielo' });
-    const morning = campMorning({ party: living, fire: lit, weather, cook: wantsDinner, caught });
+    const morning = campMorning({ party: living, fire: lit || campProt.hasFire, weather, cook: wantsDinner, caught });
     for (const id of morning.restless) {
         const member = partyMembers.find(m => String(m.id) === id);
         if (!member) continue;
@@ -507,20 +535,52 @@ export function neighbourPlaces() {
  * semanal, asi que un viaje de cinco dias es una decision. Se ensena por donde se pasa
  * porque esa es la mitad de la decision: el rodeo corto o el largo que evita el paso.
  *
- * @param {{to: string, days: number, legs: string[]}} plan
- * @returns {Promise<string|false>} El ritmo elegido, o `false` si no se va.
+ * @param {{to: string, days: number, legs: string[], franjas?: number, kind?: string, danger?: number|null}} plan
+ * @returns {Promise<string|false>} El ritmo elegido (`'esperar'` para aguardar al alba), o `false` si no se va.
  */
 export async function askBeforeTravelling(plan) {
-    const jornadas = plan.days === 1 ? 'un día de camino' : `${plan.days} días de camino`;
+    const duration = routeTimeLabel(plan);
     const por = plan.legs.length > 1
         ? `Se pasa por ${plan.legs.slice(0, -1).join(', ')}.`
         : 'Se va directo.';
+    const destLoc = travelLocations().find(l => String(l?.name ?? '').toLowerCase() === String(plan.to ?? '').toLowerCase()) ?? null;
+    const region = regionOf(destLoc, lastWorldRegions);
+    const living = partyMembers.filter(m => !m.dead);
+    const avgLevel = living.length > 0
+        ? Math.round(living.reduce((sum, m) => sum + (Number(m.level) || 1), 0) / living.length)
+        : 1;
+    const warn = levelWarning(avgLevel, region);
+    const cal = getCampaignCalendar();
+    const curSlot = String(cal.slots[cal.slotIndex]?.id ?? 'morning');
+    const arrival = arrivalSlot({ slot: curSlot, franjas: plan.franjas ?? 0, days: plan.days });
+    const routeDanger = plan.danger !== null && plan.danger !== undefined ? plan.danger : (region?.danger ?? null);
+    const metaBits = [
+        plan.kind ? ROUTE_KIND_LABELS[plan.kind] ?? plan.kind : '',
+        routeDanger !== null ? `Peligro: ${dangerLabel(routeDanger)}` : '',
+    ].filter(Boolean);
 
     showTip('travel');
-    // Idea 64: el ritmo es una decision. Cada boton dice lo que cuesta.
     const body = $('<div class="tr-ask"></div>');
     body.append($('<h3></h3>').text(`Viajar a ${plan.to}`));
-    body.append($('<p></p>').text(`${jornadas} a paso normal. ${por} Por el camino se come, se cura y corre la semana.`));
+    body.append($('<p></p>').text(`${duration} a paso normal. ${por}${metaBits.length > 0 ? ` (${metaBits.join(' · ')})` : ''}`));
+    if (warn) body.append($('<p class="tr-ask-warn"></p>').text(warn));
+    if (arrival.arrivesAtNight) body.append($('<p class="tr-ask-warn"></p>').text('Llegaréis de noche: el camino es más peligroso al oscurecer.'));
+
+    if (plan.franjas && plan.franjas > 0) {
+        const waitDawn = arrival.arrivesAtNight && routeDanger !== null && routeDanger >= 2;
+        const buttons = [{ text: `Salir ahora · ${duration}`, result: 10, classes: ['tr-pace-normal'] }];
+        if (waitDawn) buttons.push({ text: 'Esperar al alba', result: 11, classes: ['tr-pace-wait'] });
+        const picked = Number(await new Popup(body[0], POPUP_TYPE.TEXT, '', {
+            okButton: false,
+            cancelButton: 'Ahora no',
+            customButtons: buttons,
+        }).show());
+        if (picked === 10) return 'normal';
+        if (picked === 11) return 'esperar';
+        return false;
+    }
+
+    // Idea 64: el ritmo es una decision. Cada boton dice lo que cuesta.
     body.append($('<p class="tr-ask-hint"></p>').text('¿A qué ritmo?'));
     const ids = Object.keys(PACES);
     const popup = new Popup(body[0], POPUP_TYPE.TEXT, '', {
@@ -730,11 +790,18 @@ export async function travelWithTime(name, options = {}) {
 
     // Pensarselo mejor no es un fallo: sin motivo, nadie avisa de nada.
     let pace = 'normal';
+    let waited = false;
     if (options.confirm) {
         const answer = await options.confirm({ ...plan, to: match.name });
         if (!answer) return { to: '', reason: '' };
-        if (typeof answer === 'string') pace = readPace(answer);
+        if (answer === 'esperar') {
+            waited = true;
+            pace = 'normal';
+        } else if (typeof answer === 'string') {
+            pace = readPace(answer);
+        }
     }
+    if (waited) await takeRest('largo', { under: 'techo' });
 
     // Los sucesos del camino, con la semilla del mundo: el mismo viaje sale igual dos
     // veces, que es lo unico que la semilla promete.
@@ -833,8 +900,13 @@ export async function travelWithTime(name, options = {}) {
         riders: partyMembers.filter(m => !m.dead).length,
     });
     // R3: quien sabe leer el rastro encuentra el atajo (y se suma al buen guía de la idea 65).
-    const shortcut = sailing ? null : travelShortcut(partyMembers, ride.days + delay - (roles.dayLess ? 1 : 0));
-    const total = Math.max(MIN_DAYS, shortcut ? shortcut.days : ride.days + delay - (roles.dayLess ? 1 : 0));
+    const tamedTravelBonus = survivalCampProtection().tamedTravelBonus || 0;
+    const rawDays = ride.days + delay - (roles.dayLess ? 1 : 0);
+    const shortcut = sailing ? null : travelShortcut(partyMembers, rawDays);
+    const beforeTamed = Math.max(MIN_DAYS, shortcut ? shortcut.days : rawDays);
+    const tamedSaved = (!sailing && tamedTravelBonus >= 0.15 && beforeTamed > MIN_DAYS) ? 1 : 0;
+    const total = Math.max(MIN_DAYS, beforeTamed - tamedSaved);
+    if (tamedSaved > 0) postCombatNarration('🐺 [VIAJE] La fauna domada acelera la marcha (-1 día).');
 
     // Z4: de dónde se sale, para los sucesos del camino.
     const previousPlace = currentLocationName;
@@ -853,32 +925,121 @@ export async function travelWithTime(name, options = {}) {
 
     // El reloj de uno en uno: cada dia cura, pasa hambre y acerca la cuenta semanal. Un
     // salto de cinco dias de golpe se saltaria cuatro de esos.
+    // S1.2: si el tramo cabe en franjas (1–3), gastamos solo esas franjas en vez de días enteros.
+    const rawFranjas = Number(plan.franjas) > 0 && !sailing ? Math.min(3, Math.max(1, Math.floor(Number(plan.franjas)))) : 0;
+    const shortFranjas = rawFranjas > 1 && tamedTravelBonus >= 0.25 ? rawFranjas - 1 : rawFranjas;
     let eatenOnRoad = 0;
-    for (let day = 0; day < total; day++) {
-        // Por el camino se duerme de noche y se bebe de la cantimplora; comer es otra cosa
-        // (las raciones, el cazador). Antes, cada día de viaje contaba veinticuatro horas
-        // despierto y sin beber, y un viaje de cuatro días mataba de sed o de sueño aunque se
-        // saliera comido y descansado. El paso rápido sigue debiendo el sueño al llegar.
-        // J9.1 (H8 de las vueltas): se bebe y se duerme ANTES de que pase el día. Después, el
-        // día ya había sumado sus 24 h a la sed de ayer y dejaba «Agotamiento 3» puesto, con
-        // el grupo recién salido de la posada.
-        const rested = () => {
-            for (const member of partyMembers.filter(m => !m.dead)) {
-                member.needs = relieve(member, 'slept');
-                member.needs = relieve(member, 'drank');
+    if (shortFranjas > 0) {
+        for (let f = 0; f < shortFranjas; f++) {
+            spendDayPart('viaje', { label: `Viaje a ${match.name}` });
+        }
+    } else {
+        for (let day = 0; day < total; day++) {
+            // Por el camino se duerme de noche y se bebe de la cantimplora; comer es otra cosa
+            // (las raciones, el cazador). Antes, cada día de viaje contaba veinticuatro horas
+            // despierto y sin beber, y un viaje de cuatro días mataba de sed o de sueño aunque se
+            // saliera comido y descansado. El paso rápido sigue debiendo el sueño al llegar.
+            // J9.1 (H8 de las vueltas): se bebe y se duerme ANTES de que pase el día. Después, el
+            // día ya había sumado sus 24 h a la sed de ayer y dejaba «Agotamiento 3» puesto, con
+            // el grupo recién salido de la posada.
+            const rested = () => {
+                for (const member of partyMembers.filter(m => !m.dead)) {
+                    member.needs = relieve(member, 'slept');
+                    member.needs = relieve(member, 'drank');
+                }
+            };
+            rested();
+            // E6.1: y se come: lo que trae el cazador o una ración por cabeza (`road-choices.js`).
+            eatenOnRoad += feedOnTheRoad(roles.fed);
+            // Y ese día no se paga cena ni posada en la cuenta de la semana.
+            noteDayAway();
+            advanceCampaignDay();
+            rested();
+        }
+    }
+    // S2.1 / S2.4: en campañas libres (semiabierto/abierto), tirar encuentro por región y franja.
+    if (isFreeWorldMode()) {
+        const destRegion = regionOf(match, lastWorldRegions);
+        if (destRegion?.encounters?.length) {
+            const calNow = getCampaignCalendar();
+            const curSlot = String(calNow.slots[calNow.slotIndex]?.id ?? 'morning');
+            const living = partyMembers.filter(m => !m.dead);
+            const avgLvl = living.length > 0
+                ? Math.round(living.reduce((sum, m) => sum + (Number(m.level) || 1), 0) / living.length)
+                : 1;
+            const prevStreak = Math.max(0, Math.floor(Number(chat_metadata?.[TRAVEL_STREAK_KEY]) || 0));
+            const scoutBonus = companyBonuses(chat_metadata?.[GUILD_KEY]).scoutBonus;
+            const enc = rollRegionEncounter({
+                region: destRegion,
+                route: { kind: plan.kind, danger: plan.danger },
+                slot: curSlot,
+                season: currentSeason(),
+                partyLevel: avgLvl,
+                bestiary: enemiesInSeason(),
+                streak: prevStreak,
+                chancePenalty: scoutBonus,
+                random: createSeededRandom(derive(worldName, 'encuentro', previousPlace, match.name, String(campaignDay()), curSlot)),
+            });
+            if (chat_metadata) {
+                chat_metadata[TRAVEL_STREAK_KEY] = enc.streak;
+                saveMetadata();
             }
-        };
-        rested();
-        // E6.1: y se come: lo que trae el cazador o una ración por cabeza (`road-choices.js`).
-        eatenOnRoad += feedOnTheRoad(roles.fed);
-        // Y ese día no se paga cena ni posada en la cuenta de la semana.
-        noteDayAway();
-        advanceCampaignDay();
-        rested();
+            if (enc.kind === 'suceso') {
+                postCombatNarration(`🧭 [CAMINO] ${enc.label || 'Algo se cruza en el camino.'}`);
+            } else if (enc.kind === 'fight') {
+                const who = enc.label || (enc.enemies ?? []).join(', ');
+                if (enc.trivial) {
+                    postCombatNarration(`⚔️ [CAMINO] Os salen al paso ${who}, pero el grupo los despeja sin apenas detenerse.`);
+                } else {
+                    postCombatNarration(`⚔️ [CAMINO] ¡Peligro en ${destRegion.name}! Os salen al paso: ${who}.`);
+                    toastr.warning(who, 'Encuentro en el camino', { timeOut: 7000 });
+                }
+            }
+            // S7: enemigo cazador que acecha por las regiones (p. ej. Strahd).
+            if (lastWorldHunter) {
+                const hunted = advanceHunter({
+                    hunter: lastWorldHunter,
+                    state: chat_metadata?.[HUNTER_STATE_KEY],
+                    day: campaignDay(),
+                    place: match.name,
+                    region: destRegion.name,
+                    slot: curSlot,
+                    random: createSeededRandom(derive(worldName, 'cazador', match.name, String(campaignDay()), curSlot)),
+                });
+                if (chat_metadata) {
+                    chat_metadata[HUNTER_STATE_KEY] = hunted.state;
+                    saveMetadata();
+                }
+                if (hunted.kind === 'omen') {
+                    postCombatNarration(`👁️ [PRESAGIO] ${hunted.line}`);
+                    toastr.info(hunted.line, lastWorldHunter.name, { timeOut: 7000 });
+                } else if (hunted.kind === 'ambush') {
+                    postCombatNarration(`🩸 [CAZADOR] ${hunted.line}`);
+                    toastr.error(hunted.line, '¡Emboscada!', { timeOut: 9000 });
+                }
+            }
+        }
     }
     // J9.1: se llega cuando han pasado los días del camino, no al salir. Antes el hito «llegar a»
     // se cumplía el día de la salida y su escena salía con el día de la llegada, como tarde.
     notePlot({ kind: 'arrive', place: match.name });
+    // M7.2: charla breve entre dos compañeros al completar un viaje (50 % determinista).
+    if (partyMembers.filter(m => m && !m.dead).length >= 2) {
+        const bRng = createSeededRandom(derive(worldName, 'banter', previousPlace, match.name, String(campaignDay())));
+        if (bRng() < 0.5) {
+            const banter = pickPartyBanter({
+                party: partyMembers,
+                context: String(weatherHere() || match.biome || 'camino').toLowerCase(),
+                seenIds: sessionBanterSeen,
+                random: bRng,
+            });
+            if (banter) {
+                sessionBanterSeen.push(banter.id);
+                if (sessionBanterSeen.length > 32) sessionBanterSeen.shift();
+                postCombatNarration(banter.lines.map(l => `💬 ${l.who}: «${l.text}»`).join(' · '));
+            }
+        }
+    }
 
     // A paso rapido se llega sin haber dormido.
     if (pace === 'rapido') {
@@ -912,6 +1073,37 @@ export async function travelWithTime(name, options = {}) {
     sayArrivals(match.name);
     // T3: y la gente con oficio de aquí ve a la mascota por primera vez.
     petMeetsTown(match.name);
+    // SK4.1: Director de Mundo Vivo (mensajeros, discusiones de taberna, represalias y hazañas).
+    if (campaignDay() >= 1) {
+        const calArr = getCampaignCalendar();
+        const arrSlot = String(calArr.slots?.[calArr.slotIndex]?.id ?? 'morning');
+        const wantedMap = chat_metadata?.[WANTED_KEY];
+        const wantedHere = Number(wantedMap?.[match.name] ?? wantedMap?.[match.name.toLowerCase()] ?? 0) || 0;
+        const nemeses = Array.isArray(chat_metadata?.[NEMESES_KEY]) ? chat_metadata[NEMESES_KEY] : [];
+        const deeds = Array.isArray(chat_metadata?.[DEEDS_KEY]) ? chat_metadata[DEEDS_KEY] : [];
+        const heardIds = new Set(Array.isArray(chat_metadata?.[RUMORS_HEARD_KEY]) ? chat_metadata[RUMORS_HEARD_KEY] : []);
+        const unheardRumors = lastRumors.filter(r => !heardIds.has(r.id));
+        const fameData = chat_metadata?.[FAME_KEY];
+        const fameScore = Number(fameData?.[match.name]?.points ?? fameData?.[match.name.toLowerCase()]?.points ?? fameData?.[match.name]?.level ?? fameData?.level ?? 0) || 0;
+        const directorEvent = rollWorldDirectorEvent({
+            place: match.name,
+            slot: arrSlot,
+            day: campaignDay(),
+            wanted: wantedHere,
+            nemeses,
+            deeds,
+            rumors: unheardRumors,
+            fameScore,
+            seenIds: sessionDirectorSeen,
+            random: createSeededRandom(derive(worldName, 'director-mundo', match.name, String(campaignDay()), arrSlot)),
+        });
+        if (directorEvent) {
+            sessionDirectorSeen.push(directorEvent.id);
+            if (sessionDirectorSeen.length > 40) sessionDirectorSeen.shift();
+            postCombatNarration(`🎭 [${directorEvent.tag}] ${directorEvent.line}`);
+            toastr.info(directorEvent.line, directorEvent.title, { timeOut: 8000 });
+        }
+    }
     // Idea 96: si aquí os buscan, os paran.
     await stopAtGuards(match.name, Boolean(options.confirm));
     // Idea 36: quien está enterrado aquí.
@@ -1043,4 +1235,43 @@ function sayArrivals(place) {
         postCombatNarration(`💬 ${said.name}: «${said.line}»`);
         toastr.info(`«${said.line}»`, `💬 ${said.name}`, { timeOut: 8000 });
     }
+}
+
+/** SK3.3: Mapa de recompensa/búsqueda agrupado por comarca. */
+export function regionalBountyOverview() {
+    return bountyByRegion(chat_metadata?.[WANTED_KEY], getCurrentWorldLocationMaps());
+}
+
+/**
+ * SK3.3: Intenta sobornar a los guardias en un pueblo.
+ *
+ * @param {string} place
+ * @param {number} rollTotal
+ */
+export function tryBribeGuards(place, rollTotal) {
+    const info = guardEncounterChoices({
+        wanted: chat_metadata?.[WANTED_KEY],
+        place,
+        purse: partyPurse(),
+    });
+    const res = resolveBribe({
+        rollTotal,
+        dc: info.bribeDc,
+        bribeCost: info.bribeCost,
+        purse: partyPurse(),
+        wanted: chat_metadata?.[WANTED_KEY],
+        place,
+    });
+    if (res.ok && chat_metadata) {
+        if (res.success && res.paid > 0) payFromParty(res.paid);
+        chat_metadata[WANTED_KEY] = res.wanted;
+        saveMetadata();
+        if (res.success) {
+            awardSkillMastery('persuasion', 15);
+            postCombatNarration(`⚖️ [LEY] ${res.line}`);
+        } else {
+            postCombatNarration(`🚨 [GUARDIAS] ${res.line}`);
+        }
+    }
+    return res;
 }

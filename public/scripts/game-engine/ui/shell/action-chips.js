@@ -79,13 +79,16 @@ const MAX_CHIPS = 7;
  *   tablero. Desarmar la que alguien tiene al lado (`urgent`) va con las puertas; buscar, al final, para no echar
  *   de la fila lo demás.
  * @param {boolean} [input.ahead] E7.1: si se puede «Explorar hacia delante» en el tablero abierto.
+ * @param {string} [input.contractStep] E9.4: resumen del paso pendiente de la cadena del encargo activo.
+ * @param {false|{active: boolean, title?: string}} [input.caseOpen] Fase 2: botón directo a investigar casos sin comandos.
+ * @param {boolean} [input.survivalHub] Panel de Supervivencia, Cocina, Crafteo y Campamento (estilo Ark/Palworld).
  * @returns {ActionChip[]}
  */
 export function buildActionChips({
     fighting = false, hasBoard = false, doors = [], companions = [], mentioned = [],
     places = [], boards = [], hurt = false, hitDice = 0, rumors = 0, explore = false, proposals = [], requests = [], forage = false,
     people = [], prisoners = [], limit = MAX_CHIPS, typed = [], replies = [], extras = [], camp = false, stairs = false, hub = [], thread = [],
-    board = '', social = [], magic = [], heal = '', traps = [], ahead = false,
+    board = '', social = [], magic = [], heal = '', traps = [], ahead = false, contractStep = '', caseOpen = false, survivalHub = false,
 } = {}) {
     if (fighting) return [];
 
@@ -270,9 +273,34 @@ export function buildActionChips({
         });
     }
 
+    // E9.4: paso pendiente de la cadena del encargo activo.
+    if (contractStep && !hasBoard) {
+        chips.push({
+            id: 'contract-step',
+            label: contractStep,
+            icon: 'fa-scroll',
+            source: 'motor',
+        });
+    }
+
+    // Fase 2: botón directo a los casos sin necesidad de comandos de barra.
+    if (caseOpen && !hasBoard) {
+        chips.push({
+            id: 'case-open',
+            label: caseOpen.active ? `Caso: ${caseOpen.title || 'investigar'}` : 'Investigar casos',
+            icon: 'fa-magnifying-glass',
+            source: 'motor',
+        });
+    }
+
     // Idea 67: donde no hay posada, se acampa.
     if (camp && !hasBoard) {
         chips.push({ id: 'camp', label: 'Acampar aquí', icon: 'fa-campground', source: 'motor', command: '/acampar' });
+    }
+
+    // Supervivencia, cocina, crafteo y campamento (estilo Ark / Palworld).
+    if (survivalHub && !hasBoard) {
+        chips.push({ id: 'survival-hub', label: 'Supervivencia y crafteo', icon: 'fa-fire-burner', source: 'motor' });
     }
 
     if (hurt && hitDice > 0) {

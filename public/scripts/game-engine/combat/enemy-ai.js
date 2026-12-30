@@ -17,7 +17,7 @@
  * See wiki/ROADMAP.md, Fase B (B2).
  */
 
-import { cellKey } from '../board/terrain.js';
+import { cellKey, getCoverBonus } from '../board/terrain.js';
 import { isHigh } from '../board/heights.js';
 import { findPath, getReachableCells, getPathCost } from '../board/pathfinding.js';
 
@@ -192,11 +192,18 @@ export function selectFocus(actor, targets, terrain, gridWidth, gridHeight, occu
         };
     });
 
-    // Reachable targets always beat unreachable ones, then nearest, then most wounded.
-    scored.sort((a, b) =>
-        (a.reachable === b.reachable ? 0 : a.reachable ? -1 : 1)
-        || a.distanceFeet - b.distanceFeet
-        || healthFraction(a.target) - healthFraction(b.target));
+    // Reachable targets always beat unreachable ones, then concentration priority if close,
+    // then nearest, then most wounded.
+    scored.sort((a, b) => {
+        if (a.reachable !== b.reachable) return a.reachable ? -1 : 1;
+        const aConc = Boolean(/** @type {any} */ (a.target)?.concentrating);
+        const bConc = Boolean(/** @type {any} */ (b.target)?.concentrating);
+        if (aConc !== bConc && Math.abs(a.distanceFeet - b.distanceFeet) <= 10) {
+            return aConc ? -1 : 1;
+        }
+        return a.distanceFeet - b.distanceFeet
+            || healthFraction(a.target) - healthFraction(b.target);
+    });
 
     return scored[0];
 }
@@ -235,15 +242,22 @@ function findApproachCell(actor, target, attackRangeFeet, terrain, gridWidth, gr
         return 0;
     };
 
-    // B1: quien pega de lejos prefiere lo alto, si lo hay a mano.
+    // B1 + Oleada C4: evitar superficies dañinas (`hotCells`), buscar altura y cobertura para tiradores/lanzadores.
+    const isRanged = attackRangeFeet > 5 || actor.role === 'tirador' || actor.role === 'lanzador';
     /** @param {{gridX: number, gridY: number}} cell @returns {number} */
-    const heightScore = (cell) => (attackRangeFeet > 5 && isHigh(terrain, cell.gridX, cell.gridY) ? 0 : 1);
+    const hotScore = (cell) => (terrain?.hotCells?.has(cellKey(cell.gridX, cell.gridY)) ? 1 : 0);
+    /** @param {{gridX: number, gridY: number}} cell @returns {number} */
+    const heightScore = (cell) => (isRanged && isHigh(terrain, cell.gridX, cell.gridY) ? 0 : 1);
+    /** @param {{gridX: number, gridY: number}} cell @returns {number} */
+    const coverScore = (cell) => (isRanged && getCoverBonus(terrain, cell.gridX, cell.gridY) > 0 ? 0 : 1);
 
     const inRange = reachable
         .filter(cell => chebyshevFeet(cell.gridX, cell.gridY, target.gridX, target.gridY) <= attackRangeFeet)
         .filter(cell => !highOnly || isHigh(terrain, cell.gridX, cell.gridY))
-        .sort((a, b) => tacticScore(a) - tacticScore(b)
+        .sort((a, b) => hotScore(a) - hotScore(b)
+            || tacticScore(a) - tacticScore(b)
             || heightScore(a) - heightScore(b)
+            || coverScore(a) - coverScore(b)
             || a.cost - b.cost
             || chebyshevFeet(a.gridX, a.gridY, target.gridX, target.gridY)
              - chebyshevFeet(b.gridX, b.gridY, target.gridX, target.gridY)
@@ -521,6 +535,88 @@ export function planEnemyTurn({ actor, targets, allies = [], terrain, gridWidth,
  */
 export function getProfileOptions() {
     return Object.entries(TACTICAL_PROFILES).map(([value, definition]) => [value, definition.label]);
+}
+
+/**
+ * Oleada 3 (M5.3): puntuación táctica élite de un objetivo para romper concentración,
+ * rematar objetivos vulnerables o evitar superficies dañinas.
+ * @param {{enemy: any, target: any, surfaces?: any[]}} input
+ * @returns {number}
+ */
+export function scoreEliteTarget({ enemy, target, surfaces = [] }) {
+    if (!target || (Number(target.hp ?? target.currentHp) || 0) <= 0) return -999;
+    let score = 0;
+    if (target.concentration) score += 40;
+    const conds = (Array.isArray(target.activeConditions) ? target.activeConditions : []).map(String);
+    if (conds.some(c => /prone|stunned|paralyzed|restrained/i.test(c))) score += 25;
+    const hp = Number(target.hp ?? target.currentHp) || 1;
+    const max = Math.max(1, Number(target.maxHp) || hp);
+    if (hp / max <= 0.35) score += 15;
+    if (enemy?.profile === 'skirmisher') {
+        const dist = chebyshevFeet(Number(enemy.gridX) || 0, Number(enemy.gridY) || 0, Number(target.gridX ?? target.x) || 0, Number(target.gridY ?? target.y) || 0);
+        if (dist >= 15) score += 10;
+    }
+    const dangerous = (Array.isArray(surfaces) ? surfaces : []).some(s => s
+        && Number(s.x) === Number(target.gridX ?? target.x)
+        && Number(s.y) === Number(target.gridY ?? target.y)
+        && /fuego|acido|agua_electrificada/.test(String(s.kind)));
+    if (dangerous) score -= 12;
+    return score;
+}
+
+/**
+ * Evalúa si un enemigo pide tregua o huye tras caer su jefe.
+ * @param {{enemy: any, bossDead?: boolean, alliesAlive?: number}} input
+ * @returns {{action: 'fight'|'flee'|'yield', line: string}}
+ */
+export function shouldYieldOrFlee({ enemy, bossDead = false, alliesAlive = 1 }) {
+    if (!enemy || enemy.boss || enemy.legendary) return { action: 'fight', line: '' };
+    const hp = Number(enemy.currentHp ?? enemy.hp) || 0;
+    const max = Math.max(1, Number(enemy.maxHp) || hp);
+    if (bossDead && alliesAlive <= 2 && hp / max <= 0.5) {
+        return { action: 'yield', line: `${String(enemy.name ?? 'El enemigo')} suelta el arma al ver caer a su líder.` };
+    }
+    if (alliesAlive <= 0 && hp / max <= 0.3) {
+        return { action: 'flee', line: `${String(enemy.name ?? 'El enemigo')} intenta huir al verse solo y malherido.` };
+    }
+    return { action: 'fight', line: '' };
+}
+
+/**
+ * Oleada C4 — Devuelve una insignia concisa de la intención táctica de un enemigo (*Into the Breach*).
+ * @param {{actor: any, targets: any[], allies?: any[], terrain: any, gridWidth: number, gridHeight: number, telegraphs?: any[]}} input
+ */
+export function describeEnemyIntent({ actor, targets, allies = [], terrain, gridWidth, gridHeight, telegraphs = [] }) {
+    if (!actor) return { kind: 'idle', icon: 'fa-minus', label: 'Sin acción', detail: '', danger: 'low' };
+    const id = String(actor.instanceId ?? actor.id ?? actor.name ?? '');
+    const pending = (Array.isArray(telegraphs) ? telegraphs : []).find(tg => String(tg?.bossId ?? '') === id);
+    if (pending) {
+        return {
+            kind: 'telegraph',
+            icon: 'fa-triangle-exclamation',
+            label: `Prepara ${pending.name}`,
+            detail: `Impacta en ronda ${pending.resolvesOnRound} (CD ${pending.saveDc})`,
+            danger: 'high',
+        };
+    }
+    const plan = planEnemyTurn({ actor, targets, allies, terrain, gridWidth, gridHeight });
+    if (plan.action === 'attack') {
+        const tgt = (Array.isArray(targets) ? targets : []).find(t => String(t?.id) === String(plan.targetId));
+        return {
+            kind: 'attack',
+            icon: rangeOf(actor) > 5 ? 'fa-crosshairs' : 'fa-khanda',
+            label: tgt?.name ? `Ataca a ${tgt.name}` : 'Ataca',
+            detail: plan.rationale,
+            danger: 'med',
+        };
+    }
+    if (/retira|huye/i.test(plan.rationale)) {
+        return { kind: 'retreat', icon: 'fa-person-running', label: 'Se retira', detail: plan.rationale, danger: 'low' };
+    }
+    if (plan.movementCostFeet > 0) {
+        return { kind: 'move', icon: 'fa-shoe-prints', label: 'Se reposiciona', detail: plan.rationale, danger: 'low' };
+    }
+    return { kind: 'hold', icon: 'fa-shield-halved', label: 'Aguanta posición', detail: plan.rationale, danger: 'low' };
 }
 
 export { feetToCells };

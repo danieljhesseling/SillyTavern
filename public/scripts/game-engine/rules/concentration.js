@@ -19,6 +19,8 @@
  * Ver wiki/ROADMAP_SIN_CONEXION.md, J19.4.
  */
 
+import { hasConcentrationAdvantage } from './feats.js';
+
 /** Los estados que la rompen sin tirar nada (5e: incapacitado, o algo que lo incluye). */
 export const BREAKING_CONDITIONS = ['Incapacitated', 'Paralyzed', 'Petrified', 'Stunned', 'Unconscious'];
 
@@ -77,6 +79,31 @@ export function constitutionSave(member) {
     const proficient = (Array.isArray(member?.saveProficiencies) ? member.saveProficiencies : []).map(text).includes('constitution');
     const level = Math.max(1, Math.floor(Number(member?.level) || 1));
     return modifier + (proficient ? 2 + Math.floor((level - 1) / 4) : 0);
+}
+
+/**
+ * Oleada 2 (M3.4): indicador visible de concentración para iniciativa y retrato.
+ * @param {any} member
+ * @returns {{active: boolean, spellName: string, icon: string, warning: string}}
+ */
+export function concentrationStatusBadge(member) {
+    const active = readConcentration(member?.concentration);
+    if (!active) return { active: false, spellName: '', icon: '', warning: '' };
+    return {
+        active: true,
+        spellName: active.name,
+        icon: 'fa-brain',
+        warning: `Concentrando en «${active.name}»: lanzar otro conjuro de concentración lo cerrará.`,
+    };
+}
+
+/**
+ * Si tiene ventaja en salvaciones de concentración (ej. dote Lanzador de guerra).
+ * @param {any} member
+ * @returns {boolean}
+ */
+export function concentrationHasAdvantage(member) {
+    return hasConcentrationAdvantage(member);
 }
 
 /**

@@ -9,10 +9,11 @@
  * Puro: dice cuánto se tarda y cuánto cuesta. Quien llama cobra y guarda.
  */
 
-/** Las monturas que hay: precio, pienso por semana y cuánto acortan. */
+/** Las monturas que hay: precio (escala D&D 5e), pienso por semana y cuánto acortan. */
 export const MOUNTS = {
-    mula: { label: 'Mula', price: 40, feedPerWeek: 2, factor: 0.75 },
-    caballo: { label: 'Caballo', price: 120, feedPerWeek: 4, factor: 0.5 },
+    mula: { label: 'Mula', price: 25, feedPerWeek: 2, factor: 0.75 },
+    caballo: { label: 'Caballo', price: 75, feedPerWeek: 4, factor: 0.5 },
+    corcel: { label: 'Caballo de guerra', price: 240, feedPerWeek: 6, factor: 0.4 },
 };
 
 /**

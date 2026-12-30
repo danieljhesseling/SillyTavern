@@ -19,7 +19,9 @@ import { reactionTo } from '../game-engine/campaign/world-echoes.js';
 import { neighboursOf, fateAt, describeFate } from '../game-engine/world/people-fate.js';
 import { queueNews, clockWarnings } from '../game-engine/world/news.js';
 import { isShellOpen, refreshGameShell } from '../game-engine/ui/shell/game-shell.js';
-import { NEWS_KEY } from './keys.js';
+import { NEWS_KEY, LOCATION_STATES_KEY } from './keys.js';
+import { matchStateForFactionOutcome, setLocationState } from '../game-engine/world/location-states.js';
+import { spokenFactionNews } from '../game-engine/campaign/factions.js';
 import {
     currentLocationName, currentWorldFactions, factionDaysDue, setCurrentWorldFactions, setFactionDaysDue,
 } from './state.js';
@@ -183,6 +185,15 @@ async function settleFactionStakeNow(contract) {
                 locations = applied.locations;
                 people = applied.factions;
                 changed.push(...applied.changed);
+                // S3: activar estado mutable de localización si coincide con la facción/meta.
+                for (const loc of locations) {
+                    const nextState = matchStateForFactionOutcome({ location: loc, factionId: who.id, goalKind: who.goal?.kind });
+                    if (nextState && chat_metadata) {
+                        chat_metadata[LOCATION_STATES_KEY] = setLocationState(chat_metadata[LOCATION_STATES_KEY], String(loc.name), nextState.id, campaignDay(), `${who.name} cumplió su meta`);
+                        saveMetadata();
+                        changed.push(`${loc.name}: ${nextState.label}`);
+                    }
+                }
             }
         }
 
@@ -193,7 +204,7 @@ async function settleFactionStakeNow(contract) {
         await refreshWorldMapGlobals(worldName);
         if (isShellOpen()) refreshGameShell();
 
-        const told = [event?.note, saidStanding, ...changed].filter(Boolean);
+        const told = [event ? spokenFactionNews(event) : '', saidStanding, ...changed].filter(Boolean);
         toastr.info(told[0], 'Se nota ahí fuera', { timeOut: 9000 });
         postForModel([...told, 'Cuéntalo en una frase. No inventes nada que no esté aquí.']
             .join('\n'))

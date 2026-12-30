@@ -46,7 +46,7 @@ import { clearTimersFor } from '../game-engine/combat/condition-timers.js';
 import { brawlOf } from '../game-engine/combat/brawl.js';
 import {
     MASTERIES, masteryOf, isLightWeapon, isRangedWeapon, hasWeaponMastery, masteryDC, masteryFires, grazeDamage, toppled,
-    cleaveTarget, combineEdge, turnFlags, markTurn, noteVex, takeVex, hasVex,
+    cleaveTarget, combineEdge, turnFlags, markTurn, noteVex, takeVex, hasVex, masteryChainBonus,
 } from '../game-engine/rules/weapon-mastery.js';
 // E1.2 de ROADMAP_ENTRETENIDO: empujar donde duele (desniveles, agua honda), con la misma regla que ellos.
 import { pushTrail } from '../game-engine/combat/ai-2024.js';
@@ -67,7 +67,7 @@ import { chargeOpportunityAttacks, enemyBark, resolveEnemyAttackOn } from './ene
 import { checkScenarioOutcome, endCombat, judgeCurrentScenario, offerExit, runCombatTurnLoop } from './combat-flow.js';
 import {
     persistBoardTerrain, getActiveBoardTerrain, getActiveBoardContext, boardVisibility, fireHazardsOnEnter,
-    attackHindrance, noteZoneEntry, walkThroughSpellZones, walkTraps, knownTrapsHere,
+    attackHindrance, noteZoneEntry, walkThroughSpellZones, walkTraps, knownTrapsHere, applySurfaceStepTo,
 } from './board.js';
 import { renderLocationMapsPreview } from './board-view.js';
 import { getCampaignBonds, saveCampaignState } from './time.js';
@@ -577,6 +577,8 @@ export function handlePlayerCombatMove(rawValue) {
     // salta porque has llegado, no para impedir que llegues. Con camino, ya lo ha visto
     // `walkTraps` paso a paso.
     if (!way) fireHazardsOnEnter(member, targetX, targetY);
+    const surfLine = applySurfaceStepTo(member, targetX, targetY, 'party');
+    if (surfLine) postCombatNarration(`🧪 [SUPERFICIE] ${surfLine}`);
     // Con lo que anda de verdad (Correr, Acelerado, Ralentizado: `speedOf`): con la velocidad de
     // la ficha, lo andado de más con Correr no se apuntaba.
     Object.assign(combatEncounter, spendMovement(combatEncounter, distanceFeet, speedOf(member)));
@@ -1425,7 +1427,10 @@ function strikeEnemy(member, target, opts = {}) {
     const sneakDice = sneak.ok ? ` + ${sneak.dice}${isCrit ? ` + ${sneak.dice}` : ''}` : '';
     // E3.3: los dados de Arma elemental, del tipo elegido y con lo que resiste.
     const imbued = imbueHit(member, weapon, target, isCrit);
-    const totalDamage = Math.max(1, damageRoll.total + (critRoll?.total || 0) + damageMod) + sneakTotal + imbued.damage;
+    // Oleada 1 (M2.3): cadena táctica de maestría (ej. ejecución sobre derribado).
+    const chain = masteryOn ? masteryChainBonus({ mastery, targetConditions: target.activeConditions ?? [] }) : null;
+    const chainDamage = chain ? rollDiceDetailed(chain.extraDice, 6).total : 0;
+    const totalDamage = Math.max(1, damageRoll.total + (critRoll?.total || 0) + damageMod) + sneakTotal + imbued.damage + chainDamage;
     if (weaponName) recordFeat(member, 'hit', weaponName);
 
     showCombatDiceRoll({
@@ -1450,6 +1455,7 @@ function strikeEnemy(member, target, opts = {}) {
     }));
     if (sneak.ok) lines.push(sneakLine({ dice: sneak.dice, total: sneakTotal, why: sneak.why, crit: isCrit }));
     if (imbued.line) lines.push(imbued.line);
+    if (chain && chainDamage > 0) lines.push(`⚔️ ${chain.label}: +${chainDamage} (${chain.extraDice}).`);
     floatOnToken(enemyTokenId(target), `-${totalDamage}`, isCrit ? 'crit' : 'damage');
     if (isCrit) recordFeat(member, 'crit');
     // Idea 17: rematar la jugada de un compañero suma.

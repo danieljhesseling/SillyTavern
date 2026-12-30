@@ -309,3 +309,117 @@ export function pairLine(actorName, partnerName, enemyName, comboName = '') {
     if (comboName) return `🤝 ${comboName}: ${actorName} y ${partnerName} van a una contra ${enemyName}, los dos con ventaja.`;
     return `🤝 ${actorName} y ${partnerName} van a una contra ${enemyName}: los dos atacan con ventaja.`;
 }
+
+// ---------------------------------------------------------------- Showtimes de Vínculo 5 (M2.4)
+
+/** El rango de vínculo desde el que se desbloquea el combo definitivo (Showtime). */
+export const SHOWTIME_RANK = 5;
+
+/**
+ * Sinergias definitivas específicas por par de clases (en orden alfabético `a+b`).
+ * @type {Record<string, {name: string, say: string, extraDice: string, condition?: string, damageType?: string}>}
+ */
+export const CLASS_SHOWTIMES = {
+    'fighter+rogue': { name: 'Corte en Pinza', say: '¡Ahora, al corazón!', extraDice: '3d6', condition: 'Prone', damageType: 'Piercing' },
+    'paladin+wizard': { name: 'Espada de Estrellas', say: '¡Que la luz y el éter se fundan!', extraDice: '3d8', damageType: 'Radiant' },
+    'druid+ranger': { name: 'Cacería de la Manada', say: '¡El bosque entero se cierra sobre ti!', extraDice: '3d6', condition: 'Restrained', damageType: 'Piercing' },
+    'barbarian+cleric': { name: 'Ira Consagrada', say: '¡Por la fe y la sangre!', extraDice: '3d8', damageType: 'Radiant' },
+    'bard+rogue': { name: 'Danza del Velo', say: '¡Aplausos… y adiós!', extraDice: '3d6', condition: 'Blinded', damageType: 'Psychic' },
+    'monk+paladin': { name: 'Puño del Alba', say: '¡Cuerpo y juramento, un solo golpe!', extraDice: '3d8', condition: 'Stunned', damageType: 'Radiant' },
+    'sorcerer+warlock': { name: 'Convergencia del Abismo', say: '¡Que arda el cielo y tiemble el pacto!', extraDice: '4d6', damageType: 'Force' },
+    'cleric+wizard': { name: 'Juicio Astral', say: '¡Por la ciencia arcana y la gracia divina!', extraDice: '3d8', damageType: 'Radiant' },
+    'barbarian+fighter': { name: 'Martillo y Yunque', say: '¡No queda ni el polvo!', extraDice: '3d8', condition: 'Prone', damageType: 'Bludgeoning' },
+    'druid+monk': { name: 'Tempestad Viva', say: '¡Como el agua y la piedra!', extraDice: '3d6', condition: 'Prone', damageType: 'Thunder' },
+    'bard+paladin': { name: 'Himno del Bastión', say: '¡Que canten esta victoria mil años!', extraDice: '3d8', damageType: 'Radiant' },
+    'ranger+rogue': { name: 'Colmillo y Sombra', say: '¡Ni nos viste venir!', extraDice: '3d6', condition: 'Poisoned', damageType: 'Piercing' },
+};
+
+/**
+ * Clave de Showtime por par de clases normalizadas.
+ * @param {any} actor
+ * @param {any} partner
+ * @returns {string}
+ */
+function showtimeClassKey(actor, partner) {
+    const a = classKey(actor?.class ?? actor?.className) || 'fighter';
+    const b = classKey(partner?.class ?? partner?.className) || 'fighter';
+    return [a, b].sort().join('+');
+}
+
+/**
+ * Devuelve el Showtime de Vínculo 5 para dos personajes (por par de clases o por sus roles).
+ * @param {any} actor
+ * @param {any} partner
+ * @returns {{key: string, name: string, say: string, extraDice: string, condition: string, damageType: string, describe: string}}
+ */
+export function showtimeCombo(actor, partner) {
+    const ck = showtimeClassKey(actor, partner);
+    const special = CLASS_SHOWTIMES[ck];
+    if (special) {
+        return {
+            key: ck,
+            name: special.name,
+            say: special.say,
+            extraDice: special.extraDice,
+            condition: special.condition ?? '',
+            damageType: special.damageType ?? 'Force',
+            describe: `Final de vínculo 5: ambos golpean con ventaja y añaden +${special.extraDice} de daño${special.condition ? ` (${special.condition})` : ''}.`,
+        };
+    }
+    const base = pairCombo(
+        { id: actor?.id, name: actor?.name, role: actor?.role ?? roleOf(actor) },
+        { id: partner?.id, name: partner?.name, role: partner?.role ?? roleOf(partner) },
+    );
+    return {
+        key: base.key,
+        name: `${base.name} (Final)`,
+        say: base.say,
+        extraDice: '2d8',
+        condition: '',
+        damageType: 'Force',
+        describe: `Final de vínculo 5: ${base.describe} Añade +2d8 de daño sincronizado.`,
+    };
+}
+
+/**
+ * Si una pareja puede lanzar su Showtime ahora (Vínculo 5 y no usado hoy).
+ * @param {{actor: any, partner: any, heroId: string, usedShowtimes?: string[]}} input
+ * @returns {boolean}
+ */
+export function canUseShowtime({ actor, partner, heroId, usedShowtimes = [] }) {
+    if (!actor || !partner || String(actor.id) === String(partner.id)) return false;
+    if ((Number(actor.hp) || 0) <= 0 || (Number(partner.hp) || 0) <= 0) return false;
+    if (pairRank(actor, partner, heroId) < SHOWTIME_RANK) return false;
+    const pairKey = [String(actor.id), String(partner.id)].sort().join(':');
+    return !(Array.isArray(usedShowtimes) ? usedShowtimes : []).includes(pairKey);
+}
+
+/**
+ * Lista de Showtimes disponibles para quien tiene el turno.
+ * @param {{actorId?: string, actor?: any, fighters?: any[], enemies?: any[], heroId: string, usedShowtimes?: string[]}} input
+ * @returns {Array<{pairKey: string, partnerId: string, partnerName: string, enemyId: string, enemyName: string, showtime: ReturnType<typeof showtimeCombo>}>}
+ */
+export function showtimeOptions({ actorId = '', actor = null, fighters = [], enemies = [], heroId, usedShowtimes = [] }) {
+    const list = Array.isArray(fighters) ? fighters : [];
+    const me = actor ?? list.find(f => String(f.id) === String(actorId));
+    if (!me) return [];
+    const out = [];
+    const liveEnemies = (Array.isArray(enemies) ? enemies : []).filter(e => (Number(e?.hp) || 0) > 0);
+    for (const enemy of liveEnemies) {
+        if (!reaches(me, enemy)) continue;
+        for (const partner of list) {
+            if (!canUseShowtime({ actor: me, partner, heroId, usedShowtimes })) continue;
+            if (!reaches(partner, enemy)) continue;
+            const pairKey = [String(me.id), String(partner.id)].sort().join(':');
+            out.push({
+                pairKey,
+                partnerId: String(partner.id),
+                partnerName: String(partner.name),
+                enemyId: String(enemy.id),
+                enemyName: String(enemy.name),
+                showtime: showtimeCombo(me, partner),
+            });
+        }
+    }
+    return out;
+}

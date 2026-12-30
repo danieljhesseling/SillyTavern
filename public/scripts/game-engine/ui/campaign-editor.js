@@ -216,7 +216,7 @@ export async function openCampaignEditor({
         return options;
     };
 
-    const root = $('<div class="ce-root"></div>');
+    const root = $('<div class="ce-root gs-panel"></div>');
     const head = $('<div class="ce-head"></div>');
     const summary = $('<div class="ce-summary"></div>').text(describeModel(model));
     head.append(summary);
@@ -285,6 +285,122 @@ export async function openCampaignEditor({
             ));
             body.append(seed);
         }
+
+        // ---- S10: Configuración de mundo abierto/semiabierto ----
+        const openSection = $('<div class="ce-world-open"></div>');
+        openSection.append($('<h4 class="ce-subhead"></h4>').text('Modo de mundo y exploración'));
+        openSection.append(pick('Modo de campaña', String(model.world.mode || 'guiado'), [
+            ['guiado', 'Guiado (historia principal)'],
+            ['semiabierto', 'Semiabierto (libertad + historia)'],
+            ['abierto', 'Abierto (sandbox infinito)'],
+        ], v => { model.world.mode = v; }));
+        openSection.append(field('Imagen del mapa del mundo', String(model.world.mapImage || ''), v => { model.world.mapImage = v; }, {
+            placeholder: 'mundos/strahd/mapas/barovia.webp',
+            cls: 'ce-wide',
+        }));
+
+        // Regiones
+        openSection.append($('<h4 class="ce-subhead"></h4>').text('Regiones del mundo'));
+        if (!Array.isArray(model.world.regions)) model.world.regions = [];
+        for (const region of model.world.regions) {
+            const { card, inner } = foldedCard(
+                region.name || 'Nueva región',
+                `${region.biome || 'exterior'} · peligro ${region.danger} · nv. ${region.minLevel}-${region.maxLevel}`,
+                () => {
+                    model.world.regions = (model.world.regions ?? []).filter((/** @type {any} */ r) => r !== region);
+                    draw();
+                },
+                'ce-region',
+            );
+            const grid = $('<div class="ce-grid"></div>');
+            grid.append(field('Nombre', region.name, v => { region.name = v; }));
+            grid.append(field('Bioma', region.biome, v => { region.biome = v; }, { placeholder: 'bosque, pantano, exterior…' }));
+            grid.append(numberField('Peligro (0–3)', region.danger, v => { region.danger = Math.max(0, Math.min(3, v)); }, { min: 0 }));
+            grid.append(numberField('Nivel mín.', region.minLevel, v => { region.minLevel = Math.max(1, v); }, { min: 1 }));
+            grid.append(numberField('Nivel máx.', region.maxLevel, v => { region.maxLevel = Math.max(region.minLevel, v); }, { min: 1 }));
+            inner.append(grid);
+            inner.append(field('Descripción', region.description, v => { region.description = v; }, { area: true, cls: 'ce-wide' }));
+            openSection.append(card);
+        }
+        openSection.append($('<button class="menu_button ce-add-region" type="button"></button>')
+            .append('<i class="fa-solid fa-plus"></i>')
+            .append($('<span></span>').text(' Añadir región'))
+            .on('click', () => {
+                model.world.regions = model.world.regions ?? [];
+                const idx = model.world.regions.length + 1;
+                model.world.regions.push({
+                    id: `region_${idx}`,
+                    name: `Región ${idx}`,
+                    biome: 'exterior',
+                    danger: 1,
+                    minLevel: 1,
+                    maxLevel: 3,
+                    description: '',
+                    encounters: [],
+                });
+                draw();
+            }));
+
+        // Enemigo cazador
+        openSection.append($('<h4 class="ce-subhead"></h4>').text('Enemigo cazador (acecho en viajes)'));
+        if (!model.world.hunter || typeof model.world.hunter !== 'object') {
+            model.world.hunter = { enabled: false, name: '', title: '', enemyName: '', cadenceDays: 4, maxPressure: 6, regions: [], omens: [] };
+        }
+        const hunter = model.world.hunter;
+        const toggleLabel = $('<label class="ce-check-row"></label>');
+        const toggle = $('<input type="checkbox" />').prop('checked', Boolean(hunter.enabled));
+        toggle.on('change', () => {
+            hunter.enabled = toggle.prop('checked');
+            draw();
+        });
+        toggleLabel.append(toggle, $('<span></span>').text(' Activar enemigo cazador en este mundo'));
+        openSection.append(toggleLabel);
+        if (hunter.enabled) {
+            const hGrid = $('<div class="ce-grid"></div>');
+            hGrid.append(field('Nombre del cazador', hunter.name, v => { hunter.name = v; }, { placeholder: 'El Lobo Cenizo' }));
+            hGrid.append(field('Título', hunter.title, v => { hunter.title = v; }, { placeholder: 'Azote de los senderos' }));
+            const enemyOpts = /** @type {Array<[string, string]>} */ ([['', '— Sin asignar —'], ...bestiaryNames().map((/** @type {string} */ n) => /** @type {[string, string]} */ ([n, n]))]);
+            hGrid.append(pick('Criatura del bestiario', hunter.enemyName, enemyOpts, v => { hunter.enemyName = v; }));
+            hGrid.append(numberField('Cadencia (días)', hunter.cadenceDays, v => { hunter.cadenceDays = Math.max(1, v); }, { min: 1 }));
+            hGrid.append(numberField('Presión máx.', hunter.maxPressure, v => { hunter.maxPressure = Math.max(2, v); }, { min: 2 }));
+            openSection.append(hGrid);
+        }
+
+        // Sorteo del mundo (Tarokka / destino)
+        openSection.append($('<h4 class="ce-subhead"></h4>').text('Sorteo del mundo (cartas de destino / Tarokka)'));
+        if (!Array.isArray(model.world.draws)) model.world.draws = [];
+        for (const entry of model.world.draws) {
+            const count = Array.isArray(entry.options) ? entry.options.length : 0;
+            const { card, inner } = foldedCard(
+                entry.name || 'Lectura',
+                `${entry.deck || 'Destino'} · ${count} carta(s)`,
+                () => {
+                    model.world.draws = (model.world.draws ?? []).filter((/** @type {any} */ d) => d !== entry);
+                    draw();
+                },
+                'ce-draw',
+            );
+            inner.append(field('Nombre de lectura', entry.name, v => { entry.name = v; }));
+            inner.append(field('Baraja', entry.deck || '', v => { entry.deck = v; }, { placeholder: 'Tarokka / Destino' }));
+            openSection.append(card);
+        }
+        openSection.append($('<button class="menu_button ce-add-draw" type="button"></button>')
+            .append('<i class="fa-solid fa-plus"></i>')
+            .append($('<span></span>').text(' Añadir lectura rápida'))
+            .on('click', () => {
+                model.world.draws = model.world.draws ?? [];
+                const idx = model.world.draws.length + 1;
+                const firstPlace = model.locations[0]?.name || 'la comarca';
+                model.world.draws.push({
+                    id: `lectura_${idx}`,
+                    name: `Lectura ${idx}`,
+                    deck: 'Destino',
+                    options: [{ id: `carta_${idx}_1`, card: 'La Estrella', label: `Señala hacia ${firstPlace}.`, place: firstPlace }],
+                });
+                draw();
+            }));
+
+        body.append(openSection);
     }
 
     /**

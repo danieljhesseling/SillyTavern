@@ -30,7 +30,7 @@ const text = (value) => String(value ?? '').trim();
  * @typedef {Object} MapRow
  * @property {string} name
  * @property {'aqui'|'visitado'|'sin-visitar'} state
- * @property {Array<{to: string, days: number, known: boolean, closed: boolean, note: string}>} routes
+ * @property {Array<{to: string, days: number, known: boolean, closed: boolean, note: string, franjas?: number, kind?: string, danger?: number|null}>} routes
  * @property {string} note
  */
 
@@ -51,7 +51,7 @@ export function mapRows({ locations, here = '', visited = [], notes = {}, friend
     const seen = new Set([...(visited ?? []).map(text), text(here)].filter(Boolean));
     const all = (Array.isArray(locations) ? locations : []).filter(l => text(l?.name));
     // Los caminos valen para ir y volver: los de vuelta se añaden al otro extremo.
-    /** @type {Map<string, Array<{to: string, days: number, closed: boolean, note: string}>>} */
+    /** @type {Map<string, Array<{to: string, days: number, closed: boolean, note: string, franjas?: number, kind?: string, danger?: number|null}>>} */
     const edges = new Map(all.map(l => [text(l.name), []]));
     for (const location of all) {
         for (const route of routesOf(location, friendly, season, done)) {
@@ -61,12 +61,18 @@ export function mapRows({ locations, here = '', visited = [], notes = {}, friend
             // Un camino escrito en los dos sitios sale una vez: el escrito aquí manda sobre la
             // vuelta que se añadió desde el otro extremo.
             const mine = edges.get(text(location.name)) ?? [];
-            const edge = { to: route.to, days: route.days, closed: route.closed, note: route.note };
+            const edge = {
+                to: route.to, days: route.days, closed: route.closed, note: route.note,
+                franjas: route.franjas ?? 0, kind: route.kind ?? '', danger: route.danger ?? null,
+            };
             const at = mine.findIndex(e => e.to === route.to);
             if (at >= 0) mine[at] = edge;
             else mine.push(edge);
             if (!route.oneWay && edges.has(route.to) && !edges.get(route.to)?.some(e => e.to === text(location.name))) {
-                edges.get(route.to)?.push({ to: text(location.name), days: route.days, closed: route.closed, note: route.note });
+                edges.get(route.to)?.push({
+                    to: text(location.name), days: route.days, closed: route.closed, note: route.note,
+                    franjas: route.franjas ?? 0, kind: route.kind ?? '', danger: route.danger ?? null,
+                });
             }
         }
     }
@@ -87,13 +93,15 @@ export function mapRows({ locations, here = '', visited = [], notes = {}, friend
 /**
  * Cómo se dice un camino en el mapa: con días si se conoce, y sin destino si no.
  *
- * @param {{to: string, days: number, known: boolean, closed: boolean, note: string}} route
+ * @param {{to: string, days: number, known: boolean, closed: boolean, note: string, franjas?: number}} route
  * @returns {string}
  */
 export function describeRoute(route) {
     if (!route.known) return '→ un camino que no conocéis';
-    const days = `${route.days} ${route.days === 1 ? 'día' : 'días'}`;
-    return `→ ${route.to}, ${days}${route.closed ? ` (cerrado${route.note ? `: ${route.note}` : ''})` : ''}`;
+    const time = route.franjas && route.franjas > 0
+        ? `${route.franjas} ${route.franjas === 1 ? 'franja' : 'franjas'}`
+        : `${route.days} ${route.days === 1 ? 'día' : 'días'}`;
+    return `→ ${route.to}, ${time}${route.closed ? ` (cerrado${route.note ? `: ${route.note}` : ''})` : ''}`;
 }
 
 /**

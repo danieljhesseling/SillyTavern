@@ -38,6 +38,8 @@ import { describeMounts } from '../game-engine/world/mounts.js';
 import { describeSecrets } from '../game-engine/campaign/npc-secrets.js';
 import { dialogueJournal } from '../game-engine/campaign/dialogues.js';
 import { checkWorldDensity, gemRequest } from '../game-engine/campaign/world-density.js';
+import { analyzeRegionCurve } from '../game-engine/campaign/level-curve.js';
+import { unifiedChronicle } from '../game-engine/campaign/chronicle.js';
 import { makeShareCode } from '../game-engine/campaign/share-code.js';
 import { HUB_HEROES_KEY, restingUids } from '../game-engine/campaign/hub-heroes.js';
 import { previewOf, describePreview } from '../game-engine/campaign/world-preview.js';
@@ -165,7 +167,7 @@ export function keepSessionLog(next) {
 export async function openSessionLog() {
     const { getSession } = await import('../game-engine/ui/prompt-preview.js');
     const lines = describeSession(currentSessionLog(), Date.now(), getSession());
-    const body = $('<div class="sl-root"></div>');
+    const body = $('<div class="sl-root gs-panel"></div>');
     body.append($('<h3></h3>').text('Tu sesión'));
     for (const line of lines) body.append($('<p class="sl-line"></p>').text(line));
     // R1: y en qué modo se juega.
@@ -257,7 +259,7 @@ export function statsLines() {
 
 /** Idea 156: el glosario, en una ventana. */
 export function openGlossary() {
-    const body = $('<div class="gl-root"></div>');
+    const body = $('<div class="gl-root gs-panel"></div>');
     body.append($('<h3></h3>').text('Glosario'));
     for (const entry of GLOSSARY) {
         const row = $('<div class="gl-row"></div>');
@@ -297,7 +299,7 @@ function openHeroStory(member) {
         deeds: Array.isArray(chat_metadata?.[DEEDS_KEY]) ? chat_metadata[DEEDS_KEY] : [],
         memories: Array.isArray(chat_metadata?.[MEMORIES_KEY]) ? chat_metadata[MEMORIES_KEY] : [],
     });
-    const body = $('<div class="hs-root"></div>');
+    const body = $('<div class="hs-root gs-panel"></div>');
     body.append($('<h3></h3>').text(`La historia de ${member.name}${member.nickname ? ` «${member.nickname}»` : ''}`));
     if (lines.length === 0) body.append($('<div class="jr-item"></div>').text('Todavía no ha pasado nada que contar.'));
     for (const line of lines) body.append($('<div class="jr-item"></div>').text(line));
@@ -425,6 +427,16 @@ function openJournal() {
 function showJournalList(sections, told) {
     const body = $('<div class="jr-root gs-panel"></div>');
     body.append($('<h3 class="gs-popup-title"></h3>').text('Diario'));
+    const quick = $('<div class="jr-quick-bar"></div>')
+        .append(
+            $('<button type="button" class="menu_button jr-quick-btn"></button>')
+                .append('<i class="fa-solid fa-table-list"></i> Resumen de la semana')
+                .on('click', () => { void import('./time.js').then(m => m.openWeekTable()); }),
+            $('<button type="button" class="menu_button jr-quick-btn"></button>')
+                .append('<i class="fa-solid fa-dice-d20"></i> Historial de dados')
+                .on('click', () => openDiceHistory()),
+        );
+    body.append(quick);
     for (const section of sections) {
         body.append($('<div class="jr-title"></div>').text(section.title));
         for (const item of section.items) body.append($('<div class="jr-item"></div>').text(item));
@@ -534,6 +546,10 @@ export async function openWorkshop() {
     }
     const choice = await ui.openWorkshopMenu({ Popup, POPUP_TYPE });
     const art = readIllustrationSettings((() => { try { return JSON.parse(localStorage.getItem(ART_STORAGE) || '{}'); } catch { return {}; } })());
+    if (choice === 'world') {
+        await openCampaignBuilder();
+        return;
+    }
     if (choice === 'preview') {
         const data = await loadWorldInfo(worldName);
         const preview = previewOf({ ...(data?.metadata ?? {}), plot: chat_metadata[PLOT_KEY] ?? data?.metadata?.plot });
@@ -675,7 +691,7 @@ export async function shareWorld() {
         toastr.info('Este mundo no tiene semilla: no se puede compartir con un código.', 'Compartir');
         return;
     }
-    const body = $('<div class="sw-root"></div>');
+    const body = $('<div class="sw-root gs-panel"></div>');
     body.append($('<h3></h3>').text('Compartir este mundo'));
     body.append($('<p></p>').text('Quien escriba este código en la semilla del taller juega el mismo mundo. Lo que se cambie a mano en el taller no viaja en él.'));
     const box = $('<input type="text" class="text_pole sw-code" readonly>').val(code);
@@ -824,7 +840,7 @@ export async function openHowToPlay() {
         // J15.4: sin conexión, cada cosa con su botón y no con su comando.
         offline: offlineGame(),
     });
-    const body = $('<div class="jr-root hp-root"></div>');
+    const body = $('<div class="jr-root hp-root gs-panel"></div>');
     body.append($('<h3></h3>').text('Cómo se juega'));
     for (const section of sections) {
         body.append($('<div class="jr-title"></div>').attr('data-help', section.id).text(section.title));
@@ -1083,7 +1099,7 @@ export async function exportCampaignPack() {
 export function openHallOfFame() {
     // J14.10: con el romance apagado, las parejas no salen.
     const hall = hallShown(/** @type {any} */ (extension_settings).partyHall);
-    const body = $('<div class="jr-root hall-root"></div>');
+    const body = $('<div class="jr-root hall-root gs-panel"></div>');
     body.append($('<h3></h3>').text('Salón de la fama'));
     // J3.9: arriba, las campañas terminadas; J14.10, las parejas; debajo, los caídos.
     const done = hall.filter(entry => entry.kind === 'campaign');
@@ -1146,8 +1162,10 @@ export async function checkCurrentWorld() {
         contracts: data.metadata?.writtenContracts ?? [],
         rumors: data.metadata?.rumors ?? [],
     });
-    const body = $('<div class="jr-root wd-root"></div>');
+    const curve = analyzeRegionCurve({ ...pack, regions: data.metadata?.regions ?? [] });
+    const body = $('<div class="jr-root wd-root gs-panel"></div>');
     body.append($('<h3></h3>').text(`¿Llega al listón? ${report.ok ? 'Sí' : `${report.errors.length} cosa(s) por arreglar`}`));
+    if (curve.regions.length > 0) body.append($('<div class="jr-item wd-count"></div>').text(curve.summary));
     for (const line of report.counts) body.append($('<div class="jr-item wd-count"></div>').text(line));
     if (report.errors.length > 0) body.append($('<div class="jr-title"></div>').text('Por arreglar'));
     for (const line of report.errors.slice(0, 20)) body.append($('<div class="jr-item wd-error"></div>').text(line));
@@ -1165,6 +1183,24 @@ export async function checkCurrentWorld() {
         toastr.success('El encargo está copiado: pégalo en el Gem.', 'Copiado');
     }
     return report.ok ? 'llega' : `${report.errors.length} por arreglar`;
+}
+
+/**
+ * T8: devuelve la crónica unificada de la partida actual (chat relevante, hechos, secretos,
+ * cambios de localización, cartas sorteadas y cazador).
+ *
+ * @param {number} [limit]
+ */
+export function unifiedChronicleNow(limit = 40) {
+    return unifiedChronicle({
+        chat: Array.isArray(/** @type {any} */ (globalThis).SillyTavern?.getContext?.()?.chat) ? /** @type {any} */ (globalThis).SillyTavern.getContext().chat : [],
+        deeds: Array.isArray(chat_metadata?.deeds) ? chat_metadata.deeds : [],
+        secrets: chat_metadata?.npcSecrets ?? null,
+        locationStates: chat_metadata?.locationStates ?? null,
+        worldDraws: chat_metadata?.worldDraws ?? null,
+        hunterState: chat_metadata?.hunterState ?? null,
+        limit,
+    });
 }
 
 /**

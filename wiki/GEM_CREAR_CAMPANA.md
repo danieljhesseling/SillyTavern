@@ -2,7 +2,7 @@
 title: Instrucciones para el Gem — el paquete de una campaña
 tags: [gem, gemini, campanas, importar, contrato, seeding]
 created: 2026-09-22
-updated: 2026-10-04
+updated: 2026-12-27
 author: generado por tools/gem-instructions.mjs
 ---
 
@@ -23,7 +23,7 @@ author: generado por tools/gem-instructions.mjs
 | Qué | Dónde va | Tamaño |
 | :--- | :--- | :--- |
 | **Las instrucciones cortas** (la sección 3 de este documento) | En la caja **Instrucciones** del Gem, enteras | 20 mil caracteres |
-| **El anexo**: `wiki/GEM_CREAR_CAMPANA_ANEXO.md` | Se sube **tal cual** como archivo de conocimiento del Gem | 175 mil caracteres |
+| **El anexo**: `wiki/GEM_CREAR_CAMPANA_ANEXO.md` | Se sube **tal cual** como archivo de conocimiento del Gem | 192 mil caracteres |
 
 Las instrucciones cortas dicen quién es el Gem, cómo trabaja, **cómo se escribe hoy** (las reglas de
 las conversaciones, las presentaciones, el grupo de 4, las facciones, los plazos y el aspecto, cada una
@@ -153,13 +153,13 @@ Estas reglas mandan sobre cualquier costumbre tuya. Cada una con un ejemplo de c
 Con asterisco, lo obligatorio. El esquema entero, con lo que significa cada campo, está en el anexo.
 
 - El paquete: `version`* (1) y las secciones.
-- `world`: `name`*, `genre`, `synopsis`*, `season`, `levels`, `journey`, `factions`, `loreEntries`
-- `locations`: `name`*, `type`, `description`, `region`, `factionName`, `hidden`, `routes`, `places`, `sights`, `treasure`
+- `world`: `name`*, `genre`, `synopsis`*, `season`, `mode`, `map`, `regions`, `draws`, `hunter`, `levels`, `journey`, `factions`, `loreEntries`
+- `locations`: `name`*, `type`, `description`, `region`, `factionName`, `hidden`, `routes`, `states`, `places`, `sights`, `treasure`
 - `confidants`: `name`*, `description`, `id`, `gender`, `className`, `aspecto`, `arcana`, `initialBondPoints`, `arrivals`, `scenes`, `romance`, `misionPersonal`
 - `npcs`: `name`*, `where`*, `trade`, `id`, `gender`, `stranger`, `famous`, `wants`, `knows`, `secret`, `voice`, `aspecto`, `service`
 - `bestiary`: `name`*, `hp`*, `armorClass`*, `cr`*, `profile`*, `attackRangeFeet`, `resistances`, `immunities`, `vulnerabilities`, `regeneration`, `perception`, `seasons`, `domable`, `abilities`, `description`, `aspecto`
 - `items`: `name`*, `type`, `rarity`, `weight`, `damageDice`, `damageType`, `slot`, `description`, `boundTo`
-- `boards`: `id`*, `name`*, `locationName`, `map`, `partyStart`, `enemies`, `waves`, `light`, `ward`, `image`, `grid`, `zones`, `elevation`, `avoid`, `parley`, `traps`
+- `boards`: `id`*, `name`*, `locationName`, `map`, `partyStart`, `enemies`, `waves`, `light`, `ward`, `image`, `grid`, `zones`, `elevation`, `avoid`, `parley`, `traps`, `floors`, `rules`
 - `quests`: `id`*, `name`*, `act`, `description`, `boardId`, `locationName`, `enemies`, `levels`, `objectives`*
 - `heroes`: `name`*, `race`*, `className`*, `gender`, `background`, `about`*, `aspecto`, `pitch`*, `spells`, `pet`
 - `dialogues` (una charla por objeto): `id`*, `speaker`*, `title`, `start`, `when`, `nodes`*

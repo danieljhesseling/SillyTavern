@@ -51,6 +51,15 @@ import { campaignDay } from './time.js';
 import { postCombatNarration } from './narration.js';
 import { humanHello } from './greetings.js';
 import { setPhraseBank } from '../game-engine/campaign/human-lines.js';
+import { setSubclassCatalog } from '../game-engine/rules/subclasses.js';
+import { setFeatCatalog } from '../game-engine/rules/feats.js';
+import { setLegendaryCatalog } from '../game-engine/rules/evolving-relics.js';
+import { readWorldMode, setActiveWorldMode } from '../game-engine/campaign/world-mode.js';
+import { readRegions } from '../game-engine/world/regions.js';
+import { applyLocationState } from '../game-engine/world/location-states.js';
+import { normalizeDraws, rollWorldDraws, readWorldDraws } from '../game-engine/world/world-draws.js';
+import { normalizeHunter } from '../game-engine/world/hunter.js';
+import { LOCATION_STATES_KEY, WORLD_DRAWS_KEY } from './keys.js';
 
 export function saveCurrentLocation() {
     if (chat_metadata) {
@@ -100,6 +109,21 @@ export let lastWorldSeason = '';
 /** R5: el género del mundo, para ofrecer la mascota que le pega. */
 export let lastWorldGenre = '';
 
+/** S0.2: el modo efectivo de la campaña abierta (`guiado`, `semiabierto` o `abierto`). */
+export let lastWorldMode = 'guiado';
+
+/** S1.1: las regiones de la campaña abierta (con nivel, peligro y encuentros). */
+export let lastWorldRegions = [];
+
+/** S1.4: ruta de la imagen de fondo del mapa del mundo, si la campaña tiene una. */
+export let lastWorldMapImage = '';
+
+/** S6: lecturas de sorteo del mundo (`world.draws[]`). */
+export let lastWorldDraws = [];
+
+/** S7: enemigo cazador de la campaña (`world.hunter`). */
+export let lastWorldHunter = null;
+
 /**
  * J4 de ROADMAP_SIN_CONEXION: si este mundo es un gremio, lo guardado de él; si es una campaña
  * empezada desde uno, de cuál. Las dos cosas hacen que la partida sea sin conexión.
@@ -110,6 +134,9 @@ export let lastHub = null;
 
 /** @type {string} */
 export let lastHubHome = '';
+
+/** Si el mundo actual está marcado como modo sin IA (offlineOnly), aunque no salga del gremio. @type {boolean} */
+export let lastWorldOffline = false;
 
 /**
  * J4.6: para qué nivel es la campaña del tablón y en qué acto va cada tablero. Nulo fuera
@@ -170,11 +197,18 @@ export async function reloadWorldFactions() {
         setCurrentWorldFactions([]);
         lastHub = null;
         lastHubHome = '';
+        lastWorldOffline = false;
         lastGuildMemory = null;
         lastLevelPlan = null;
         lastDialogues = [];
         lastCampaignSucesos = [];
         lastPack = '';
+        lastWorldMode = 'guiado';
+        setActiveWorldMode('guiado');
+        lastWorldRegions = [];
+        lastWorldMapImage = '';
+        lastWorldDraws = [];
+        lastWorldHunter = null;
         lastCompanionStories = readCompanionStories(null);
         return currentWorldFactions;
     }
@@ -184,6 +218,7 @@ export async function reloadWorldFactions() {
         // J4: el gremio y sus campañas.
         lastHub = isHubWorld(data?.metadata) ? readHub(data.metadata.hub) : null;
         lastHubHome = hubHomeOf(data?.metadata);
+        lastWorldOffline = Boolean(data?.metadata?.offlineOnly);
         // J11.4: y lo que el gremio recuerda, para cómo os recibe.
         lastGuildMemory = lastHub ? (data?.metadata?.[GUILD_MEMORY_KEY] ?? null) : null;
         setCurrentWorldFactions(readFactions(data?.metadata?.factions));
@@ -202,6 +237,15 @@ export async function reloadWorldFactions() {
         lastCompanionStories = readCompanionStories(data?.metadata?.[STORIES_KEY]);
         lastWorldSeason = readSeason(data?.metadata?.season);
         lastWorldGenre = String(data?.metadata?.genre ?? '');
+        lastWorldMode = readWorldMode(data?.metadata);
+        setActiveWorldMode(lastWorldMode);
+        lastWorldRegions = readRegions(data?.metadata?.regions, data?.metadata?.locationMaps);
+        lastWorldMapImage = String(data?.metadata?.worldMapImage ?? '');
+        lastWorldDraws = normalizeDraws(data?.metadata?.worldDraws);
+        lastWorldHunter = normalizeHunter(data?.metadata?.hunter);
+        if (lastWorldDraws.length > 0 && chat_metadata && !readWorldDraws(chat_metadata[WORLD_DRAWS_KEY])) {
+            chat_metadata[WORLD_DRAWS_KEY] = rollWorldDraws({ draws: lastWorldDraws, seed: seedOfWorld(data?.metadata) });
+        }
         lastWorldNpcs = Object.values(data?.entries ?? {})
             .filter((/** @type {any} */ e) => e?.dndData?.entityType === 'npc')
             .map((/** @type {any} */ e) => ({
@@ -244,6 +288,12 @@ export async function reloadWorldFactions() {
         console.error('[party] no se pudieron leer las facciones', error);
         setCurrentWorldFactions([]);
         lastLevelPlan = null;
+        lastWorldMode = 'guiado';
+        setActiveWorldMode('guiado');
+        lastWorldRegions = [];
+        lastWorldMapImage = '';
+        lastWorldDraws = [];
+        lastWorldHunter = null;
     }
     return currentWorldFactions;
 }
@@ -391,7 +441,8 @@ export let lastConfidantEntries = {};
 
 /** @returns {any|null} La localidad donde esta el grupo. */
 export function hereLocation() {
-    return getCurrentWorldLocationMaps().find((/** @type {any} */ l) => l?.name === currentLocationName) ?? null;
+    const raw = getCurrentWorldLocationMaps().find((/** @type {any} */ l) => l?.name === currentLocationName) ?? null;
+    return raw ? applyLocationState(raw, chat_metadata?.[LOCATION_STATES_KEY]) : null;
 }
 
 // ---------------------------------------------------------------------------------------
@@ -421,7 +472,8 @@ export function gateContext() {
  * @returns {any[]}
  */
 export function travelLocations() {
-    return gateRoutes(getCurrentWorldLocationMaps(), gateContext());
+    const stated = getCurrentWorldLocationMaps().map((/** @type {any} */ l) => applyLocationState(l, chat_metadata?.[LOCATION_STATES_KEY]));
+    return gateRoutes(stated, gateContext());
 }
 
 /**
@@ -522,6 +574,10 @@ void getCompendium().then(({ compendium }) => {
     lastCompendium = compendium;
     // J13.8: las frases de la gente (seguir una charla, cómo te mira, el saludo), para el motor.
     if (compendium?.has?.('frases')) setPhraseBank(compendium.find('frases', {}));
+    // Oleada 1 (M1.1 y M2.1): subclases y dotes reales.
+    if (compendium?.has?.('subclases')) setSubclassCatalog(compendium.find('subclases', {}));
+    if (compendium?.has?.('dotes')) setFeatCatalog(compendium.find('dotes', {}));
+    if (compendium?.has?.('objetos-legendarios')) setLegendaryCatalog(compendium.find('objetos-legendarios', {}));
     const causes = causesOf(compendium);
     if (causes.length > 0) console.log(`[compendio] heridas por causa: ${causes.join(', ')}`);
 });

@@ -2097,12 +2097,91 @@ async function startUnstartedWorld(worldName) {
 }
 
 /**
+ * G4: Asistente «Mundo abierto nuevo» — genera una campaña sandbox completa (0 tokens)
+ * y la importa por la misma puerta única que los paquetes de campaña.
+ */
+export async function startOpenWorldCreator() {
+    if (wizardRunning) return;
+    wizardRunning = true;
+    try {
+        const [{ openOpenWorldCreator }, { generateOpenWorld }] = await Promise.all([
+            import('./game-engine/ui/open-world-creator.js'),
+            import('./game-engine/world-builder/open-world-generator.js'),
+        ]);
+        const choice = await openOpenWorldCreator({
+            Popup,
+            POPUP_TYPE,
+            existingWorldNames: Array.isArray(world_names) ? world_names : [],
+        });
+        if (!choice) return;
+
+        const compendium = await freshCompendium().catch(() => null);
+        const { pack, summary } = generateOpenWorld({
+            name: choice.name,
+            archetype: choice.archetype,
+            size: choice.size,
+            seed: choice.seed,
+            hero: choice.heroBackground ? { name: 'Viajero', background: choice.heroBackground } : null,
+            compendium,
+        });
+
+        const created = await createCampaign({
+            answers: {
+                templateId: 'imported',
+                worldName: pack.world.name,
+                genre: pack.world.genre,
+                description: pack.world.synopsis,
+                seed: summary.seed,
+                party: [],
+                importedPack: pack,
+            },
+            createWorld: (name) => createNewWorldInfo(name, { interactive: false }),
+            loadWorld: loadWorldInfo,
+            saveWorld: (name, data) => saveWorldInfo(name, data, true),
+            createEntry: createWorldInfoEntry,
+        });
+
+        const narratorAvatar = await hubNarrator(HUB_NARRATOR, {
+            worldName: created.worldName,
+            genre: String(pack.world?.genre ?? ''),
+            synopsis: String(pack.world?.synopsis ?? ''),
+        });
+        await updateWorld(created.worldName, meta => {
+            meta.offlineOnly = true;
+            if (narratorAvatar) meta.narratorAvatar = narratorAvatar;
+        });
+
+        toastr.success(
+            `${summary.locations} sitios · ${summary.regions} regiones · Cazador: ${summary.hunter}`,
+            `Mundo abierto «${summary.name}» creado`,
+            { timeOut: 7000 },
+        );
+        const opened = await openCampaignChat({ ...created, verb: 'creado', narratorAvatar });
+        if (!opened) return;
+        await applyCampaignRuleset(created.worldName).catch(error => console.error('[mundo-abierto] reglas', error));
+        const hero = await createStartingHero(created.worldName);
+        if (hero) giveStartingPurse(HUB_START_GOLD);
+        await beginCampaignPlot(hero || '');
+    } catch (error) {
+        console.error('[campaigns] open world creator failed', error);
+        toastr.error(String(error?.message || error), 'No se pudo crear el mundo abierto');
+    } finally {
+        wizardRunning = false;
+    }
+}
+
+/**
  * Initializes campaign delegated event handlers.
  */
 export function initCampaigns() {
     $(document).on('click', '#cw-new-campaign', async function (e) {
         e.stopPropagation();
         await startCampaignWizard();
+    });
+
+    $(document).on('click', '#cw-new-open-world', async function (e) {
+        e.stopPropagation();
+        await startOpenWorldCreator();
     });
 
     // J4: jugar sin conexión, una partida nueva.
@@ -2375,7 +2454,7 @@ function clearOnNextPopup(toasts, ms = 10000) {
  *   este mismo gremio sería él otra vez), y ocupa el sitio del que iba con el grupo.
  * @returns {Promise<string>}
  */
-async function createStartingHero(worldName, { another = false } = {}) {
+export async function createStartingHero(worldName, { another = false } = {}) {
     const data = await loadWorldInfo(worldName);
     if (!data) return '';
 

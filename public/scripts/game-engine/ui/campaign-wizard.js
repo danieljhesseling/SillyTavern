@@ -59,7 +59,7 @@ export async function askWizard({ Popup, POPUP_TYPE, existingWorldNames = [], ge
     /** El resultado del segundo botón. Los propios empiezan en 2; 0 y 1 ya están cogidos. */
     const WRITE_WORLD = 2;
 
-    const root = $('<div class="cw-root"></div>');
+    const root = $('<div class="cw-root gs-panel"></div>');
 
     root.append(`
         <div class="cw-head">
@@ -780,17 +780,26 @@ export async function createCampaign({
  */
 export function buildNewCampaignCta(hasCampaigns) {
     if (hasCampaigns) {
-        return '<button id="cw-new-campaign" class="menu_button cw-cta-inline">'
-            + '<i class="fa-solid fa-plus"></i> Nueva campaña</button>';
+        return '<div class="cw-cta-row">'
+            + '<button id="cw-new-campaign" class="menu_button cw-cta-inline">'
+            + '<i class="fa-solid fa-plus"></i> Nueva campaña</button>'
+            + '<button id="cw-new-open-world" class="menu_button cw-cta-inline cw-cta-open-world">'
+            + '<i class="fa-solid fa-compass"></i> Mundo abierto nuevo</button>'
+            + '</div>';
     }
 
     return `
         <div class="campaigns-empty">
             <i class="fa-solid fa-dungeon fa-3x"></i>
-            <p>Todavía no hay campañas. Crea una en tres pasos y empieza a jugar.</p>
-            <button id="cw-new-campaign" class="menu_button cw-cta">
-                <i class="fa-solid fa-plus"></i> Nueva campaña
-            </button>
+            <p>Todavía no hay campañas. Crea una en tres pasos o abre un mundo sandbox infinito.</p>
+            <div class="cw-cta-row">
+                <button id="cw-new-campaign" class="menu_button cw-cta">
+                    <i class="fa-solid fa-plus"></i> Nueva campaña
+                </button>
+                <button id="cw-new-open-world" class="menu_button cw-cta cw-cta-open-world">
+                    <i class="fa-solid fa-compass"></i> Mundo abierto nuevo
+                </button>
+            </div>
         </div>`;
 }
 

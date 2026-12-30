@@ -1,0 +1,242 @@
+{
+  "locations": [
+    {
+      "name": "La Cascada del Tser",
+      "type": "wilderness",
+      "hidden": true,
+      "region": "Río Ivlis",
+      "biome": "bosque",
+      "description": "propio: Un salto de agua helada entre rocas negras, río abajo del estanque de los vistani. Detrás de la cortina de agua hay una cueva seca con restos de fuego.",
+      "sights": [
+        {
+          "verbo": "examinar",
+          "text": "propio: la cueva de detrás del agua",
+          "skill": "investigation",
+          "found": "propio: Hay un catre de hojas, libros hinchados por la humedad y una varita partida en dos. Alguien vive aquí desde hace tiempo."
+        },
+        {
+          "verbo": "mirar",
+          "text": "propio: las rocas del fondo del salto",
+          "skill": "perception",
+          "found": "propio: Entre las rocas hay jirones de tela buena, de túnica de mago, enganchados hace mucho."
+        }
+      ],
+      "routes": [
+        {
+          "to": "Campamento del Estanque Tser",
+          "days": 1,
+          "franjas": 1,
+          "kind": "sendero"
+        }
+      ],
+      "map": {
+        "x": 63,
+        "y": 44
+      }
+    },
+    {
+      "name": "Campamento del Estanque Tser",
+      "sights": [
+        {
+          "verbo": "mirar",
+          "text": "propio: los carros pintados",
+          "skill": "perception",
+          "found": "propio: Uno tiene candado y huele a vino caro. Los vistani de aquí comen mejor que nadie en el valle."
+        },
+        {
+          "verbo": "mirar",
+          "text": "propio: cómo miran los vistani la tienda de la adivina",
+          "skill": "insight",
+          "found": "propio: Nadie entra sin que Madam Eva lo llame. Los suyos le tienen más miedo que cariño."
+        }
+      ],
+      "biome": "bosque",
+      "services": [
+        "tienda"
+      ],
+      "routes": [
+        {
+          "to": "Ciudad de Vallaki",
+          "days": 1,
+          "kind": "camino"
+        },
+        {
+          "to": "La Cascada del Tser",
+          "days": 1,
+          "opensWith": [
+            {
+              "standing": "los-vistani",
+              "min": 1
+            },
+            {
+              "fame": 2,
+              "at": "Campamento del Estanque Tser"
+            }
+          ],
+          "gateNote": "propio: El sendero de la cascada pasa entre los carros vistani, y a los extraños no los dejan seguir",
+          "franjas": 1,
+          "kind": "sendero"
+        }
+      ],
+      "map": {
+        "x": 68,
+        "y": 58
+      }
+    }
+  ],
+  "boards": [
+    {
+      "id": "tienda_madam_eva",
+      "map": [
+        "####################",
+        "#bbb....www.....bbb#",
+        "#bb....wwwww......b#",
+        "#b......www...C....#",
+        "#...C..........C...#",
+        "#.....####o###.....#",
+        "#.....#......#.....#",
+        "#..C..#..k...#..C..#",
+        "#.....########.....#",
+        "#b.................#",
+        "#bb.....c....c...bb#",
+        "####################"
+      ],
+      "partyStart": [
+        {
+          "x": 9,
+          "y": 9
+        },
+        {
+          "x": 10,
+          "y": 9
+        },
+        {
+          "x": 11,
+          "y": 9
+        },
+        {
+          "x": 10,
+          "y": 10
+        }
+      ],
+      "enemies": [
+        {
+          "name": "Lobo Terrible",
+          "x": 4,
+          "y": 1
+        },
+        {
+          "name": "Lobo gris",
+          "x": 15,
+          "y": 2
+        },
+        {
+          "name": "Lobo gris",
+          "x": 17,
+          "y": 4
+        }
+      ],
+      "avoid": [
+        {
+          "kind": "hablar",
+          "text": "propio: Tirarles la carne del zurrón lejos del camino",
+          "skill": "survival",
+          "dc": 13,
+          "success": {
+            "who": "{companero}",
+            "text": "propio: ¡Van a por la carne! El grande duda… gruñe… y los sigue entre los árboles."
+          },
+          "failure": {
+            "who": "{companero}",
+            "text": "propio: El grande ni mira la carne. Nos mira a la garganta."
+          }
+        },
+        {
+          "kind": "esconderse",
+          "text": "propio: Seguir el arroyo, con el agua tapando vuestro olor",
+          "dc": 13
+        }
+      ]
+    }
+  ],
+  "npcs": [
+    {
+      "id": "stanimir",
+      "name": "Stanimir",
+      "trade": "Viejo vistani",
+      "where": "Campamento del Estanque Tser",
+      "wants": "Llevar forasteros ante Madam Eva, como le mandaron.",
+      "knows": "La historia de un príncipe herido al que los vistani curaron hace siglos, y en qué se convirtió.",
+      "secret": "Sabe hacer que el fuego cambie de color y cuente historias con sombras.",
+      "voice": "Cuenta todo como un cuento. Bebe vino entre frase y frase.",
+      "service": "tienda",
+      "aspecto": "propio: Hombre de unos setenta, de piel morena, con barba gris larga, bigote retorcido, pañuelo morado en la cabeza y un aro de oro en la oreja. Chaqueta verde con botones rojos sobre camisa amarilla; levanta una copa de vino tinto."
+    },
+    {
+      "id": "luvash",
+      "name": "Luvash",
+      "trade": "Jefe vistani",
+      "where": "Campamento del Estanque Tser",
+      "wants": "Encontrar a su hija Arabelle, que lleva un día desaparecida.",
+      "knows": "Que su hermano Arrigal trabaja para el conde y le lleva recados al castillo.",
+      "secret": "Está tan borracho que no se acuerda de cuándo vio a su hija por última vez.",
+      "voice": "Grita. Da golpes en la mesa. Llora cuando nombra a la niña.",
+      "service": "",
+      "aspecto": "propio: Hombre de unos cincuenta, corpulento, con el pelo negro en coleta, barba negra larga y los ojos rojos de llorar. Chaleco granate bordado en oro sobre camisa beige y cadenas de oro al cuello; una botella de vino en la mano."
+    },
+    {
+      "id": "ermitano-cascada",
+      "name": "El ermitaño de la cascada",
+      "trade": "propio: Mago que ha perdido la memoria",
+      "where": "La Cascada del Tser",
+      "wants": "propio: Recordar su nombre. Lo tiene en la punta de la lengua desde hace un año.",
+      "knows": "propio: Cómo es el castillo por dentro: estuvo allí y peleó con el conde, aunque no recuerda cómo acabó.",
+      "secret": "propio: Recuerda mucho más de lo que dice. Se hace el loco para que los murciélagos del conde dejen de buscarle.",
+      "voice": "propio: Habla solo y a trozos, y de pronto suelta algo muy sensato.",
+      "service": "",
+      "aspecto": "propio: Anciano de unos ochenta, con el pelo y la barba blancos, largos y alborotados. Túnica azul con capucha y faja marrón con una piedra azul; un bastón de madera torcido."
+    }
+  ],
+  "rumors": [
+    {
+      "id": "r-el-mago-de-la-cascada",
+      "by": "Stanimir",
+      "where": "Campamento del Estanque Tser",
+      "text": "Hace un año vino un mago a echar al conde. Pelearon en el castillo y el conde lo tiró por la cascada. Nadie encontró el cuerpo.",
+      "truth": "si",
+      "leadsTo": "La Cascada del Tser"
+    },
+    {
+      "id": "r-las-pociones-de-la-niebla",
+      "by": "Stanimir",
+      "where": "Campamento del Estanque Tser",
+      "text": "Tenemos pociones que dejan cruzar la niebla sin ahogarse. Caras, eso sí.",
+      "truth": "no",
+      "leadsTo": ""
+    },
+    {
+      "id": "r-el-molino",
+      "by": "Luvash",
+      "where": "Campamento del Estanque Tser",
+      "text": "Hay un molino viejo en el camino de Vallaki. No os paréis allí. No lo diré dos veces.",
+      "truth": "si",
+      "leadsTo": "Viejo Mascahuesos"
+    },
+    {
+      "id": "r-la-hija-de-luvash",
+      "by": "Luvash",
+      "where": "Campamento del Estanque Tser",
+      "text": "Mi hija lleva un día sin aparecer. Alguien la vio cerca del lago de Vallaki, con un pescador borracho.",
+      "truth": "si",
+      "leadsTo": "Ciudad de Vallaki"
+    },
+    {
+      "id": "r-donde-duerme-el-conde",
+      "by": "El ermitaño de la cascada",
+      "where": "La Cascada del Tser",
+      "text": "propio: El conde no duerme en una cama. Duerme abajo del todo, entre los muertos de su familia, y hay que bajar mucho para encontrarlo.",
+      "truth": "si",
+      "leadsTo": ""
+    }
+  ]
+}

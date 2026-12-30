@@ -27,6 +27,7 @@ const text = (value) => String(value ?? '').trim();
  * `hubChips` (party/hub.js) cuando ya se ha pasado la prueba, junto a las de siempre.
  */
 export const HALL_CHIPS = [
+    { id: 'hub-notice-board', label: 'Tablón de anuncios', icon: 'fa-thumbtack', command: '' },
     { id: 'hub-errands', label: 'Encargos del tablón', icon: 'fa-clipboard-list', command: '/encargos-gremio' },
     { id: 'hub-heroes', label: 'Tus personajes', icon: 'fa-users', command: '/personajes' },
     { id: 'hub-chest', label: 'El cofre', icon: 'fa-box-archive', command: '/cofre' },
@@ -36,13 +37,17 @@ export const HALL_CHIPS = [
     { id: 'hub-formation', label: 'Formación y papeles', icon: 'fa-people-line', command: '' },
     // E5.2 y E5.3: quién está para salir, quién descansa en casa y a quién mandar a un encargo.
     { id: 'hub-rest', label: 'Quién está para salir', icon: 'fa-bed-pulse', command: '' },
+    // M8: Torre del Abismo, contratos de caza élite y New Game+.
+    { id: 'hub-endgame', label: 'Abismo, Caza y Legado', icon: 'fa-dragon', command: '' },
+    // SK6.3: Panel AAA táctil de 4 Órdenes (SK3), Hogar Hearthfire (SK5.2–5.3) y Maestrías (SK5.1).
+    { id: 'hub-orders-home', label: 'Órdenes, Hogar y Maestrías', icon: 'fa-landmark', command: '' },
 ];
 
 /** Las partes de la sala, en orden, con las fichas que van en cada una. */
 export const HALL_SECTIONS = [
-    { id: 'tablon', title: 'El tablón', chips: ['hub-skip', 'hub-board', 'hub-errands'] },
+    { id: 'tablon', title: 'El tablón', chips: ['hub-skip', 'hub-notice-board', 'hub-board', 'hub-errands', 'hub-endgame'] },
     { id: 'gente', title: 'Tu gente', chips: ['hub-heroes', 'hub-rest', 'hub-hire', 'hub-formation', 'hub-retire'] },
-    { id: 'casa', title: 'La casa', chips: ['hub-chest', 'hub-train', 'hub-house', 'hub-sleep'] },
+    { id: 'casa', title: 'La casa', chips: ['hub-chest', 'hub-train', 'hub-house', 'hub-orders-home', 'hub-sleep'] },
     { id: 'memoria', title: 'La memoria del gremio', chips: ['hub-hall', 'hub-memory'] },
 ];
 
@@ -54,6 +59,7 @@ export const HALL_SECTIONS = [
  * @property {{ready: string[], can: boolean, why: string}} [training]
  * @property {{built: number, total: number}} [house]
  * @property {{offers: number, taken: string}} [errands]
+ * @property {{line: string}} [noticeBoard]
  * @property {{resting: number}} [heroes]
  * @property {{line: string}} [rest] E5.2: quién está herido, cansado o fuera.
  * @property {{open: number, locked: number, inProgress: Array<{id: string, name: string}>}} [campaigns]
@@ -98,6 +104,9 @@ export function hallDetail(id, hall) {
                 c.locked > 0 ? count(c.locked, 'cerrada hasta subir de rango', 'cerradas hasta subir de rango') : '',
             ].filter(Boolean).join(' · ');
         }
+        case 'hub-notice-board': {
+            return hall.noticeBoard?.line ?? 'Encargos por rango (F → S) del Overworld y las localidades';
+        }
         case 'hub-errands': {
             const e = hall.errands;
             if (!e) return '';
@@ -138,6 +147,10 @@ export function hallDetail(id, hall) {
         // J3.3: las camas de la casa no se pagan; dormir en ellas guarda la partida (J15.2).
         case 'hub-sleep':
             return 'Sin pagar: se cura, amanece y se guarda la partida';
+        case 'hub-endgame':
+            return 'Torre del Abismo, contratos de caza élite y New Game+';
+        case 'hub-orders-home':
+            return '4 Órdenes ingresables, Hogar Hearthfire, Alquimia y 6 Maestrías';
         default:
             return '';
     }

@@ -22,6 +22,11 @@ import { getCompendium } from '../game-engine/compendio/browser.js';
 import { derive } from '../game-engine/campaign/seed.js';
 import { rollDice, rollDiceDetailed } from './combat-rules.js';
 import { playCue } from '../game-engine/ui/shell/action-sounds.js';
+import { resolveSoundCue, playSynthCue } from '../game-engine/ui/sound-bank.js';
+import { createAudioDirector, resolveAudioScene, playUiSfx } from '../game-engine/ui/audio-director.js';
+import {
+    normalizeAiBudget, recordAiSpend, arbitrateFreeAction, buildConstrainedNarrationPrompt, mergeAssistedFlavor,
+} from '../game-engine/campaign/ai-mixed-mode.js';
 import { loadAudioSettings } from '../game-engine/ui/shell/scene-audio.js';
 import { speakerOf, initialsOf, hueOf } from '../game-engine/ui/shell/speakers.js';
 import { readFaceChoice, faceHue } from '../game-engine/campaign/face-choice.js';
@@ -77,7 +82,7 @@ import {
 import { pushCombatLogEntry, pushCombatLogLines } from './combat-log.js';
 import {
     announceOpenedRoads, currentSeason, getLocationBoards, giveWorldKey, guildVisitorRows, hereLocation, lastCampaignSucesos, lastCompendium,
-    lastHub, lastHubHome, lastPack, lastWorldNpcs,
+    lastHub, lastHubHome, lastWorldOffline, lastPack, lastWorldNpcs,
 } from './world.js';
 import { pushFactionClock, rulerOf, shiftFactionStanding } from './factions.js';
 import { silentNow } from './silent.js';
@@ -544,8 +549,15 @@ export function playSucesos(moment, facts = {}, days = 1) {
             ...mergeSucesoRows(compendium.find('sucesos', {}), lastCampaignSucesos),
             ...laterRows(chat_metadata?.[PLOT_KEY], { dialogues: lastDialogues }), ...guildVisitorRows(),
         ];
-        // J10.3: cómo está el mundo con vosotros aquí, para los que salen por facción, reputación o fama.
-        const world = sucesoWorld({ factions: currentWorldFactions, here: currentLocationName, fame: chat_metadata?.[FAME_KEY] ?? {} });
+        // J10.3 / S2.2: cómo está el mundo con vosotros aquí (incluye región y franja).
+        const cal = getCampaignCalendar();
+        const world = sucesoWorld({
+            factions: currentWorldFactions,
+            here: currentLocationName,
+            fame: chat_metadata?.[FAME_KEY] ?? {},
+            region: String(hereLocation()?.region ?? ''),
+            slot: String(cal.slots[cal.slotIndex]?.id ?? ''),
+        });
         const state = readSucesoState(chat_metadata?.[SUCESOS_KEY]);
         const companion = partyMembers.slice(1).find(m => !m.dead);
         /** @type {Record<string, any>} */
@@ -1002,7 +1014,11 @@ export async function postJourney(line) {
  */
 export function soundCue(kind) {
     const settings = loadAudioSettings();
-    playCue(kind, { enabled: settings.enabled && settings.effects, volume: settings.volume });
+    const enabled = settings.enabled && settings.effects;
+    playCue(kind, { enabled, volume: settings.volume });
+    if (enabled && resolveSoundCue(kind)) {
+        playSynthCue(kind, { music: settings.volume, sfx: settings.volume, ambient: settings.volume * 0.6 });
+    }
 }
 
 /** @returns {boolean} */
@@ -1358,7 +1374,7 @@ export function storedNarratorMode() {
  * @returns {string}
  */
 export function narratorMode() {
-    if (typeof window !== 'undefined' && window.SIN_SERVIDOR) return 'motor';
+    if (typeof window !== 'undefined' && /** @type {any} */ (window).SIN_SERVIDOR) return 'motor';
     return online_status === 'no_connection' || offlineGame() ? 'motor' : storedNarratorMode();
 }
 
@@ -1369,7 +1385,7 @@ export function narratorMode() {
  * @returns {boolean}
  */
 export function offlineGame() {
-    return Boolean(lastHub) || Boolean(lastHubHome);
+    return Boolean(lastHub) || Boolean(lastHubHome) || Boolean(lastWorldOffline);
 }
 
 /**
@@ -1418,4 +1434,101 @@ export const NARRATOR_FONTS = [
 /** Idea 195: poner la letra del narrador de esta campaña. */
 export function applyNarratorFont() {
     document.body.dataset.narratorFont = String(chat_metadata?.[NARRATOR_FONT_KEY] || '');
+}
+
+/**
+ * M10 · Árbitro determinista de acción libre y estado de presupuesto IA Mixta.
+ * En modo un jugador/offline siempre trabaja a 0 tokens.
+ *
+ * @param {string} text
+ * @param {any} [actor]
+ * @param {number} [dc]
+ */
+export function arbitratePlayerFreeAction(text, actor = partyMembers[0], dc = DEFAULT_DC) {
+    const rng = createSeededRandom(derive(String(chat_metadata?.[METADATA_KEY] || 'mesa'), 'free-action', String(chat.length)));
+    const actionResult = arbitrateFreeAction({ text, actor, dc, random: rng });
+    const promptPack = offlineGame()
+        ? null
+        : buildConstrainedNarrationPrompt({ actionResult, sceneSummary: String(currentLocationName || '') });
+    return { actionResult, promptPack };
+}
+
+/**
+ * Devuelve el estado del presupuesto de IA Mixta (o `zeroTokens: true` en modo offline).
+ *
+ * @param {any} [rawBudget]
+ */
+export function mixedAiBudgetStatus(rawBudget = null) {
+    if (offlineGame()) {
+        return { mode: 'motor', zeroTokens: true, budget: normalizeAiBudget(rawBudget) };
+    }
+    const spent = recordAiSpend(rawBudget, { promptTokens: 0, completionTokens: 0 });
+    return { mode: spent.fallbackMode, zeroTokens: false, ...spent };
+}
+
+/**
+ * M10.3 · Enriquece solo campos narrativos seguros (no-op en modo offline).
+ *
+ * @param {any} entity
+ * @param {any} suggestion
+ * @param {{offlineOnly?: boolean, maxLen?: number}} [options]
+ */
+export function assistEntityFlavor(entity, suggestion, options = {}) {
+    return mergeAssistedFlavor(entity, suggestion, options);
+}
+
+/** @type {ReturnType<typeof createAudioDirector>|null} */
+let lazyAudioDirector = null;
+
+/**
+ * SK6.1: Sincroniza el Director de Audio Multicapa con la escena y clima actuales.
+ * Inicialización perezosa para evitar efectos al importar el módulo.
+ *
+ * @param {import('../game-engine/ui/audio-director.js').AudioSceneContext} [context]
+ */
+export function syncSceneAudio(context = {}) {
+    const settings = loadAudioSettings();
+    if (!settings.enabled) {
+        lazyAudioDirector?.stop();
+        return null;
+    }
+    if (!lazyAudioDirector) {
+        lazyAudioDirector = createAudioDirector({
+            music: settings.volume,
+            sfx: settings.effects ? Math.min(1, settings.volume * 1.35) : 0,
+            ambient: settings.volume * 0.85,
+        });
+    } else {
+        lazyAudioDirector.setMix({
+            music: settings.volume,
+            sfx: settings.effects ? Math.min(1, settings.volume * 1.35) : 0,
+            ambient: settings.volume * 0.85,
+        });
+    }
+    return lazyAudioDirector.transitionTo(context);
+}
+
+/**
+ * SK6.1: Reproduce un efecto táctil de UI respetando los ajustes de sonido del usuario.
+ *
+ * @param {string} cueId
+ * @returns {boolean}
+ */
+export function playUiCue(cueId) {
+    const settings = loadAudioSettings();
+    if (!settings.enabled || !settings.effects) return false;
+    return playUiSfx(cueId, {
+        music: settings.volume,
+        sfx: Math.min(1, settings.volume * 1.35),
+        ambient: settings.volume * 0.85,
+    });
+}
+
+/**
+ * SK6.1: Consulta pura de qué capa musical y clima corresponden al contexto actual.
+ *
+ * @param {import('../game-engine/ui/audio-director.js').AudioSceneContext} [context]
+ */
+export function currentAudioScene(context = {}) {
+    return resolveAudioScene(context);
 }

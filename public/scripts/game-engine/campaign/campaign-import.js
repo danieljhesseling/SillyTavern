@@ -91,7 +91,15 @@ export function bothWays(locations) {
             if (!other) continue;
             other.routes = Array.isArray(other.routes) ? other.routes : [];
             if (other.routes.some((/** @type {any} */ r) => String(r.to).toLowerCase() === String(place.name).toLowerCase())) continue;
-            other.routes.push({ to: place.name, days: route.days, ...(route.closedUntil ? { closedUntil: route.closedUntil } : {}) });
+            other.routes.push({
+                to: place.name,
+                days: route.days,
+                ...(route.closedUntil ? { closedUntil: route.closedUntil } : {}),
+                ...(route.franjas ? { franjas: route.franjas } : {}),
+                ...(route.kind ? { kind: route.kind } : {}),
+                ...(route.danger !== undefined ? { danger: route.danger } : {}),
+                ...(route.note ? { note: route.note } : {}),
+            });
         }
     }
     return locations;

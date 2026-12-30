@@ -116,7 +116,7 @@ export function buildModePicker(survival, onChange) {
 export async function openModePanel({ survival, Popup, POPUP_TYPE, title = 'El modo de juego', hint = '' }) {
     let chosen = readSurvival(survival);
     const root = document.createElement('div');
-    root.className = 'md-panel';
+    root.className = 'md-panel gs-panel';
     const head = document.createElement('h3');
     head.textContent = title;
     root.appendChild(head);

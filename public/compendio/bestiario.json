@@ -10,9 +10,19 @@
       "domable": "perro",
       "gender": "m",
       "profile": "skirmisher",
-      "tags": ["bestia", "manada"],
+      "tags": [
+        "bestia",
+        "manada"
+      ],
       "weight": 10,
-      "when": { "biome": ["bosque", "montana", "llanura", "norte"] },
+      "when": {
+        "biome": [
+          "bosque",
+          "montana",
+          "llanura",
+          "norte"
+        ]
+      },
       "hpFactor": 0.85,
       "acBonus": 1,
       "speed": 40,
@@ -26,9 +36,18 @@
       "kind": "arquetipo",
       "gender": "m",
       "profile": "aggressive",
-      "tags": ["bestia", "solitario"],
+      "tags": [
+        "bestia",
+        "solitario"
+      ],
       "weight": 6,
-      "when": { "biome": ["bosque", "montana", "norte"] },
+      "when": {
+        "biome": [
+          "bosque",
+          "montana",
+          "norte"
+        ]
+      },
       "hpFactor": 1.4,
       "acBonus": 0,
       "speed": 30,
@@ -42,9 +61,17 @@
       "kind": "arquetipo",
       "gender": "m",
       "profile": "aggressive",
-      "tags": ["bestia"],
+      "tags": [
+        "bestia"
+      ],
       "weight": 8,
-      "when": { "biome": ["bosque", "llanura", "pantano"] },
+      "when": {
+        "biome": [
+          "bosque",
+          "llanura",
+          "pantano"
+        ]
+      },
       "hpFactor": 1.1,
       "acBonus": 1,
       "speed": 40,
@@ -58,9 +85,19 @@
       "kind": "arquetipo",
       "gender": "f",
       "profile": "skirmisher",
-      "tags": ["bestia", "veneno"],
+      "tags": [
+        "bestia",
+        "veneno"
+      ],
       "weight": 9,
-      "when": { "biome": ["bosque", "cueva", "ruina", "pantano"] },
+      "when": {
+        "biome": [
+          "bosque",
+          "cueva",
+          "ruina",
+          "pantano"
+        ]
+      },
       "hpFactor": 0.7,
       "acBonus": 2,
       "speed": 30,
@@ -74,9 +111,19 @@
       "kind": "arquetipo",
       "gender": "f",
       "profile": "coward",
-      "tags": ["alimana", "enjambre"],
+      "tags": [
+        "alimana",
+        "enjambre"
+      ],
       "weight": 10,
-      "when": { "biome": ["cueva", "ruina", "ciudad", "pantano"] },
+      "when": {
+        "biome": [
+          "cueva",
+          "ruina",
+          "ciudad",
+          "pantano"
+        ]
+      },
       "hpFactor": 0.5,
       "acBonus": 0,
       "speed": 35,
@@ -90,9 +137,18 @@
       "kind": "arquetipo",
       "gender": "m",
       "profile": "skirmisher",
-      "tags": ["alimana", "vuelo"],
+      "tags": [
+        "alimana",
+        "vuelo"
+      ],
       "weight": 8,
-      "when": { "biome": ["cueva", "ruina", "bosque"] },
+      "when": {
+        "biome": [
+          "cueva",
+          "ruina",
+          "bosque"
+        ]
+      },
       "hpFactor": 0.45,
       "acBonus": 2,
       "speed": 50,
@@ -106,9 +162,18 @@
       "kind": "arquetipo",
       "gender": "f",
       "profile": "coward",
-      "tags": ["bestia", "veneno"],
+      "tags": [
+        "bestia",
+        "veneno"
+      ],
       "weight": 7,
-      "when": { "biome": ["pantano", "desierto", "ruina"] },
+      "when": {
+        "biome": [
+          "pantano",
+          "desierto",
+          "ruina"
+        ]
+      },
       "hpFactor": 0.6,
       "acBonus": 1,
       "speed": 30,
@@ -118,14 +183,25 @@
     },
     {
       "id": "bestia-esqueleto",
-      "abilities": ["golpe_de_escudo"],
+      "abilities": [
+        "golpe_de_escudo"
+      ],
       "name": "Esqueleto",
       "kind": "arquetipo",
       "gender": "m",
       "profile": "aggressive",
-      "tags": ["nomuerto", "hueso"],
+      "tags": [
+        "nomuerto",
+        "hueso"
+      ],
       "weight": 10,
-      "when": { "biome": ["cueva", "ruina", "cripta"] },
+      "when": {
+        "biome": [
+          "cueva",
+          "ruina",
+          "cripta"
+        ]
+      },
       "hpFactor": 0.8,
       "acBonus": 2,
       "speed": 30,
@@ -139,9 +215,19 @@
       "kind": "arquetipo",
       "gender": "m",
       "profile": "aggressive",
-      "tags": ["nomuerto", "lento"],
+      "tags": [
+        "nomuerto",
+        "lento"
+      ],
       "weight": 9,
-      "when": { "biome": ["cripta", "ruina", "pantano", "ciudad"] },
+      "when": {
+        "biome": [
+          "cripta",
+          "ruina",
+          "pantano",
+          "ciudad"
+        ]
+      },
       "hpFactor": 1.5,
       "acBonus": -1,
       "speed": 20,
@@ -155,9 +241,18 @@
       "kind": "arquetipo",
       "gender": "m",
       "profile": "aggressive",
-      "tags": ["nomuerto", "hambre"],
+      "tags": [
+        "nomuerto",
+        "hambre"
+      ],
       "weight": 6,
-      "when": { "biome": ["cripta", "ruina", "ciudad"] },
+      "when": {
+        "biome": [
+          "cripta",
+          "ruina",
+          "ciudad"
+        ]
+      },
       "hpFactor": 0.9,
       "acBonus": 1,
       "speed": 35,
@@ -171,9 +266,17 @@
       "kind": "arquetipo",
       "gender": "m",
       "profile": "skirmisher",
-      "tags": ["nomuerto", "incorporeo"],
+      "tags": [
+        "nomuerto",
+        "incorporeo"
+      ],
       "weight": 4,
-      "when": { "biome": ["cripta", "ruina"] },
+      "when": {
+        "biome": [
+          "cripta",
+          "ruina"
+        ]
+      },
       "hpFactor": 0.6,
       "acBonus": 3,
       "speed": 40,
@@ -187,9 +290,19 @@
       "kind": "arquetipo",
       "gender": "m",
       "profile": "coward",
-      "tags": ["gente", "banda"],
+      "tags": [
+        "gente",
+        "banda"
+      ],
       "weight": 10,
-      "when": { "biome": ["cueva", "bosque", "montana", "ruina"] },
+      "when": {
+        "biome": [
+          "cueva",
+          "bosque",
+          "montana",
+          "ruina"
+        ]
+      },
       "hpFactor": 0.6,
       "acBonus": 1,
       "speed": 30,
@@ -203,9 +316,18 @@
       "kind": "arquetipo",
       "gender": "m",
       "profile": "skirmisher",
-      "tags": ["gente", "trampas"],
+      "tags": [
+        "gente",
+        "trampas"
+      ],
       "weight": 8,
-      "when": { "biome": ["cueva", "ruina", "montana"] },
+      "when": {
+        "biome": [
+          "cueva",
+          "ruina",
+          "montana"
+        ]
+      },
       "hpFactor": 0.5,
       "acBonus": 1,
       "speed": 30,
@@ -215,14 +337,25 @@
     },
     {
       "id": "bestia-ogro",
-      "abilities": ["golpe_de_escudo"],
+      "abilities": [
+        "golpe_de_escudo"
+      ],
       "name": "Ogro",
       "kind": "arquetipo",
       "gender": "m",
       "profile": "aggressive",
-      "tags": ["gigante", "bruto"],
+      "tags": [
+        "gigante",
+        "bruto"
+      ],
       "weight": 5,
-      "when": { "biome": ["cueva", "montana", "pantano"] },
+      "when": {
+        "biome": [
+          "cueva",
+          "montana",
+          "pantano"
+        ]
+      },
       "hpFactor": 1.6,
       "acBonus": -1,
       "speed": 40,
@@ -236,9 +369,19 @@
       "kind": "arquetipo",
       "gender": "m",
       "profile": "aggressive",
-      "tags": ["gente", "camino"],
+      "tags": [
+        "gente",
+        "camino"
+      ],
       "weight": 10,
-      "when": { "biome": ["camino", "bosque", "llanura", "ciudad"] },
+      "when": {
+        "biome": [
+          "camino",
+          "bosque",
+          "llanura",
+          "ciudad"
+        ]
+      },
       "hpFactor": 0.8,
       "acBonus": 2,
       "speed": 30,
@@ -252,9 +395,20 @@
       "kind": "arquetipo",
       "gender": "m",
       "profile": "skirmisher",
-      "tags": ["gente", "distancia"],
+      "tags": [
+        "gente",
+        "distancia"
+      ],
       "weight": 8,
-      "when": { "biome": ["camino", "bosque", "llanura", "ciudad", "ruina"] },
+      "when": {
+        "biome": [
+          "camino",
+          "bosque",
+          "llanura",
+          "ciudad",
+          "ruina"
+        ]
+      },
       "hpFactor": 0.6,
       "acBonus": 1,
       "speed": 30,
@@ -264,14 +418,27 @@
     },
     {
       "id": "bestia-cultista",
-      "abilities": ["rayo_de_fuego", "curar_heridas"],
+      "abilities": [
+        "rayo_de_fuego",
+        "curar_heridas"
+      ],
       "name": "Cultista",
       "kind": "arquetipo",
       "gender": "m",
       "profile": "guardian",
-      "tags": ["gente", "creencia"],
+      "tags": [
+        "gente",
+        "creencia"
+      ],
       "weight": 7,
-      "when": { "biome": ["cripta", "ruina", "ciudad", "cueva"] },
+      "when": {
+        "biome": [
+          "cripta",
+          "ruina",
+          "ciudad",
+          "cueva"
+        ]
+      },
       "hpFactor": 0.7,
       "acBonus": 1,
       "speed": 30,
@@ -285,9 +452,18 @@
       "kind": "arquetipo",
       "gender": "m",
       "profile": "guardian",
-      "tags": ["construido", "lento"],
+      "tags": [
+        "construido",
+        "lento"
+      ],
       "weight": 4,
-      "when": { "biome": ["ruina", "cripta", "pantano"] },
+      "when": {
+        "biome": [
+          "ruina",
+          "cripta",
+          "pantano"
+        ]
+      },
       "hpFactor": 1.7,
       "acBonus": 0,
       "speed": 20,
@@ -302,9 +478,19 @@
       "domable": "cuervo",
       "gender": "m",
       "profile": "coward",
-      "tags": ["alimana", "vuelo"],
+      "tags": [
+        "alimana",
+        "vuelo"
+      ],
       "weight": 8,
-      "when": { "biome": ["bosque", "llanura", "ruina", "camino"] },
+      "when": {
+        "biome": [
+          "bosque",
+          "llanura",
+          "ruina",
+          "camino"
+        ]
+      },
       "hpFactor": 0.45,
       "acBonus": 2,
       "speed": 50,
@@ -318,9 +504,18 @@
       "kind": "arquetipo",
       "gender": "m",
       "profile": "guardian",
-      "tags": ["bestia", "escamas"],
+      "tags": [
+        "bestia",
+        "escamas"
+      ],
       "weight": 6,
-      "when": { "biome": ["desierto", "montana", "cueva"] },
+      "when": {
+        "biome": [
+          "desierto",
+          "montana",
+          "cueva"
+        ]
+      },
       "hpFactor": 1.2,
       "acBonus": 2,
       "speed": 25,
@@ -328,14 +523,15 @@
       "weakness": "Con frío se queda quieto y es un blanco.",
       "quirk": "Se pega a la pared y no la suelta."
     },
-
     {
       "id": "plantilla-viejo",
       "name": "viejo",
       "kind": "plantilla",
       "adj": "viejo",
       "adjf": "vieja",
-      "tags": ["edad"],
+      "tags": [
+        "edad"
+      ],
       "weight": 8,
       "pattern": "{bicho} {adj}",
       "hpFactor": 1.25,
@@ -350,7 +546,9 @@
       "kind": "plantilla",
       "adj": "joven",
       "adjf": "joven",
-      "tags": ["edad"],
+      "tags": [
+        "edad"
+      ],
       "weight": 8,
       "pattern": "{bicho} {adj}",
       "hpFactor": 0.7,
@@ -365,7 +563,9 @@
       "kind": "plantilla",
       "adj": "rabioso",
       "adjf": "rabiosa",
-      "tags": ["furia"],
+      "tags": [
+        "furia"
+      ],
       "weight": 7,
       "pattern": "{bicho} {adj}",
       "hpFactor": 0.85,
@@ -381,7 +581,9 @@
       "kind": "plantilla",
       "adj": "sarnoso",
       "adjf": "sarnosa",
-      "tags": ["enfermo"],
+      "tags": [
+        "enfermo"
+      ],
       "weight": 6,
       "pattern": "{bicho} {adj}",
       "hpFactor": 0.7,
@@ -396,7 +598,9 @@
       "kind": "plantilla",
       "adj": "hambriento",
       "adjf": "hambrienta",
-      "tags": ["hambre"],
+      "tags": [
+        "hambre"
+      ],
       "weight": 7,
       "pattern": "{bicho} {adj}",
       "hpFactor": 0.8,
@@ -412,7 +616,9 @@
       "kind": "plantilla",
       "adj": "alfa",
       "adjf": "alfa",
-      "tags": ["mando"],
+      "tags": [
+        "mando"
+      ],
       "weight": 4,
       "pattern": "{bicho} {adj}",
       "hpFactor": 1.4,
@@ -423,12 +629,17 @@
     },
     {
       "id": "plantilla-jefe",
-      "abilities": ["tomar_aliento"],
+      "abilities": [
+        "tomar_aliento"
+      ],
       "name": "jefe",
       "kind": "plantilla",
       "adj": "jefe",
       "adjf": "jefa",
-      "tags": ["mando", "unico"],
+      "tags": [
+        "mando",
+        "unico"
+      ],
       "weight": 2,
       "pattern": "El {adj} {bicho}",
       "hpFactor": 2,
@@ -443,7 +654,9 @@
       "kind": "plantilla",
       "adj": "herido",
       "adjf": "herida",
-      "tags": ["estado"],
+      "tags": [
+        "estado"
+      ],
       "weight": 6,
       "pattern": "{bicho} {adj}",
       "hpFactor": 0.5,
@@ -458,7 +671,9 @@
       "name": "de las minas",
       "kind": "plantilla",
       "lugar": "las minas",
-      "tags": ["sitio"],
+      "tags": [
+        "sitio"
+      ],
       "weight": 6,
       "pattern": "{bicho} de {lugar}",
       "hpFactor": 1.1,
@@ -472,7 +687,9 @@
       "name": "del pantano",
       "kind": "plantilla",
       "lugar": "el pantano",
-      "tags": ["sitio"],
+      "tags": [
+        "sitio"
+      ],
       "weight": 6,
       "pattern": "{bicho} de {lugar}",
       "hpFactor": 1.05,
@@ -486,7 +703,10 @@
       "name": "de la nieve",
       "kind": "plantilla",
       "lugar": "la nieve",
-      "tags": ["sitio", "frio"],
+      "tags": [
+        "sitio",
+        "frio"
+      ],
       "weight": 5,
       "pattern": "{bicho} de {lugar}",
       "hpFactor": 1.15,
@@ -501,7 +721,10 @@
       "kind": "plantilla",
       "adj": "quemado",
       "adjf": "quemada",
-      "tags": ["estado", "fuego"],
+      "tags": [
+        "estado",
+        "fuego"
+      ],
       "weight": 5,
       "pattern": "{bicho} {adj}",
       "hpFactor": 0.9,
@@ -516,7 +739,9 @@
       "kind": "plantilla",
       "adj": "gigante",
       "adjf": "gigante",
-      "tags": ["tamano"],
+      "tags": [
+        "tamano"
+      ],
       "weight": 4,
       "pattern": "{bicho} {adj}",
       "hpFactor": 1.8,
@@ -531,7 +756,9 @@
       "kind": "plantilla",
       "adj": "enano",
       "adjf": "enana",
-      "tags": ["tamano"],
+      "tags": [
+        "tamano"
+      ],
       "weight": 5,
       "pattern": "{bicho} {adj}",
       "hpFactor": 0.55,
@@ -542,12 +769,16 @@
     },
     {
       "id": "plantilla-sagrado",
-      "abilities": ["curar_heridas"],
+      "abilities": [
+        "curar_heridas"
+      ],
       "name": "marcado",
       "kind": "plantilla",
       "adj": "marcado",
       "adjf": "marcada",
-      "tags": ["creencia"],
+      "tags": [
+        "creencia"
+      ],
       "weight": 3,
       "pattern": "{bicho} {adj}",
       "hpFactor": 1.2,
@@ -1225,6 +1456,2313 @@
       "rangeFeet": 10,
       "weakness": "Lo que más quiere es su tesoro: si alguien lo toca, deja todo lo demás.",
       "quirk": "Abre la pelea con su aliento de fuego y luego vuela a por el que más brilla."
+    },
+    {
+      "id": "bestia-liche",
+      "name": "Liche Arcano",
+      "kind": "arquetipo",
+      "gender": "m",
+      "profile": "aggressive",
+      "tags": [
+        "epico",
+        "tier_alto",
+        "masterpiece"
+      ],
+      "weight": 1,
+      "cr": 18,
+      "legendary": true,
+      "immunities": [
+        "Necrotic",
+        "Poison"
+      ],
+      "resistances": [
+        "Cold",
+        "Lightning"
+      ],
+      "vulnerabilities": [
+        "Radiant"
+      ],
+      "when": {
+        "cr": [
+          16,
+          20
+        ],
+        "biome": [
+          "cripta",
+          "mazmorra",
+          "ruina",
+          "montana"
+        ]
+      },
+      "hpFactor": 1.35,
+      "acBonus": 1,
+      "speed": 30,
+      "rangeFeet": 10,
+      "weakness": "Su filacteria sostiene su existencia.",
+      "quirk": "Usa acciones legendarias y cambia de fase bajo presión."
+    },
+    {
+      "id": "bestia-dragon-rojo-adulto",
+      "name": "Dragón rojo adulto",
+      "kind": "arquetipo",
+      "gender": "m",
+      "profile": "aggressive",
+      "tags": [
+        "epico",
+        "tier_alto",
+        "masterpiece"
+      ],
+      "weight": 1,
+      "cr": 17,
+      "legendary": true,
+      "immunities": [
+        "Fire"
+      ],
+      "resistances": [],
+      "vulnerabilities": [
+        "Cold"
+      ],
+      "when": {
+        "cr": [
+          15,
+          19
+        ],
+        "biome": [
+          "cripta",
+          "mazmorra",
+          "ruina",
+          "montana"
+        ]
+      },
+      "hpFactor": 1.35,
+      "acBonus": 1,
+      "speed": 30,
+      "rangeFeet": 10,
+      "weakness": "Orgullo desmedido: cae en provocaciones.",
+      "quirk": "Usa acciones legendarias y cambia de fase bajo presión."
+    },
+    {
+      "id": "bestia-dragon-negro-adulto",
+      "name": "Dragón negro adulto",
+      "kind": "arquetipo",
+      "gender": "m",
+      "profile": "aggressive",
+      "tags": [
+        "epico",
+        "tier_alto",
+        "masterpiece"
+      ],
+      "weight": 1,
+      "cr": 14,
+      "legendary": true,
+      "immunities": [
+        "Acid"
+      ],
+      "resistances": [],
+      "vulnerabilities": [
+        "Radiant"
+      ],
+      "when": {
+        "cr": [
+          12,
+          16
+        ],
+        "biome": [
+          "cripta",
+          "mazmorra",
+          "ruina",
+          "montana"
+        ]
+      },
+      "hpFactor": 1.35,
+      "acBonus": 1,
+      "speed": 30,
+      "rangeFeet": 10,
+      "weakness": "Acecha desde pozas ácidas.",
+      "quirk": "Usa acciones legendarias y cambia de fase bajo presión."
+    },
+    {
+      "id": "bestia-dragon-blanco-adulto",
+      "name": "Dragón blanco adulto",
+      "kind": "arquetipo",
+      "gender": "m",
+      "profile": "aggressive",
+      "tags": [
+        "epico",
+        "tier_alto",
+        "masterpiece"
+      ],
+      "weight": 1,
+      "cr": 13,
+      "legendary": true,
+      "immunities": [
+        "Cold"
+      ],
+      "resistances": [],
+      "vulnerabilities": [
+        "Fire"
+      ],
+      "when": {
+        "cr": [
+          11,
+          15
+        ],
+        "biome": [
+          "cripta",
+          "mazmorra",
+          "ruina",
+          "montana"
+        ]
+      },
+      "hpFactor": 1.35,
+      "acBonus": 1,
+      "speed": 30,
+      "rangeFeet": 10,
+      "weakness": "Las llamas funden su escama.",
+      "quirk": "Usa acciones legendarias y cambia de fase bajo presión."
+    },
+    {
+      "id": "bestia-contemplador",
+      "name": "Contemplador",
+      "kind": "arquetipo",
+      "gender": "m",
+      "profile": "aggressive",
+      "tags": [
+        "epico",
+        "tier_alto",
+        "masterpiece"
+      ],
+      "weight": 1,
+      "cr": 13,
+      "legendary": true,
+      "immunities": [
+        "Psychic"
+      ],
+      "resistances": [],
+      "vulnerabilities": [],
+      "when": {
+        "cr": [
+          11,
+          15
+        ],
+        "biome": [
+          "cripta",
+          "mazmorra",
+          "ruina",
+          "montana"
+        ]
+      },
+      "hpFactor": 1.35,
+      "acBonus": 1,
+      "speed": 30,
+      "rangeFeet": 10,
+      "weakness": "Su ojo central anula magia propia.",
+      "quirk": "Usa acciones legendarias y cambia de fase bajo presión."
+    },
+    {
+      "id": "bestia-gigante-tormenta",
+      "name": "Gigante de la tormenta",
+      "kind": "arquetipo",
+      "gender": "m",
+      "profile": "aggressive",
+      "tags": [
+        "epico",
+        "tier_alto",
+        "masterpiece"
+      ],
+      "weight": 1,
+      "cr": 13,
+      "legendary": true,
+      "immunities": [
+        "Lightning",
+        "Thunder"
+      ],
+      "resistances": [
+        "Cold"
+      ],
+      "vulnerabilities": [],
+      "when": {
+        "cr": [
+          11,
+          15
+        ],
+        "biome": [
+          "cripta",
+          "mazmorra",
+          "ruina",
+          "montana"
+        ]
+      },
+      "hpFactor": 1.35,
+      "acBonus": 1,
+      "speed": 30,
+      "rangeFeet": 10,
+      "weakness": "Respetuoso del honor antiguo.",
+      "quirk": "Usa acciones legendarias y cambia de fase bajo presión."
+    },
+    {
+      "id": "bestia-gigante-fuego",
+      "name": "Gigante de fuego",
+      "kind": "arquetipo",
+      "gender": "m",
+      "profile": "aggressive",
+      "tags": [
+        "epico",
+        "tier_alto",
+        "masterpiece"
+      ],
+      "weight": 1,
+      "cr": 11,
+      "legendary": true,
+      "immunities": [
+        "Fire"
+      ],
+      "resistances": [],
+      "vulnerabilities": [
+        "Cold"
+      ],
+      "when": {
+        "cr": [
+          9,
+          13
+        ],
+        "biome": [
+          "cripta",
+          "mazmorra",
+          "ruina",
+          "montana"
+        ]
+      },
+      "hpFactor": 1.35,
+      "acBonus": 1,
+      "speed": 30,
+      "rangeFeet": 10,
+      "weakness": "Lento ante maniobras ágiles.",
+      "quirk": "Usa acciones legendarias y cambia de fase bajo presión."
+    },
+    {
+      "id": "bestia-balor",
+      "name": "Balor del abismo",
+      "kind": "arquetipo",
+      "gender": "m",
+      "profile": "aggressive",
+      "tags": [
+        "epico",
+        "tier_alto",
+        "masterpiece"
+      ],
+      "weight": 1,
+      "cr": 19,
+      "legendary": true,
+      "immunities": [
+        "Fire",
+        "Poison"
+      ],
+      "resistances": [
+        "Cold",
+        "Lightning"
+      ],
+      "vulnerabilities": [
+        "Radiant"
+      ],
+      "when": {
+        "cr": [
+          17,
+          21
+        ],
+        "biome": [
+          "cripta",
+          "mazmorra",
+          "ruina",
+          "montana"
+        ]
+      },
+      "hpFactor": 1.35,
+      "acBonus": 1,
+      "speed": 30,
+      "rangeFeet": 10,
+      "weakness": "Al morir estalla en llamas.",
+      "quirk": "Usa acciones legendarias y cambia de fase bajo presión."
+    },
+    {
+      "id": "bestia-diablo-fosa",
+      "name": "Diablo de la fosa",
+      "kind": "arquetipo",
+      "gender": "m",
+      "profile": "aggressive",
+      "tags": [
+        "epico",
+        "tier_alto",
+        "masterpiece"
+      ],
+      "weight": 1,
+      "cr": 20,
+      "legendary": true,
+      "immunities": [
+        "Fire",
+        "Poison"
+      ],
+      "resistances": [
+        "Cold"
+      ],
+      "vulnerabilities": [
+        "Radiant"
+      ],
+      "when": {
+        "cr": [
+          18,
+          22
+        ],
+        "biome": [
+          "cripta",
+          "mazmorra",
+          "ruina",
+          "montana"
+        ]
+      },
+      "hpFactor": 1.35,
+      "acBonus": 1,
+      "speed": 30,
+      "rangeFeet": 10,
+      "weakness": "Vulnerable a armas plateadas consagradas.",
+      "quirk": "Usa acciones legendarias y cambia de fase bajo presión."
+    },
+    {
+      "id": "bestia-caballero-muerte",
+      "name": "Caballero de la muerte",
+      "kind": "arquetipo",
+      "gender": "m",
+      "profile": "aggressive",
+      "tags": [
+        "epico",
+        "tier_alto",
+        "masterpiece"
+      ],
+      "weight": 1,
+      "cr": 17,
+      "legendary": true,
+      "immunities": [
+        "Necrotic",
+        "Poison"
+      ],
+      "resistances": [],
+      "vulnerabilities": [
+        "Radiant"
+      ],
+      "when": {
+        "cr": [
+          15,
+          19
+        ],
+        "biome": [
+          "cripta",
+          "mazmorra",
+          "ruina",
+          "montana"
+        ]
+      },
+      "hpFactor": 1.35,
+      "acBonus": 1,
+      "speed": 30,
+      "rangeFeet": 10,
+      "weakness": "Solo cae redimido o con luz pura.",
+      "quirk": "Usa acciones legendarias y cambia de fase bajo presión."
+    },
+    {
+      "id": "bestia-senor-vampiro",
+      "name": "Señor vampiro",
+      "kind": "arquetipo",
+      "gender": "m",
+      "profile": "aggressive",
+      "tags": [
+        "epico",
+        "tier_alto",
+        "masterpiece"
+      ],
+      "weight": 1,
+      "cr": 15,
+      "legendary": true,
+      "immunities": [],
+      "resistances": [
+        "Necrotic"
+      ],
+      "vulnerabilities": [
+        "Radiant"
+      ],
+      "when": {
+        "cr": [
+          13,
+          17
+        ],
+        "biome": [
+          "cripta",
+          "mazmorra",
+          "ruina",
+          "montana"
+        ]
+      },
+      "hpFactor": 1.35,
+      "acBonus": 1,
+      "speed": 30,
+      "rangeFeet": 10,
+      "weakness": "La luz solar le consume.",
+      "quirk": "Usa acciones legendarias y cambia de fase bajo presión."
+    },
+    {
+      "id": "bestia-golem-hierro",
+      "name": "Gólem de hierro",
+      "kind": "arquetipo",
+      "gender": "m",
+      "profile": "aggressive",
+      "tags": [
+        "epico",
+        "tier_alto",
+        "masterpiece"
+      ],
+      "weight": 1,
+      "cr": 16,
+      "legendary": true,
+      "immunities": [
+        "Fire",
+        "Poison",
+        "Psychic"
+      ],
+      "resistances": [],
+      "vulnerabilities": [
+        "Lightning"
+      ],
+      "when": {
+        "cr": [
+          14,
+          18
+        ],
+        "biome": [
+          "cripta",
+          "mazmorra",
+          "ruina",
+          "montana"
+        ]
+      },
+      "hpFactor": 1.35,
+      "acBonus": 1,
+      "speed": 30,
+      "rangeFeet": 10,
+      "weakness": "El fuego le cura en lugar de herirle.",
+      "quirk": "Usa acciones legendarias y cambia de fase bajo presión."
+    },
+    {
+      "id": "bestia-kraken-joven",
+      "name": "Kraken de las simas",
+      "kind": "arquetipo",
+      "gender": "m",
+      "profile": "aggressive",
+      "tags": [
+        "epico",
+        "tier_alto",
+        "masterpiece"
+      ],
+      "weight": 1,
+      "cr": 16,
+      "legendary": true,
+      "immunities": [
+        "Lightning"
+      ],
+      "resistances": [
+        "Cold"
+      ],
+      "vulnerabilities": [
+        "Fire"
+      ],
+      "when": {
+        "cr": [
+          14,
+          18
+        ],
+        "biome": [
+          "cripta",
+          "mazmorra",
+          "ruina",
+          "montana"
+        ]
+      },
+      "hpFactor": 1.35,
+      "acBonus": 1,
+      "speed": 30,
+      "rangeFeet": 10,
+      "weakness": "Prefiere emboscar en agua profunda.",
+      "quirk": "Usa acciones legendarias y cambia de fase bajo presión."
+    },
+    {
+      "id": "bestia-fenix-ceniza",
+      "name": "Fénix de ceniza",
+      "kind": "arquetipo",
+      "gender": "m",
+      "profile": "aggressive",
+      "tags": [
+        "epico",
+        "tier_alto",
+        "masterpiece"
+      ],
+      "weight": 1,
+      "cr": 15,
+      "legendary": true,
+      "immunities": [
+        "Fire"
+      ],
+      "resistances": [],
+      "vulnerabilities": [
+        "Cold"
+      ],
+      "when": {
+        "cr": [
+          13,
+          17
+        ],
+        "biome": [
+          "cripta",
+          "mazmorra",
+          "ruina",
+          "montana"
+        ]
+      },
+      "hpFactor": 1.35,
+      "acBonus": 1,
+      "speed": 30,
+      "rangeFeet": 10,
+      "weakness": "Renace si no apagas sus brasas.",
+      "quirk": "Usa acciones legendarias y cambia de fase bajo presión."
+    },
+    {
+      "id": "bestia-titan-piedra",
+      "name": "Titán de piedra",
+      "kind": "arquetipo",
+      "gender": "m",
+      "profile": "aggressive",
+      "tags": [
+        "epico",
+        "tier_alto",
+        "masterpiece"
+      ],
+      "weight": 1,
+      "cr": 14,
+      "legendary": true,
+      "immunities": [
+        "Poison"
+      ],
+      "resistances": [
+        "Bludgeoning"
+      ],
+      "vulnerabilities": [
+        "Thunder"
+      ],
+      "when": {
+        "cr": [
+          12,
+          16
+        ],
+        "biome": [
+          "cripta",
+          "mazmorra",
+          "ruina",
+          "montana"
+        ]
+      },
+      "hpFactor": 1.35,
+      "acBonus": 1,
+      "speed": 30,
+      "rangeFeet": 10,
+      "weakness": "El trueno resquebraja su armazón.",
+      "quirk": "Usa acciones legendarias y cambia de fase bajo presión."
+    },
+    {
+      "id": "bestia-archidemonio",
+      "name": "Archidemonio menor",
+      "kind": "arquetipo",
+      "gender": "m",
+      "profile": "aggressive",
+      "tags": [
+        "epico",
+        "tier_alto",
+        "masterpiece"
+      ],
+      "weight": 1,
+      "cr": 18,
+      "legendary": true,
+      "immunities": [
+        "Fire",
+        "Poison"
+      ],
+      "resistances": [
+        "Cold"
+      ],
+      "vulnerabilities": [
+        "Radiant"
+      ],
+      "when": {
+        "cr": [
+          16,
+          20
+        ],
+        "biome": [
+          "cripta",
+          "mazmorra",
+          "ruina",
+          "montana"
+        ]
+      },
+      "hpFactor": 1.35,
+      "acBonus": 1,
+      "speed": 30,
+      "rangeFeet": 10,
+      "weakness": "Su pacto debilita ante reliquias sagradas.",
+      "quirk": "Usa acciones legendarias y cambia de fase bajo presión."
+    },
+    {
+      "id": "bestia-hidra-ancestral",
+      "name": "Hidra ancestral",
+      "kind": "arquetipo",
+      "gender": "m",
+      "profile": "aggressive",
+      "tags": [
+        "epico",
+        "tier_alto",
+        "masterpiece"
+      ],
+      "weight": 1,
+      "cr": 12,
+      "legendary": true,
+      "immunities": [],
+      "resistances": [
+        "Poison"
+      ],
+      "vulnerabilities": [
+        "Fire"
+      ],
+      "when": {
+        "cr": [
+          10,
+          14
+        ],
+        "biome": [
+          "cripta",
+          "mazmorra",
+          "ruina",
+          "montana"
+        ]
+      },
+      "hpFactor": 1.35,
+      "acBonus": 1,
+      "speed": 30,
+      "rangeFeet": 10,
+      "weakness": "Quemar sus cuellos detiene su regeneración.",
+      "quirk": "Usa acciones legendarias y cambia de fase bajo presión."
+    },
+    {
+      "id": "bestia-wiverna-alfa",
+      "name": "Wiverna alfa",
+      "kind": "arquetipo",
+      "gender": "m",
+      "profile": "aggressive",
+      "tags": [
+        "epico",
+        "tier_alto",
+        "masterpiece"
+      ],
+      "weight": 1,
+      "cr": 11,
+      "legendary": true,
+      "immunities": [
+        "Poison"
+      ],
+      "resistances": [],
+      "vulnerabilities": [
+        "Cold"
+      ],
+      "when": {
+        "cr": [
+          9,
+          13
+        ],
+        "biome": [
+          "cripta",
+          "mazmorra",
+          "ruina",
+          "montana"
+        ]
+      },
+      "hpFactor": 1.35,
+      "acBonus": 1,
+      "speed": 30,
+      "rangeFeet": 10,
+      "weakness": "Su aguijón es letal si no hay antídoto.",
+      "quirk": "Usa acciones legendarias y cambia de fase bajo presión."
+    },
+    {
+      "id": "bestia-angel-caido",
+      "name": "Ángel caído",
+      "kind": "arquetipo",
+      "gender": "m",
+      "profile": "aggressive",
+      "tags": [
+        "epico",
+        "tier_alto",
+        "masterpiece"
+      ],
+      "weight": 1,
+      "cr": 14,
+      "legendary": true,
+      "immunities": [
+        "Necrotic"
+      ],
+      "resistances": [
+        "Radiant"
+      ],
+      "vulnerabilities": [],
+      "when": {
+        "cr": [
+          12,
+          16
+        ],
+        "biome": [
+          "cripta",
+          "mazmorra",
+          "ruina",
+          "montana"
+        ]
+      },
+      "hpFactor": 1.35,
+      "acBonus": 1,
+      "speed": 30,
+      "rangeFeet": 10,
+      "weakness": "Guarda restos de piedad hacia los inocentes.",
+      "quirk": "Usa acciones legendarias y cambia de fase bajo presión."
+    },
+    {
+      "id": "bestia-azotamentes-alfa",
+      "name": "Azotamentes alfa",
+      "kind": "arquetipo",
+      "gender": "m",
+      "profile": "aggressive",
+      "tags": [
+        "epico",
+        "tier_alto",
+        "masterpiece"
+      ],
+      "weight": 1,
+      "cr": 12,
+      "legendary": true,
+      "immunities": [
+        "Psychic"
+      ],
+      "resistances": [],
+      "vulnerabilities": [
+        "Radiant"
+      ],
+      "when": {
+        "cr": [
+          10,
+          14
+        ],
+        "biome": [
+          "cripta",
+          "mazmorra",
+          "ruina",
+          "montana"
+        ]
+      },
+      "hpFactor": 1.35,
+      "acBonus": 1,
+      "speed": 30,
+      "rangeFeet": 10,
+      "weakness": "Su mente es vulnerable al ruido atronador.",
+      "quirk": "Usa acciones legendarias y cambia de fase bajo presión."
+    },
+    {
+      "id": "bestia-leviatan-hielo",
+      "name": "Leviatán de hielo",
+      "kind": "arquetipo",
+      "gender": "m",
+      "profile": "aggressive",
+      "tags": [
+        "epico",
+        "tier_alto",
+        "masterpiece"
+      ],
+      "weight": 1,
+      "cr": 15,
+      "legendary": true,
+      "immunities": [
+        "Cold"
+      ],
+      "resistances": [],
+      "vulnerabilities": [
+        "Fire"
+      ],
+      "when": {
+        "cr": [
+          13,
+          17
+        ],
+        "biome": [
+          "cripta",
+          "mazmorra",
+          "ruina",
+          "montana"
+        ]
+      },
+      "hpFactor": 1.35,
+      "acBonus": 1,
+      "speed": 30,
+      "rangeFeet": 10,
+      "weakness": "Se desploma sobre roca caliente.",
+      "quirk": "Usa acciones legendarias y cambia de fase bajo presión."
+    },
+    {
+      "id": "bestia-coloso-runico",
+      "name": "Coloso rúnico",
+      "kind": "arquetipo",
+      "gender": "m",
+      "profile": "aggressive",
+      "tags": [
+        "epico",
+        "tier_alto",
+        "masterpiece"
+      ],
+      "weight": 1,
+      "cr": 16,
+      "legendary": true,
+      "immunities": [
+        "Force"
+      ],
+      "resistances": [
+        "Slashing"
+      ],
+      "vulnerabilities": [
+        "Thunder"
+      ],
+      "when": {
+        "cr": [
+          14,
+          18
+        ],
+        "biome": [
+          "cripta",
+          "mazmorra",
+          "ruina",
+          "montana"
+        ]
+      },
+      "hpFactor": 1.35,
+      "acBonus": 1,
+      "speed": 30,
+      "rangeFeet": 10,
+      "weakness": "Romper sus runas baja su CA.",
+      "quirk": "Usa acciones legendarias y cambia de fase bajo presión."
+    },
+    {
+      "id": "bestia-rey-espectro",
+      "name": "Rey espectro",
+      "kind": "arquetipo",
+      "gender": "m",
+      "profile": "aggressive",
+      "tags": [
+        "epico",
+        "tier_alto",
+        "masterpiece"
+      ],
+      "weight": 1,
+      "cr": 17,
+      "legendary": true,
+      "immunities": [
+        "Cold",
+        "Necrotic"
+      ],
+      "resistances": [
+        "Poison"
+      ],
+      "vulnerabilities": [
+        "Radiant"
+      ],
+      "when": {
+        "cr": [
+          15,
+          19
+        ],
+        "biome": [
+          "cripta",
+          "mazmorra",
+          "ruina",
+          "montana"
+        ]
+      },
+      "hpFactor": 1.35,
+      "acBonus": 1,
+      "speed": 30,
+      "rangeFeet": 10,
+      "weakness": "Los cánticos sagrados rompen su aura.",
+      "quirk": "Usa acciones legendarias y cambia de fase bajo presión."
+    },
+    {
+      "id": "bestia-sierpe-sombras",
+      "name": "Sierpe de sombras",
+      "kind": "arquetipo",
+      "gender": "m",
+      "profile": "aggressive",
+      "tags": [
+        "epico",
+        "tier_alto",
+        "masterpiece"
+      ],
+      "weight": 1,
+      "cr": 19,
+      "legendary": true,
+      "immunities": [
+        "Necrotic"
+      ],
+      "resistances": [
+        "Cold"
+      ],
+      "vulnerabilities": [
+        "Radiant"
+      ],
+      "when": {
+        "cr": [
+          17,
+          21
+        ],
+        "biome": [
+          "cripta",
+          "mazmorra",
+          "ruina",
+          "montana"
+        ]
+      },
+      "hpFactor": 1.35,
+      "acBonus": 1,
+      "speed": 30,
+      "rangeFeet": 10,
+      "weakness": "Se debilita bajo luz brillante.",
+      "quirk": "Usa acciones legendarias y cambia de fase bajo presión."
+    },
+    {
+      "id": "bestia-aparecido",
+      "name": "Aparecido",
+      "kind": "arquetipo",
+      "gender": "m",
+      "profile": "guardian",
+      "tags": [
+        "masterpiece"
+      ],
+      "weight": 1,
+      "cr": 5,
+      "when": {
+        "cr": [
+          4,
+          7
+        ],
+        "biome": [
+          "cripta",
+          "mazmorra",
+          "ruina",
+          "montana"
+        ]
+      },
+      "hpFactor": 1.15,
+      "acBonus": 0,
+      "speed": 30,
+      "rangeFeet": 5,
+      "weakness": "Estudia su patrón antes de comprometer tus recursos.",
+      "quirk": "No abandona su puesto y bloquea el paso con cuerpo y coraza."
+    },
+    {
+      "id": "bestia-banshee",
+      "name": "Banshee errante",
+      "kind": "arquetipo",
+      "gender": "m",
+      "profile": "aggressive",
+      "tags": [
+        "masterpiece"
+      ],
+      "weight": 1,
+      "cr": 4,
+      "when": {
+        "cr": [
+          3,
+          6
+        ],
+        "biome": [
+          "cripta",
+          "mazmorra",
+          "ruina",
+          "montana"
+        ]
+      },
+      "hpFactor": 1.15,
+      "acBonus": 0,
+      "speed": 30,
+      "rangeFeet": 5,
+      "weakness": "Estudia su patrón antes de comprometer tus recursos.",
+      "quirk": "Acecha en silencio esperando una apertura para golpear con todo."
+    },
+    {
+      "id": "bestia-momia",
+      "name": "Momia vendada",
+      "kind": "arquetipo",
+      "gender": "m",
+      "profile": "aggressive",
+      "tags": [
+        "masterpiece"
+      ],
+      "weight": 1,
+      "cr": 3,
+      "when": {
+        "cr": [
+          2,
+          5
+        ],
+        "biome": [
+          "cripta",
+          "mazmorra",
+          "ruina",
+          "montana"
+        ]
+      },
+      "hpFactor": 1.15,
+      "acBonus": 0,
+      "speed": 30,
+      "rangeFeet": 5,
+      "weakness": "Estudia su patrón antes de comprometer tus recursos.",
+      "quirk": "Acecha en silencio esperando una apertura para golpear con todo."
+    },
+    {
+      "id": "bestia-vampiro-menor",
+      "name": "Engendro vampírico",
+      "kind": "arquetipo",
+      "gender": "m",
+      "profile": "guardian",
+      "tags": [
+        "masterpiece"
+      ],
+      "weight": 1,
+      "cr": 5,
+      "when": {
+        "cr": [
+          4,
+          7
+        ],
+        "biome": [
+          "cripta",
+          "mazmorra",
+          "ruina",
+          "montana"
+        ]
+      },
+      "hpFactor": 1.15,
+      "acBonus": 0,
+      "speed": 30,
+      "rangeFeet": 5,
+      "weakness": "Estudia su patrón antes de comprometer tus recursos.",
+      "quirk": "No abandona su puesto y bloquea el paso con cuerpo y coraza."
+    },
+    {
+      "id": "bestia-sombra-mayor",
+      "name": "Sombra acechadora",
+      "kind": "arquetipo",
+      "gender": "m",
+      "profile": "aggressive",
+      "tags": [
+        "masterpiece"
+      ],
+      "weight": 1,
+      "cr": 3,
+      "when": {
+        "cr": [
+          2,
+          5
+        ],
+        "biome": [
+          "cripta",
+          "mazmorra",
+          "ruina",
+          "montana"
+        ]
+      },
+      "hpFactor": 1.15,
+      "acBonus": 0,
+      "speed": 30,
+      "rangeFeet": 5,
+      "weakness": "Estudia su patrón antes de comprometer tus recursos.",
+      "quirk": "Acecha en silencio esperando una apertura para golpear con todo."
+    },
+    {
+      "id": "bestia-necrofago-alfa",
+      "name": "Necrófago alfa",
+      "kind": "arquetipo",
+      "gender": "m",
+      "profile": "aggressive",
+      "tags": [
+        "masterpiece"
+      ],
+      "weight": 1,
+      "cr": 4,
+      "when": {
+        "cr": [
+          3,
+          6
+        ],
+        "biome": [
+          "cripta",
+          "mazmorra",
+          "ruina",
+          "montana"
+        ]
+      },
+      "hpFactor": 1.15,
+      "acBonus": 0,
+      "speed": 30,
+      "rangeFeet": 5,
+      "weakness": "Estudia su patrón antes de comprometer tus recursos.",
+      "quirk": "Acecha en silencio esperando una apertura para golpear con todo."
+    },
+    {
+      "id": "bestia-caballero-negro",
+      "name": "Caballero negro",
+      "kind": "arquetipo",
+      "gender": "m",
+      "profile": "guardian",
+      "tags": [
+        "masterpiece"
+      ],
+      "weight": 1,
+      "cr": 6,
+      "when": {
+        "cr": [
+          5,
+          8
+        ],
+        "biome": [
+          "cripta",
+          "mazmorra",
+          "ruina",
+          "montana"
+        ]
+      },
+      "hpFactor": 1.15,
+      "acBonus": 0,
+      "speed": 30,
+      "rangeFeet": 5,
+      "weakness": "Estudia su patrón antes de comprometer tus recursos.",
+      "quirk": "No abandona su puesto y bloquea el paso con cuerpo y coraza."
+    },
+    {
+      "id": "bestia-barbagris",
+      "name": "Demonio barbudo",
+      "kind": "arquetipo",
+      "gender": "m",
+      "profile": "aggressive",
+      "tags": [
+        "masterpiece"
+      ],
+      "weight": 1,
+      "cr": 3,
+      "when": {
+        "cr": [
+          2,
+          5
+        ],
+        "biome": [
+          "cripta",
+          "mazmorra",
+          "ruina",
+          "montana"
+        ]
+      },
+      "hpFactor": 1.15,
+      "acBonus": 0,
+      "speed": 30,
+      "rangeFeet": 5,
+      "weakness": "Estudia su patrón antes de comprometer tus recursos.",
+      "quirk": "Acecha en silencio esperando una apertura para golpear con todo."
+    },
+    {
+      "id": "bestia-perro-infernal",
+      "name": "Sabueso infernal",
+      "kind": "arquetipo",
+      "gender": "m",
+      "profile": "aggressive",
+      "tags": [
+        "masterpiece"
+      ],
+      "weight": 1,
+      "cr": 3,
+      "when": {
+        "cr": [
+          2,
+          5
+        ],
+        "biome": [
+          "cripta",
+          "mazmorra",
+          "ruina",
+          "montana"
+        ]
+      },
+      "hpFactor": 1.15,
+      "acBonus": 0,
+      "speed": 30,
+      "rangeFeet": 5,
+      "weakness": "Estudia su patrón antes de comprometer tus recursos.",
+      "quirk": "Acecha en silencio esperando una apertura para golpear con todo."
+    },
+    {
+      "id": "bestia-succubo",
+      "name": "Súcubo cortesana",
+      "kind": "arquetipo",
+      "gender": "m",
+      "profile": "aggressive",
+      "tags": [
+        "masterpiece"
+      ],
+      "weight": 1,
+      "cr": 4,
+      "when": {
+        "cr": [
+          3,
+          6
+        ],
+        "biome": [
+          "cripta",
+          "mazmorra",
+          "ruina",
+          "montana"
+        ]
+      },
+      "hpFactor": 1.15,
+      "acBonus": 0,
+      "speed": 30,
+      "rangeFeet": 5,
+      "weakness": "Estudia su patrón antes de comprometer tus recursos.",
+      "quirk": "Acecha en silencio esperando una apertura para golpear con todo."
+    },
+    {
+      "id": "bestia-gargola-hierro",
+      "name": "Gárgola de hierro",
+      "kind": "arquetipo",
+      "gender": "m",
+      "profile": "aggressive",
+      "tags": [
+        "masterpiece"
+      ],
+      "weight": 1,
+      "cr": 4,
+      "when": {
+        "cr": [
+          3,
+          6
+        ],
+        "biome": [
+          "cripta",
+          "mazmorra",
+          "ruina",
+          "montana"
+        ]
+      },
+      "hpFactor": 1.15,
+      "acBonus": 0,
+      "speed": 30,
+      "rangeFeet": 5,
+      "weakness": "Estudia su patrón antes de comprometer tus recursos.",
+      "quirk": "Acecha en silencio esperando una apertura para golpear con todo."
+    },
+    {
+      "id": "bestia-mephit-hielo",
+      "name": "Méfit de escarcha",
+      "kind": "arquetipo",
+      "gender": "m",
+      "profile": "aggressive",
+      "tags": [
+        "masterpiece"
+      ],
+      "weight": 1,
+      "cr": 1,
+      "when": {
+        "cr": [
+          1,
+          3
+        ],
+        "biome": [
+          "cripta",
+          "mazmorra",
+          "ruina",
+          "montana"
+        ]
+      },
+      "hpFactor": 1.15,
+      "acBonus": 0,
+      "speed": 30,
+      "rangeFeet": 5,
+      "weakness": "Estudia su patrón antes de comprometer tus recursos.",
+      "quirk": "Acecha en silencio esperando una apertura para golpear con todo."
+    },
+    {
+      "id": "bestia-mephit-lava",
+      "name": "Méfit de ceniza",
+      "kind": "arquetipo",
+      "gender": "m",
+      "profile": "aggressive",
+      "tags": [
+        "masterpiece"
+      ],
+      "weight": 1,
+      "cr": 1,
+      "when": {
+        "cr": [
+          1,
+          3
+        ],
+        "biome": [
+          "cripta",
+          "mazmorra",
+          "ruina",
+          "montana"
+        ]
+      },
+      "hpFactor": 1.15,
+      "acBonus": 0,
+      "speed": 30,
+      "rangeFeet": 5,
+      "weakness": "Estudia su patrón antes de comprometer tus recursos.",
+      "quirk": "Acecha en silencio esperando una apertura para golpear con todo."
+    },
+    {
+      "id": "bestia-golem-carne",
+      "name": "Gólem de carne",
+      "kind": "arquetipo",
+      "gender": "m",
+      "profile": "guardian",
+      "tags": [
+        "masterpiece"
+      ],
+      "weight": 1,
+      "cr": 5,
+      "when": {
+        "cr": [
+          4,
+          7
+        ],
+        "biome": [
+          "cripta",
+          "mazmorra",
+          "ruina",
+          "montana"
+        ]
+      },
+      "hpFactor": 1.15,
+      "acBonus": 0,
+      "speed": 30,
+      "rangeFeet": 5,
+      "weakness": "Estudia su patrón antes de comprometer tus recursos.",
+      "quirk": "No abandona su puesto y bloquea el paso con cuerpo y coraza."
+    },
+    {
+      "id": "bestia-golem-piedra",
+      "name": "Gólem de piedra",
+      "kind": "arquetipo",
+      "gender": "m",
+      "profile": "guardian",
+      "tags": [
+        "masterpiece"
+      ],
+      "weight": 1,
+      "cr": 10,
+      "when": {
+        "cr": [
+          9,
+          12
+        ],
+        "biome": [
+          "cripta",
+          "mazmorra",
+          "ruina",
+          "montana"
+        ]
+      },
+      "hpFactor": 1.15,
+      "acBonus": 0,
+      "speed": 30,
+      "rangeFeet": 5,
+      "weakness": "Estudia su patrón antes de comprometer tus recursos.",
+      "quirk": "No abandona su puesto y bloquea el paso con cuerpo y coraza."
+    },
+    {
+      "id": "bestia-armadura-viva",
+      "name": "Armadura animada",
+      "kind": "arquetipo",
+      "gender": "m",
+      "profile": "aggressive",
+      "tags": [
+        "masterpiece"
+      ],
+      "weight": 1,
+      "cr": 2,
+      "when": {
+        "cr": [
+          1,
+          4
+        ],
+        "biome": [
+          "cripta",
+          "mazmorra",
+          "ruina",
+          "montana"
+        ]
+      },
+      "hpFactor": 1.15,
+      "acBonus": 0,
+      "speed": 30,
+      "rangeFeet": 5,
+      "weakness": "Estudia su patrón antes de comprometer tus recursos.",
+      "quirk": "Acecha en silencio esperando una apertura para golpear con todo."
+    },
+    {
+      "id": "bestia-escultor-hueso",
+      "name": "Escultor de huesos",
+      "kind": "arquetipo",
+      "gender": "m",
+      "profile": "guardian",
+      "tags": [
+        "masterpiece"
+      ],
+      "weight": 1,
+      "cr": 6,
+      "when": {
+        "cr": [
+          5,
+          8
+        ],
+        "biome": [
+          "cripta",
+          "mazmorra",
+          "ruina",
+          "montana"
+        ]
+      },
+      "hpFactor": 1.15,
+      "acBonus": 0,
+      "speed": 30,
+      "rangeFeet": 5,
+      "weakness": "Estudia su patrón antes de comprometer tus recursos.",
+      "quirk": "No abandona su puesto y bloquea el paso con cuerpo y coraza."
+    },
+    {
+      "id": "bestia-arana-fase",
+      "name": "Araña de fase",
+      "kind": "arquetipo",
+      "gender": "m",
+      "profile": "aggressive",
+      "tags": [
+        "masterpiece"
+      ],
+      "weight": 1,
+      "cr": 3,
+      "when": {
+        "cr": [
+          2,
+          5
+        ],
+        "biome": [
+          "cripta",
+          "mazmorra",
+          "ruina",
+          "montana"
+        ]
+      },
+      "hpFactor": 1.15,
+      "acBonus": 0,
+      "speed": 30,
+      "rangeFeet": 5,
+      "weakness": "Estudia su patrón antes de comprometer tus recursos.",
+      "quirk": "Acecha en silencio esperando una apertura para golpear con todo."
+    },
+    {
+      "id": "bestia-manticora",
+      "name": "Mantícora feroz",
+      "kind": "arquetipo",
+      "gender": "m",
+      "profile": "aggressive",
+      "tags": [
+        "masterpiece"
+      ],
+      "weight": 1,
+      "cr": 3,
+      "when": {
+        "cr": [
+          2,
+          5
+        ],
+        "biome": [
+          "cripta",
+          "mazmorra",
+          "ruina",
+          "montana"
+        ]
+      },
+      "hpFactor": 1.15,
+      "acBonus": 0,
+      "speed": 30,
+      "rangeFeet": 5,
+      "weakness": "Estudia su patrón antes de comprometer tus recursos.",
+      "quirk": "Acecha en silencio esperando una apertura para golpear con todo."
+    },
+    {
+      "id": "bestia-quimera",
+      "name": "Quimera tricéfala",
+      "kind": "arquetipo",
+      "gender": "m",
+      "profile": "guardian",
+      "tags": [
+        "masterpiece"
+      ],
+      "weight": 1,
+      "cr": 6,
+      "when": {
+        "cr": [
+          5,
+          8
+        ],
+        "biome": [
+          "cripta",
+          "mazmorra",
+          "ruina",
+          "montana"
+        ]
+      },
+      "hpFactor": 1.15,
+      "acBonus": 0,
+      "speed": 30,
+      "rangeFeet": 5,
+      "weakness": "Estudia su patrón antes de comprometer tus recursos.",
+      "quirk": "No abandona su puesto y bloquea el paso con cuerpo y coraza."
+    },
+    {
+      "id": "bestia-grifo-salvaje",
+      "name": "Grifo salvaje",
+      "kind": "arquetipo",
+      "gender": "m",
+      "profile": "aggressive",
+      "tags": [
+        "masterpiece"
+      ],
+      "weight": 1,
+      "cr": 2,
+      "when": {
+        "cr": [
+          1,
+          4
+        ],
+        "biome": [
+          "cripta",
+          "mazmorra",
+          "ruina",
+          "montana"
+        ]
+      },
+      "hpFactor": 1.15,
+      "acBonus": 0,
+      "speed": 30,
+      "rangeFeet": 5,
+      "weakness": "Estudia su patrón antes de comprometer tus recursos.",
+      "quirk": "Acecha en silencio esperando una apertura para golpear con todo."
+    },
+    {
+      "id": "bestia-basilisco",
+      "name": "Basilisco pétreo",
+      "kind": "arquetipo",
+      "gender": "m",
+      "profile": "aggressive",
+      "tags": [
+        "masterpiece"
+      ],
+      "weight": 1,
+      "cr": 3,
+      "when": {
+        "cr": [
+          2,
+          5
+        ],
+        "biome": [
+          "cripta",
+          "mazmorra",
+          "ruina",
+          "montana"
+        ]
+      },
+      "hpFactor": 1.15,
+      "acBonus": 0,
+      "speed": 30,
+      "rangeFeet": 5,
+      "weakness": "Estudia su patrón antes de comprometer tus recursos.",
+      "quirk": "Acecha en silencio esperando una apertura para golpear con todo."
+    },
+    {
+      "id": "bestia-cockatrice",
+      "name": "Cocatriz veloz",
+      "kind": "arquetipo",
+      "gender": "m",
+      "profile": "aggressive",
+      "tags": [
+        "masterpiece"
+      ],
+      "weight": 1,
+      "cr": 1,
+      "when": {
+        "cr": [
+          1,
+          3
+        ],
+        "biome": [
+          "cripta",
+          "mazmorra",
+          "ruina",
+          "montana"
+        ]
+      },
+      "hpFactor": 1.15,
+      "acBonus": 0,
+      "speed": 30,
+      "rangeFeet": 5,
+      "weakness": "Estudia su patrón antes de comprometer tus recursos.",
+      "quirk": "Acecha en silencio esperando una apertura para golpear con todo."
+    },
+    {
+      "id": "bestia-doppelganger",
+      "name": "Doppelgänger",
+      "kind": "arquetipo",
+      "gender": "m",
+      "profile": "aggressive",
+      "tags": [
+        "masterpiece"
+      ],
+      "weight": 1,
+      "cr": 3,
+      "when": {
+        "cr": [
+          2,
+          5
+        ],
+        "biome": [
+          "cripta",
+          "mazmorra",
+          "ruina",
+          "montana"
+        ]
+      },
+      "hpFactor": 1.15,
+      "acBonus": 0,
+      "speed": 30,
+      "rangeFeet": 5,
+      "weakness": "Estudia su patrón antes de comprometer tus recursos.",
+      "quirk": "Acecha en silencio esperando una apertura para golpear con todo."
+    },
+    {
+      "id": "bestia-minotauro",
+      "name": "Minotauro del laberinto",
+      "kind": "arquetipo",
+      "gender": "m",
+      "profile": "aggressive",
+      "tags": [
+        "masterpiece"
+      ],
+      "weight": 1,
+      "cr": 3,
+      "when": {
+        "cr": [
+          2,
+          5
+        ],
+        "biome": [
+          "cripta",
+          "mazmorra",
+          "ruina",
+          "montana"
+        ]
+      },
+      "hpFactor": 1.15,
+      "acBonus": 0,
+      "speed": 30,
+      "rangeFeet": 5,
+      "weakness": "Estudia su patrón antes de comprometer tus recursos.",
+      "quirk": "Acecha en silencio esperando una apertura para golpear con todo."
+    },
+    {
+      "id": "bestia-medusa",
+      "name": "Medusa velada",
+      "kind": "arquetipo",
+      "gender": "m",
+      "profile": "guardian",
+      "tags": [
+        "masterpiece"
+      ],
+      "weight": 1,
+      "cr": 6,
+      "when": {
+        "cr": [
+          5,
+          8
+        ],
+        "biome": [
+          "cripta",
+          "mazmorra",
+          "ruina",
+          "montana"
+        ]
+      },
+      "hpFactor": 1.15,
+      "acBonus": 0,
+      "speed": 30,
+      "rangeFeet": 5,
+      "weakness": "Estudia su patrón antes de comprometer tus recursos.",
+      "quirk": "No abandona su puesto y bloquea el paso con cuerpo y coraza."
+    },
+    {
+      "id": "bestia-owlbear",
+      "name": "Oso lechuza",
+      "kind": "arquetipo",
+      "gender": "m",
+      "profile": "aggressive",
+      "tags": [
+        "masterpiece"
+      ],
+      "weight": 1,
+      "cr": 3,
+      "when": {
+        "cr": [
+          2,
+          5
+        ],
+        "biome": [
+          "cripta",
+          "mazmorra",
+          "ruina",
+          "montana"
+        ]
+      },
+      "hpFactor": 1.15,
+      "acBonus": 0,
+      "speed": 30,
+      "rangeFeet": 5,
+      "weakness": "Estudia su patrón antes de comprometer tus recursos.",
+      "quirk": "Acecha en silencio esperando una apertura para golpear con todo."
+    },
+    {
+      "id": "bestia-lobo-invernal",
+      "name": "Lobo invernal",
+      "kind": "arquetipo",
+      "gender": "m",
+      "profile": "aggressive",
+      "tags": [
+        "masterpiece"
+      ],
+      "weight": 1,
+      "cr": 3,
+      "when": {
+        "cr": [
+          2,
+          5
+        ],
+        "biome": [
+          "cripta",
+          "mazmorra",
+          "ruina",
+          "montana"
+        ]
+      },
+      "hpFactor": 1.15,
+      "acBonus": 0,
+      "speed": 30,
+      "rangeFeet": 5,
+      "weakness": "Estudia su patrón antes de comprometer tus recursos.",
+      "quirk": "Acecha en silencio esperando una apertura para golpear con todo."
+    },
+    {
+      "id": "bestia-huargo-alfa",
+      "name": "Huargo alfa",
+      "kind": "arquetipo",
+      "gender": "m",
+      "profile": "aggressive",
+      "tags": [
+        "masterpiece"
+      ],
+      "weight": 1,
+      "cr": 2,
+      "when": {
+        "cr": [
+          1,
+          4
+        ],
+        "biome": [
+          "cripta",
+          "mazmorra",
+          "ruina",
+          "montana"
+        ]
+      },
+      "hpFactor": 1.15,
+      "acBonus": 0,
+      "speed": 30,
+      "rangeFeet": 5,
+      "weakness": "Estudia su patrón antes de comprometer tus recursos.",
+      "quirk": "Acecha en silencio esperando una apertura para golpear con todo."
+    },
+    {
+      "id": "bestia-jabalina-ceniza",
+      "name": "Jabalí de ceniza",
+      "kind": "arquetipo",
+      "gender": "m",
+      "profile": "aggressive",
+      "tags": [
+        "masterpiece"
+      ],
+      "weight": 1,
+      "cr": 2,
+      "when": {
+        "cr": [
+          1,
+          4
+        ],
+        "biome": [
+          "cripta",
+          "mazmorra",
+          "ruina",
+          "montana"
+        ]
+      },
+      "hpFactor": 1.15,
+      "acBonus": 0,
+      "speed": 30,
+      "rangeFeet": 5,
+      "weakness": "Estudia su patrón antes de comprometer tus recursos.",
+      "quirk": "Acecha en silencio esperando una apertura para golpear con todo."
+    },
+    {
+      "id": "bestia-serpiente-gigante",
+      "name": "Víbora de ciénaga",
+      "kind": "arquetipo",
+      "gender": "m",
+      "profile": "aggressive",
+      "tags": [
+        "masterpiece"
+      ],
+      "weight": 1,
+      "cr": 2,
+      "when": {
+        "cr": [
+          1,
+          4
+        ],
+        "biome": [
+          "cripta",
+          "mazmorra",
+          "ruina",
+          "montana"
+        ]
+      },
+      "hpFactor": 1.15,
+      "acBonus": 0,
+      "speed": 30,
+      "rangeFeet": 5,
+      "weakness": "Estudia su patrón antes de comprometer tus recursos.",
+      "quirk": "Acecha en silencio esperando una apertura para golpear con todo."
+    },
+    {
+      "id": "bestia-escorpion-arena",
+      "name": "Escorpión de arena",
+      "kind": "arquetipo",
+      "gender": "m",
+      "profile": "aggressive",
+      "tags": [
+        "masterpiece"
+      ],
+      "weight": 1,
+      "cr": 3,
+      "when": {
+        "cr": [
+          2,
+          5
+        ],
+        "biome": [
+          "cripta",
+          "mazmorra",
+          "ruina",
+          "montana"
+        ]
+      },
+      "hpFactor": 1.15,
+      "acBonus": 0,
+      "speed": 30,
+      "rangeFeet": 5,
+      "weakness": "Estudia su patrón antes de comprometer tus recursos.",
+      "quirk": "Acecha en silencio esperando una apertura para golpear con todo."
+    },
+    {
+      "id": "bestia-bruja-mar",
+      "name": "Bruja del mar",
+      "kind": "arquetipo",
+      "gender": "m",
+      "profile": "aggressive",
+      "tags": [
+        "masterpiece"
+      ],
+      "weight": 1,
+      "cr": 4,
+      "when": {
+        "cr": [
+          3,
+          6
+        ],
+        "biome": [
+          "cripta",
+          "mazmorra",
+          "ruina",
+          "montana"
+        ]
+      },
+      "hpFactor": 1.15,
+      "acBonus": 0,
+      "speed": 30,
+      "rangeFeet": 5,
+      "weakness": "Estudia su patrón antes de comprometer tus recursos.",
+      "quirk": "Acecha en silencio esperando una apertura para golpear con todo."
+    },
+    {
+      "id": "bestia-bruja-bosque",
+      "name": "Bruja verde",
+      "kind": "arquetipo",
+      "gender": "m",
+      "profile": "aggressive",
+      "tags": [
+        "masterpiece"
+      ],
+      "weight": 1,
+      "cr": 3,
+      "when": {
+        "cr": [
+          2,
+          5
+        ],
+        "biome": [
+          "cripta",
+          "mazmorra",
+          "ruina",
+          "montana"
+        ]
+      },
+      "hpFactor": 1.15,
+      "acBonus": 0,
+      "speed": 30,
+      "rangeFeet": 5,
+      "weakness": "Estudia su patrón antes de comprometer tus recursos.",
+      "quirk": "Acecha en silencio esperando una apertura para golpear con todo."
+    },
+    {
+      "id": "bestia-bruja-noche",
+      "name": "Bruja nocturna",
+      "kind": "arquetipo",
+      "gender": "m",
+      "profile": "guardian",
+      "tags": [
+        "masterpiece"
+      ],
+      "weight": 1,
+      "cr": 5,
+      "when": {
+        "cr": [
+          4,
+          7
+        ],
+        "biome": [
+          "cripta",
+          "mazmorra",
+          "ruina",
+          "montana"
+        ]
+      },
+      "hpFactor": 1.15,
+      "acBonus": 0,
+      "speed": 30,
+      "rangeFeet": 5,
+      "weakness": "Estudia su patrón antes de comprometer tus recursos.",
+      "quirk": "No abandona su puesto y bloquea el paso con cuerpo y coraza."
+    },
+    {
+      "id": "bestia-gigante-colina",
+      "name": "Gigante de las colinas",
+      "kind": "arquetipo",
+      "gender": "m",
+      "profile": "guardian",
+      "tags": [
+        "masterpiece"
+      ],
+      "weight": 1,
+      "cr": 5,
+      "when": {
+        "cr": [
+          4,
+          7
+        ],
+        "biome": [
+          "cripta",
+          "mazmorra",
+          "ruina",
+          "montana"
+        ]
+      },
+      "hpFactor": 1.15,
+      "acBonus": 0,
+      "speed": 30,
+      "rangeFeet": 5,
+      "weakness": "Estudia su patrón antes de comprometer tus recursos.",
+      "quirk": "No abandona su puesto y bloquea el paso con cuerpo y coraza."
+    },
+    {
+      "id": "bestia-gigante-escarcha",
+      "name": "Gigante de escarcha",
+      "kind": "arquetipo",
+      "gender": "m",
+      "profile": "guardian",
+      "tags": [
+        "masterpiece"
+      ],
+      "weight": 1,
+      "cr": 8,
+      "when": {
+        "cr": [
+          7,
+          10
+        ],
+        "biome": [
+          "cripta",
+          "mazmorra",
+          "ruina",
+          "montana"
+        ]
+      },
+      "hpFactor": 1.15,
+      "acBonus": 0,
+      "speed": 30,
+      "rangeFeet": 5,
+      "weakness": "Estudia su patrón antes de comprometer tus recursos.",
+      "quirk": "No abandona su puesto y bloquea el paso con cuerpo y coraza."
+    },
+    {
+      "id": "bestia-trol-hielo",
+      "name": "Trol de hielo",
+      "kind": "arquetipo",
+      "gender": "m",
+      "profile": "guardian",
+      "tags": [
+        "masterpiece"
+      ],
+      "weight": 1,
+      "cr": 6,
+      "when": {
+        "cr": [
+          5,
+          8
+        ],
+        "biome": [
+          "cripta",
+          "mazmorra",
+          "ruina",
+          "montana"
+        ]
+      },
+      "hpFactor": 1.15,
+      "acBonus": 0,
+      "speed": 30,
+      "rangeFeet": 5,
+      "weakness": "Estudia su patrón antes de comprometer tus recursos.",
+      "quirk": "No abandona su puesto y bloquea el paso con cuerpo y coraza."
+    },
+    {
+      "id": "bestia-espectro-ceniza",
+      "name": "Espectro de ceniza",
+      "kind": "arquetipo",
+      "gender": "m",
+      "profile": "aggressive",
+      "tags": [
+        "masterpiece"
+      ],
+      "weight": 1,
+      "cr": 5,
+      "when": {
+        "cr": [
+          4,
+          7
+        ],
+        "biome": [
+          "cripta",
+          "mazmorra",
+          "ruina",
+          "montana"
+        ]
+      },
+      "hpFactor": 1.15,
+      "acBonus": 0,
+      "speed": 30,
+      "rangeFeet": 5,
+      "weakness": "Estudia su ritmo antes del asalto final.",
+      "quirk": "Acecha en silencio esperando una apertura para golpear con todo."
+    },
+    {
+      "id": "bestia-homunculo-guerra",
+      "name": "Autómata de guerra",
+      "kind": "arquetipo",
+      "gender": "m",
+      "profile": "aggressive",
+      "tags": [
+        "masterpiece"
+      ],
+      "weight": 1,
+      "cr": 7,
+      "when": {
+        "cr": [
+          6,
+          9
+        ],
+        "biome": [
+          "cripta",
+          "mazmorra",
+          "ruina",
+          "montana"
+        ]
+      },
+      "hpFactor": 1.15,
+      "acBonus": 0,
+      "speed": 30,
+      "rangeFeet": 5,
+      "weakness": "Estudia su ritmo antes del asalto final.",
+      "quirk": "Acecha en silencio esperando una apertura para golpear con todo."
+    },
+    {
+      "id": "bestia-dracon-arena",
+      "name": "Draco de las dunas",
+      "kind": "arquetipo",
+      "gender": "m",
+      "profile": "aggressive",
+      "tags": [
+        "masterpiece"
+      ],
+      "weight": 1,
+      "cr": 8,
+      "when": {
+        "cr": [
+          7,
+          10
+        ],
+        "biome": [
+          "cripta",
+          "mazmorra",
+          "ruina",
+          "montana"
+        ]
+      },
+      "hpFactor": 1.15,
+      "acBonus": 0,
+      "speed": 30,
+      "rangeFeet": 5,
+      "weakness": "Estudia su ritmo antes del asalto final.",
+      "quirk": "Acecha en silencio esperando una apertura para golpear con todo."
+    },
+    {
+      "id": "bestia-salamandra-magma",
+      "name": "Salamandra de magma",
+      "kind": "arquetipo",
+      "gender": "m",
+      "profile": "aggressive",
+      "tags": [
+        "masterpiece"
+      ],
+      "weight": 1,
+      "cr": 5,
+      "when": {
+        "cr": [
+          4,
+          7
+        ],
+        "biome": [
+          "cripta",
+          "mazmorra",
+          "ruina",
+          "montana"
+        ]
+      },
+      "hpFactor": 1.15,
+      "acBonus": 0,
+      "speed": 30,
+      "rangeFeet": 5,
+      "weakness": "Estudia su ritmo antes del asalto final.",
+      "quirk": "Acecha en silencio esperando una apertura para golpear con todo."
+    },
+    {
+      "id": "bestia-caminante-bosque",
+      "name": "Caminante de espinas",
+      "kind": "arquetipo",
+      "gender": "m",
+      "profile": "aggressive",
+      "tags": [
+        "masterpiece"
+      ],
+      "weight": 1,
+      "cr": 4,
+      "when": {
+        "cr": [
+          3,
+          6
+        ],
+        "biome": [
+          "cripta",
+          "mazmorra",
+          "ruina",
+          "montana"
+        ]
+      },
+      "hpFactor": 1.15,
+      "acBonus": 0,
+      "speed": 30,
+      "rangeFeet": 5,
+      "weakness": "Estudia su ritmo antes del asalto final.",
+      "quirk": "Acecha en silencio esperando una apertura para golpear con todo."
+    },
+    {
+      "id": "bestia-acechador-niebla",
+      "name": "Acechador de niebla",
+      "kind": "arquetipo",
+      "gender": "m",
+      "profile": "aggressive",
+      "tags": [
+        "masterpiece"
+      ],
+      "weight": 1,
+      "cr": 6,
+      "when": {
+        "cr": [
+          5,
+          8
+        ],
+        "biome": [
+          "cripta",
+          "mazmorra",
+          "ruina",
+          "montana"
+        ]
+      },
+      "hpFactor": 1.15,
+      "acBonus": 0,
+      "speed": 30,
+      "rangeFeet": 5,
+      "weakness": "Estudia su ritmo antes del asalto final.",
+      "quirk": "Acecha en silencio esperando una apertura para golpear con todo."
     }
   ]
 }

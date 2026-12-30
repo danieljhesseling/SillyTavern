@@ -3754,7 +3754,7 @@
         },
         {
           "name": "Ballestero del Cierzo",
-          "x": 15,
+          "x": 14,
           "y": 10
         }
       ],
@@ -4812,7 +4812,7 @@
         },
         {
           "name": "Desertor de Brezo",
-          "x": 15,
+          "x": 14,
           "y": 10
         }
       ],
@@ -6675,12 +6675,34 @@
             {
               "id": "el-sello",
               "text": "¿Qué hace el sello, además de abrir la puerta?",
-              "next": "sello"
+              "next": "sello",
+              "if": [
+                {
+                  "said": "que-dice"
+                },
+                {
+                  "milestone": {
+                    "id": "m-notario",
+                    "is": "done"
+                  }
+                }
+              ]
             },
             {
               "id": "la-catorce",
               "text": "¿Hay alguna cláusula que nadie lea?",
-              "next": "catorce"
+              "next": "catorce",
+              "if": [
+                {
+                  "said": "que-dice"
+                },
+                {
+                  "milestone": {
+                    "id": "m-notario",
+                    "is": "done"
+                  }
+                }
+              ]
             },
             {
               "id": "tiembla",
@@ -6697,7 +6719,15 @@
                     "mood": "enfadado"
                   }
                 }
-              }
+              },
+              "if": [
+                {
+                  "said": "que-dice"
+                },
+                {
+                  "said": "la-catorce"
+                }
+              ]
             },
             {
               "id": "adios",
@@ -6999,9 +7029,14 @@
               "id": "el-mapa",
               "text": "Alguien vendió una copia del mapa de las Sendas. Tú sabes quién.",
               "if": {
-                "attitude": 1
+                "attitude": 1,
+                "milestone": {
+                  "id": "m-calzada",
+                  "is": "done"
+                }
               },
-              "next": "mapa"
+              "next": "mapa",
+              "hidden": true
             },
             {
               "id": "adios",
@@ -7109,14 +7144,33 @@
                     "mood": "triste"
                   }
                 }
+              },
+              "if": {
+                "milestone": {
+                  "id": "m-libro",
+                  "is": "done"
+                }
               }
             },
             {
               "id": "runas",
               "text": "¿Qué runas mueven al guardián de hierro de la Atalaya?",
-              "if": {
-                "class": "Mago"
-              },
+              "if": [
+                {
+                  "class": "Mago",
+                  "milestone": {
+                    "id": "m-libro",
+                    "is": "done"
+                  }
+                },
+                {
+                  "class": "Mago",
+                  "milestone": {
+                    "id": "m-torre",
+                    "is": "done"
+                  }
+                }
+              ],
               "effects": [
                 {
                   "clue": "Las runas del guardián de hierro se apagan un momento cada vez que recibe un golpe de trueno."

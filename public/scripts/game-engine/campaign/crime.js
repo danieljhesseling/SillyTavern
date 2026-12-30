@@ -119,3 +119,119 @@ export function magicIsCrime(spell) {
     if (text(all.damage) || all.drain === true) return true;
     return text(all.target) === 'enemy' && Boolean(text(all.condition));
 }
+
+/**
+ * SK3.3: Agrupa el nivel de búsqueda (`wanted`) por comarca o región.
+ *
+ * @param {any} wanted
+ * @param {any[]} [locations]
+ * @returns {Record<string, {region: string, level: number, fine: number, places: string[]}>}
+ */
+export function bountyByRegion(wanted, locations = []) {
+    const list = readWanted(wanted);
+    const regionMap = new Map();
+    for (const loc of Array.isArray(locations) ? locations : []) {
+        const name = text(loc?.name).toLowerCase();
+        const region = text(loc?.region || loc?.comarca || loc?.name);
+        if (name && region) regionMap.set(name, region);
+    }
+    /** @type {Record<string, {region: string, level: number, fine: number, places: string[]}>} */
+    const out = {};
+    for (const [place, level] of Object.entries(list)) {
+        const region = regionMap.get(place.toLowerCase()) || place;
+        if (!out[region]) out[region] = { region, level: 0, fine: 0, places: [] };
+        out[region].level += level;
+        out[region].fine += level * 15;
+        out[region].places.push(place);
+    }
+    return out;
+}
+
+/**
+ * SK3.3: Opciones tácticas al ser interceptado por guardias según recompensa local/regional.
+ *
+ * @param {Object} input
+ * @param {any} input.wanted
+ * @param {string} input.place
+ * @param {string} [input.region]
+ * @param {number} [input.purse]
+ * @param {number} [input.persuasionMod]
+ */
+export function guardEncounterChoices({ wanted, place, region = '', purse = 0, persuasionMod = 0 }) {
+    const local = guardsAt(wanted, place);
+    const level = local.level;
+    const regionLevel = level;
+    const fine = Math.max(0, level * 15);
+    const bribeCost = Math.max(10, Math.round(fine * 0.6));
+    const bribeDc = Math.max(10, 12 + level);
+    const safePurse = Math.max(0, Number(purse) || 0);
+    const recognized = level >= WANTED_GUARDS;
+    const placeLabel = text(region) ? `${text(place)} (${text(region)})` : text(place);
+    const line = recognized
+        ? `La guardia de ${placeLabel} os reconoce al cruzar la puerta (recompensa ${fine} de oro).`
+        : `Nadie os persigue activamente en ${placeLabel}.`;
+    return {
+        recognized,
+        level,
+        regionLevel,
+        fine,
+        bribeCost,
+        bribeDc,
+        persuasionMod: Number(persuasionMod) || 0,
+        line,
+        choices: [
+            { id: 'pagar', label: `Pagar multa (${fine} de oro)`, enabled: safePurse >= fine },
+            { id: 'sobornar', label: `Sobornar (${bribeCost} de oro, Persuasión CD ${bribeDc})`, enabled: safePurse >= bribeCost },
+            { id: 'huir', label: 'Huir (sube búsqueda +1)', enabled: true },
+            { id: 'calabozo', label: 'Entregarse e ir al calabozo', enabled: true },
+        ],
+    };
+}
+
+/**
+ * SK3.3: Resuelve el intento de soborno a un guardia.
+ *
+ * @param {Object} input
+ * @param {number} input.rollTotal
+ * @param {number} input.dc
+ * @param {number} input.bribeCost
+ * @param {number} input.purse
+ * @param {any} input.wanted
+ * @param {string} input.place
+ */
+export function resolveBribe({ rollTotal, dc, bribeCost, purse, wanted, place }) {
+    const list = readWanted(wanted);
+    const safeCost = Math.max(0, Number(bribeCost) || 0);
+    const safePurse = Math.max(0, Number(purse) || 0);
+    const safePlace = text(place);
+    if (safePurse < safeCost) {
+        return {
+            ok: false,
+            success: false,
+            paid: 0,
+            wanted: list,
+            line: `No tenéis suficiente oro para el soborno (${safeCost}).`,
+        };
+    }
+    if ((Number(rollTotal) || 0) >= (Number(dc) || 12)) {
+        const nextLevel = Math.max(0, (list[safePlace] ?? 0) - 1);
+        const nextWanted = { ...list };
+        if (nextLevel > 0) nextWanted[safePlace] = nextLevel;
+        else delete nextWanted[safePlace];
+        return {
+            ok: true,
+            success: true,
+            paid: safeCost,
+            wanted: nextWanted,
+            line: `El guardia guarda las ${safeCost} monedas y mira hacia otro lado.`,
+        };
+    }
+    const nextWanted = { ...list, [safePlace]: (list[safePlace] ?? 0) + 1 };
+    return {
+        ok: true,
+        success: false,
+        paid: 0,
+        wanted: nextWanted,
+        line: `¡El guardia rechaza el soborno e incrementa vuestra búsqueda en ${safePlace}!`,
+    };
+}

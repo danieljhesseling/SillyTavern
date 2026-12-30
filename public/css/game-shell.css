@@ -40,14 +40,156 @@ body.game-shell-on:not(.game-shell-paused) #top-settings-holder {
    cabecera de verdad (`--gs-head-bottom`, lo pone game-shell.js): con la misión larga o el
    reloj en dos líneas crece, y un alto fijo dejaba el aviso encima de la Mesa. En pausa, con
    la barra de vuelta, siguen como siempre. */
-body.game-shell-on:not(.game-shell-paused) > #toast-container {
-    margin-top: calc(var(--gs-head-bottom, 96px) + 6px);
+/* MG3: avisos flotantes en esquina superior derecha con estética de cristal oscuro y borde dorado
+   fino, para no tapar nunca el centro del arte ni usar los bloques planos de Toastr. */
+body.game-shell-on:not(.game-shell-paused) #toast-container {
+    top: calc(var(--gs-head-bottom, 96px) + 8px) !important;
+    right: 14px !important;
+    left: auto !important;
+    margin-top: 0 !important;
+    transform: none !important;
+    width: min(340px, calc(100vw - 24px)) !important;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+body.game-shell-on:not(.game-shell-paused) #toast-container > .toast {
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 10px 30px 10px 14px !important;
+    background-color: rgba(18, 15, 12, 0.94) !important;
+    background-image: none !important;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(201, 168, 106, 0.36) !important;
+    border-left: 3px solid var(--gs-accent-gold, #e2c27a) !important;
+    border-radius: 10px !important;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.58) !important;
+    color: #f3ebda !important;
+    opacity: 0.98 !important;
+    font-size: 0.86rem !important;
+    line-height: 1.38 !important;
+}
+
+body.game-shell-on:not(.game-shell-paused) #toast-container > .toast.toast-success {
+    border-left-color: #4ade80 !important;
+}
+
+body.game-shell-on:not(.game-shell-paused) #toast-container > .toast.toast-warning {
+    border-left-color: #f59e0b !important;
+}
+
+body.game-shell-on:not(.game-shell-paused) #toast-container > .toast.toast-error {
+    border-left-color: #ef4444 !important;
+}
+
+body.game-shell-on:not(.game-shell-paused) #toast-container > .toast .toast-title {
+    font-size: 0.78rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--gs-accent-gold, #e2c27a) !important;
+    margin-bottom: 2px;
+}
+
+body.game-shell-on:not(.game-shell-paused) #toast-container > .toast.toast-success .toast-title {
+    color: #86efac !important;
+}
+
+body.game-shell-on:not(.game-shell-paused) #toast-container > .toast.toast-warning .toast-title {
+    color: #fcd34d !important;
+}
+
+body.game-shell-on:not(.game-shell-paused) #toast-container > .toast.toast-error .toast-title {
+    color: #fca5a5 !important;
+}
+
+body.game-shell-on:not(.game-shell-paused) #toast-container > .toast .toast-message {
+    color: rgba(245, 238, 224, 0.92) !important;
+}
+
+body.game-shell-on:not(.game-shell-paused) #toast-container > .toast .toast-close-button {
+    top: 6px !important;
+    right: 8px !important;
+    color: rgba(245, 238, 224, 0.55) !important;
+    text-shadow: none !important;
+    font-size: 16px !important;
 }
 
 /* H18 (tanda 22): un aviso que espera a que se cierre la tarjeta del centro (la victoria, el
    final, el Salón de la fama) no se ve, y su tiempo no corre (`notice-hold.js`). */
 #toast-container > .toast.gs-toast-held {
     display: none !important;
+}
+
+/* ===== Oleada U2: Chapa de rango, oro en vivo, PG temporales y micro-alertas ===== */
+.gs-rank-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border-color: var(--gs-rank-color, #e2c27a) !important;
+    color: var(--gs-rank-color, #f7d77d) !important;
+    font-weight: 700 !important;
+}
+
+.gs-rank-chip.is-exam-ready {
+    box-shadow: 0 0 10px rgba(251, 191, 36, 0.45);
+    animation: gs-pulse-gold 1.8s ease-in-out infinite;
+}
+
+@keyframes gs-pulse-gold {
+    0%, 100% { box-shadow: 0 0 6px rgba(251, 191, 36, 0.35); }
+    50% { box-shadow: 0 0 14px rgba(251, 191, 36, 0.78); }
+}
+
+.gs-purse-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #ffe28a;
+    background: rgba(218, 175, 86, 0.14);
+    border: 1px solid rgba(218, 175, 86, 0.4);
+    white-space: nowrap;
+}
+
+.gs-chip-hp {
+    position: relative;
+}
+
+.gs-party-temp-bar {
+    position: absolute;
+    top: 0;
+    right: 0;
+    height: 100%;
+    background: rgba(56, 189, 248, 0.85);
+    border-left: 1px solid rgba(255, 255, 255, 0.55);
+    pointer-events: none;
+}
+
+.gs-party-surv-icons {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: 4px;
+    font-size: 0.7rem;
+}
+
+.gs-party-surv-icons .is-critico { color: #f87171; }
+.gs-party-surv-icons .is-aviso { color: #fbbf24; }
+
+.gs-shortcuts-grid {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 6px 14px;
+    align-items: center;
+    font-size: 0.88rem;
+    padding: 6px 2px;
+    text-align: left;
 }
 
 body.game-shell-on {
@@ -2735,14 +2877,18 @@ body[data-narrator-font="maquina"] #chat .mes:not([is_user="true"]) .mes_text {
 
 .gs-vn-aside .vn-aside-line {
     margin: 0;
-    padding: 0.35rem 0.8rem;
-    font-size: calc(0.85rem * var(--gs-text-scale, 1));
-    line-height: 1.35;
-    color: var(--SmartThemeBodyColor);
-    background: rgba(18, 16, 14, 0.88);
-    border: 1px solid var(--gs-gold-line);
-    border-radius: 8px;
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.6);
+    padding: 0.32rem 0.72rem;
+    font-size: calc(0.8rem * var(--gs-text-scale, 1));
+    line-height: 1.32;
+    color: rgba(245, 238, 224, 0.92);
+    background: rgba(16, 13, 10, 0.86);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(201, 168, 106, 0.32);
+    border-left: 2px solid var(--gs-accent-gold, #e2c27a);
+    border-radius: 7px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+    transition: opacity 0.18s ease, transform 0.18s ease;
 }
 
 .gs-vn-aside .vn-aside-line > i {
@@ -2850,6 +2996,12 @@ body[data-narrator-font="maquina"] #chat .mes:not([is_user="true"]) .mes_text {
 
 .gs-root[data-scene="dialogue"]:not(.gs-vn-log) .gs-chat-slot #chat {
     display: none;
+}
+
+/* Barras de extensiones de terceros inyectadas en #sheld (ej. Extension-TopInfoBar):
+   dentro del Modo Juego no deben colarse entre la escena y la barra del grupo. */
+.gs-root .gs-chat-slot #sheld > :not(#chat):not(#form_sheld) {
+    display: none !important;
 }
 
 /* Abierto, el registro tapa la escena desde arriba. Sin `grid-area: auto` se medía desde su
@@ -3897,6 +4049,10 @@ body[data-narrator-font="maquina"] #chat .mes:not([is_user="true"]) .mes_text {
     display: none !important;
 }
 
+.gs-root[data-scene="dialogue"].gs-offline:not(.gs-vn-log) .gs-chat-slot {
+    display: none;
+}
+
 /* J18.8: sin pestañas de escena ni la X. Se sale desde la pausa, y la pausa lleva su botón
    también con ratón: sin la X, era la única puerta que no se veía. */
 .gs-root.gs-offline .gs-scenes,
@@ -4029,4 +4185,730 @@ body.game-shell-on:has(> #game-shell.gs-offline) #right-nav-panel {
         justify-content: space-between;
         gap: 4px;
     }
+}
+
+/* ==========================================================================
+   Fase 5 · Rediseño AAA de Interfaz RPG — Cabecera, Novela Visual y Charla
+   Estética obsidiana forjada + latón-oro, lectura editorial y micro-relieve.
+   ========================================================================== */
+
+/* ---- Cabecera superior ---- */
+.gs-head {
+    background: linear-gradient(180deg, rgba(26, 21, 16, 0.97) 0%, rgba(13, 10, 8, 0.96) 100%);
+    border-bottom: 1px solid rgba(214, 180, 106, 0.34);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.52), inset 0 -1px 0 rgba(255, 232, 178, 0.08);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+.gs-scene-btn {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, rgba(0, 0, 0, 0.25) 100%);
+    border-color: rgba(214, 180, 106, 0.24);
+    border-radius: 7px;
+    transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.gs-scene-btn.active {
+    background: linear-gradient(180deg, rgba(226, 194, 122, 0.24) 0%, rgba(130, 96, 40, 0.2) 100%);
+    border-color: rgba(226, 194, 122, 0.78);
+    box-shadow: 0 0 14px rgba(226, 194, 122, 0.18), inset 0 1px 0 rgba(255, 240, 200, 0.22);
+}
+
+.gs-clock-btn {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(0, 0, 0, 0.22) 100%);
+    border-color: rgba(214, 180, 106, 0.22);
+    border-radius: 7px;
+}
+
+.gs-day-part.gs-day-ahora {
+    background: linear-gradient(180deg, rgba(226, 194, 122, 0.2) 0%, rgba(120, 86, 30, 0.18) 100%);
+    box-shadow: 0 0 10px rgba(226, 194, 122, 0.22);
+}
+
+/* ---- Escena de Novela Visual ---- */
+@keyframes vnPortraitIn {
+    from { opacity: 0; transform: translateY(10px) scale(0.985); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.gs-root[data-scene="dialogue"] .gs-vn-portrait:not([hidden]) {
+    filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.85));
+    animation: vnPortraitIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.gs-root[data-scene="dialogue"] .gs-vn-portrait.gs-vn-drawn:not([hidden]) {
+    background: radial-gradient(ellipse at 50% 92%, rgba(226, 194, 122, 0.26) 0%, rgba(180, 130, 58, 0.08) 42%, transparent 72%);
+}
+
+.gs-root[data-scene="dialogue"] .gs-vn-box {
+    background: linear-gradient(180deg, rgba(25, 20, 15, 0.94) 0%, rgba(12, 9, 7, 0.97) 100%);
+    border: 1px solid rgba(214, 180, 106, 0.5);
+    border-radius: 14px;
+    box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.88),
+        inset 0 0 0 1px rgba(226, 194, 122, 0.14),
+        inset 0 1px 0 rgba(255, 236, 188, 0.22),
+        inset 0 -18px 34px rgba(0, 0, 0, 0.35);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+.gs-root[data-scene="dialogue"] .gs-vn-box::before {
+    height: 3px;
+    background: linear-gradient(90deg, transparent 4%, rgba(226, 194, 122, 0.35) 22%, #f1d999 50%, rgba(226, 194, 122, 0.35) 78%, transparent 96%);
+    opacity: 0.9;
+}
+
+.gs-root[data-scene="dialogue"] .gs-vn-box::after {
+    content: '';
+    position: absolute;
+    left: 24px;
+    right: 24px;
+    bottom: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(226, 194, 122, 0.28), transparent);
+    pointer-events: none;
+}
+
+.gs-root[data-scene="dialogue"] .gs-vn-nameplate:not([hidden]) {
+    top: -21px;
+    left: 34px;
+    padding: 0.42rem 1.85rem;
+    font-family: Georgia, "Palatino Linotype", serif;
+    font-size: 1.08rem;
+    letter-spacing: 0.06em;
+    color: #f6e0a4;
+    background: linear-gradient(135deg, #3a2c1d 0%, #1d1610 56%, #120e0a 100%);
+    border: 1px solid rgba(235, 200, 122, 0.85);
+    border-radius: 6px;
+    box-shadow:
+        0 8px 22px rgba(0, 0, 0, 0.72),
+        0 0 18px rgba(226, 194, 122, 0.16),
+        inset 0 1px 0 rgba(255, 240, 202, 0.28);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.92);
+}
+
+.gs-root[data-scene="dialogue"] .gs-vn-text {
+    color: #f3ece0;
+    line-height: 1.66;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(214, 180, 106, 0.35) transparent;
+}
+
+.gs-root[data-scene="dialogue"] .gs-vn-text::-webkit-scrollbar {
+    width: 6px;
+}
+
+.gs-root[data-scene="dialogue"] .gs-vn-text::-webkit-scrollbar-thumb {
+    background: rgba(214, 180, 106, 0.35);
+    border-radius: 999px;
+}
+
+/* ---- Fichas de acción y tarjetas del grupo ---- */
+.gs-chip-action {
+    border: 1px solid rgba(214, 180, 106, 0.3);
+    border-radius: 10px;
+    background: linear-gradient(180deg, rgba(36, 29, 22, 0.88) 0%, rgba(18, 14, 10, 0.92) 100%);
+    color: #efe5d2;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 236, 188, 0.1);
+    transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease, transform 0.14s ease, box-shadow 0.16s ease;
+}
+
+.gs-chip-action > i {
+    color: rgba(226, 194, 122, 0.82);
+    opacity: 0.95;
+}
+
+.gs-chip-action:hover,
+.gs-chip-action:focus-visible {
+    border-color: rgba(236, 204, 130, 0.9);
+    background: linear-gradient(180deg, rgba(72, 54, 30, 0.85) 0%, rgba(36, 26, 15, 0.92) 100%);
+    color: #fff3d1;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.48), 0 0 14px rgba(226, 194, 122, 0.18);
+}
+
+.gs-chip {
+    background: linear-gradient(180deg, rgba(30, 24, 19, 0.92) 0%, rgba(16, 12, 9, 0.95) 100%);
+    border-color: rgba(214, 180, 106, 0.28);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 236, 188, 0.08);
+}
+
+/* ---- Ventana de Charla Libre (.tk-*) ---- */
+.tk-root {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 4px 2px;
+}
+
+.tk-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 14px;
+    border: 1px solid rgba(214, 180, 106, 0.34);
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(40, 31, 21, 0.9) 0%, rgba(17, 13, 10, 0.94) 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 236, 188, 0.14), 0 8px 22px rgba(0, 0, 0, 0.38);
+}
+
+.tk-portrait {
+    flex: 0 0 68px;
+    width: 68px;
+    height: 68px;
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid rgba(226, 194, 122, 0.62);
+    background: radial-gradient(ellipse at 50% 80%, rgba(226, 194, 122, 0.24), rgba(14, 11, 8, 0.95) 75%);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.65), inset 0 0 12px rgba(0, 0, 0, 0.45);
+}
+
+.tk-portrait img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+}
+
+.tk-initial {
+    font-family: Georgia, "Palatino Linotype", serif;
+    font-size: 1.85rem;
+    font-weight: 700;
+    color: var(--gs-accent-gold, #e2c27a);
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
+}
+
+.tk-identity {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.tk-name {
+    margin: 0 0 4px !important;
+    font-family: Georgia, "Palatino Linotype", serif;
+    font-size: 1.32rem;
+    letter-spacing: 0.03em;
+    color: #f6e0a4;
+}
+
+.tk-who {
+    margin: 0 0 4px;
+    gap: 8px;
+}
+
+.tk-trade {
+    padding: 2px 9px;
+    border-radius: 999px;
+    border: 1px solid rgba(214, 180, 106, 0.28);
+    background: rgba(0, 0, 0, 0.35);
+    color: #ded2bc;
+    font-size: 0.78rem;
+    text-transform: capitalize;
+    opacity: 1;
+}
+
+.tk-mood {
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(214, 180, 106, 0.3);
+}
+
+.tk-mood[data-band="buena"] {
+    background: rgba(46, 125, 74, 0.24);
+    border-color: rgba(116, 204, 134, 0.65);
+    color: #bbf7c8;
+}
+
+.tk-mood[data-band="mala"] {
+    background: rgba(153, 52, 48, 0.26);
+    border-color: rgba(235, 114, 104, 0.65);
+    color: #fecaca;
+}
+
+.tk-voice {
+    margin: 0;
+    font-size: 0.84rem;
+    color: rgba(226, 210, 180, 0.78);
+    opacity: 1;
+}
+
+.tk-log {
+    min-height: 76px;
+    max-height: 240px;
+    margin: 0;
+    padding: 12px 16px;
+    font-family: Georgia, "Palatino Linotype", serif;
+    font-size: 0.98rem;
+    line-height: 1.6;
+    color: #f3ece0;
+    border: 1px solid rgba(214, 180, 106, 0.2);
+    border-left: 3px solid var(--gs-accent-gold, #e2c27a);
+    border-radius: 10px;
+    background: linear-gradient(180deg, rgba(16, 12, 9, 0.78), rgba(10, 8, 6, 0.88));
+    box-shadow: inset 0 2px 12px rgba(0, 0, 0, 0.45);
+}
+
+.gs-panel .tk-topic,
+.gs-panel .tk-act {
+    padding: 7px 13px;
+    border-radius: 9px;
+    border: 1px solid rgba(214, 180, 106, 0.26);
+    border-left: 3px solid rgba(214, 180, 106, 0.35);
+    background: linear-gradient(180deg, rgba(36, 29, 22, 0.88), rgba(19, 15, 11, 0.92));
+    color: #efe5d2;
+    font-size: 0.86rem;
+    transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease, transform 0.14s ease;
+}
+
+.gs-panel .tk-topic:hover,
+.gs-panel .tk-topic:focus-visible,
+.gs-panel .tk-act:hover,
+.gs-panel .tk-act:focus-visible {
+    border-color: rgba(235, 200, 122, 0.88);
+    border-left-color: #f3d689;
+    background: linear-gradient(180deg, rgba(72, 54, 30, 0.86), rgba(34, 24, 14, 0.94));
+    color: #fff3d1;
+    transform: translateX(2px);
+}
+
+.gs-panel .tk-act[data-act="amenazar"],
+.gs-panel .tk-act.tk-act--risky {
+    border-left-color: rgba(224, 96, 90, 0.78);
+    border-color: rgba(208, 104, 98, 0.42);
+}
+
+.gs-panel .tk-act[data-act="amenazar"]:hover,
+.gs-panel .tk-act.tk-act--risky:hover {
+    border-color: #f0807a;
+    background: linear-gradient(180deg, rgba(92, 30, 28, 0.86), rgba(46, 15, 14, 0.94));
+    color: #ffe4e2;
+}
+
+.tk-actions {
+    padding-top: 10px;
+    border-top: 1px solid rgba(214, 180, 106, 0.16);
+}
+
+:root[data-gs-motion="none"] .gs-root[data-scene="dialogue"] .gs-vn-portrait:not([hidden]) {
+    animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .gs-root[data-scene="dialogue"] .gs-vn-portrait:not([hidden]) {
+        animation: none;
+    }
+}
+
+@media (max-width: 600px) {
+    .tk-header {
+        gap: 10px;
+        padding: 10px;
+    }
+
+    .tk-portrait {
+        flex: 0 0 54px;
+        width: 54px;
+        height: 54px;
+    }
+}
+
+/* ==========================================================================
+   Limpieza y Unificación AAA de Menús: Barra superior, Pausa, Título y Modales
+   ========================================================================== */
+
+/* ---- Botones de la barra superior (.gs-guide-btn) ---- */
+.gs-guide-btn {
+    border: 1px solid rgba(214, 180, 106, 0.28);
+    border-radius: 7px;
+    background: linear-gradient(180deg, rgba(34, 27, 20, 0.88), rgba(16, 12, 9, 0.92));
+    color: #efe5d2;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 236, 188, 0.08);
+    transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease, transform 0.14s ease, box-shadow 0.15s ease;
+}
+
+.gs-guide-btn:hover,
+.gs-guide-btn:focus-visible {
+    border-color: rgba(235, 200, 122, 0.88);
+    background: linear-gradient(180deg, rgba(72, 54, 30, 0.88), rgba(34, 24, 13, 0.95));
+    color: #fff3d1;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45), 0 0 10px rgba(226, 194, 122, 0.18);
+}
+
+/* ---- Menú de Pausa (.gs-pause-*) ---- */
+.gs-pause {
+    background: rgba(6, 5, 4, 0.72);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+}
+
+.gs-pause-card {
+    position: relative;
+    min-width: min(350px, 92vw);
+    padding: 22px 20px 16px;
+    border: 1px solid rgba(214, 180, 106, 0.52);
+    border-radius: 14px;
+    background: linear-gradient(180deg, rgba(28, 22, 16, 0.97) 0%, rgba(12, 9, 7, 0.99) 100%);
+    box-shadow:
+        0 26px 70px rgba(0, 0, 0, 0.9),
+        inset 0 0 0 1px rgba(226, 194, 122, 0.12),
+        inset 0 1px 0 rgba(255, 238, 196, 0.2);
+}
+
+.gs-pause-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 16px;
+    right: 16px;
+    height: 3px;
+    border-radius: 0 0 4px 4px;
+    background: linear-gradient(90deg, transparent, #f1d999, transparent);
+    opacity: 0.85;
+}
+
+.gs-pause-title {
+    font-family: Georgia, "Palatino Linotype", serif;
+    font-size: 1.4rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #f6e0a4;
+    opacity: 1;
+    margin-bottom: 16px;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
+}
+
+.gs-pause-btn {
+    border: 1px solid rgba(214, 180, 106, 0.28);
+    border-left: 3px solid rgba(214, 180, 106, 0.45);
+    border-radius: 9px;
+    background: linear-gradient(180deg, rgba(38, 30, 22, 0.9), rgba(18, 14, 10, 0.94));
+    color: #f3ece0;
+    transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease, transform 0.14s ease;
+}
+
+.gs-pause-btn:hover,
+.gs-pause-btn:focus-visible {
+    border-color: rgba(235, 200, 122, 0.88);
+    border-left-color: #f7db92;
+    background: linear-gradient(180deg, rgba(72, 54, 30, 0.88), rgba(34, 24, 14, 0.95));
+    color: #fff3d1;
+    transform: translateX(2px);
+    outline: none;
+}
+
+.gs-pause-tools {
+    margin: 4px 0 6px;
+}
+
+.gs-pause-tools-sum {
+    list-style: none;
+    cursor: pointer;
+}
+
+.gs-pause-tools-sum::-webkit-details-marker {
+    display: none;
+}
+
+.gs-pause-caret {
+    font-size: 0.78em;
+    opacity: 0.75;
+    transition: transform 0.18s ease;
+}
+
+.gs-pause-tools[open] .gs-pause-caret {
+    transform: rotate(180deg);
+}
+
+.gs-pause-tools-body {
+    padding: 4px 0 2px 10px;
+    border-left: 1px solid rgba(214, 180, 106, 0.24);
+    margin: 2px 0 6px 8px;
+}
+
+.gs-pause-subbtn {
+    padding: 7px 10px;
+    font-size: 0.86em;
+}
+
+.gs-pause-leave {
+    display: block;
+    width: 100%;
+    margin-top: 8px;
+    padding: 6px;
+    border: none;
+    background: transparent;
+    color: rgba(214, 198, 170, 0.65);
+    font-size: 0.78rem;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.gs-pause-leave:hover {
+    color: #f6e0a4;
+}
+
+/* ---- Menú Principal / Pantalla de Título (.gs-menu-btn) ---- */
+.gs-menu-btn {
+    border: 1px solid rgba(214, 180, 106, 0.32) !important;
+    border-left: 3px solid rgba(226, 194, 122, 0.65) !important;
+    border-radius: 11px !important;
+    background: linear-gradient(180deg, rgba(36, 28, 20, 0.92), rgba(16, 12, 9, 0.95)) !important;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 236, 190, 0.12);
+    transition: border-color 0.16s ease, background 0.16s ease, transform 0.15s ease, box-shadow 0.16s ease;
+}
+
+.gs-menu-btn:hover,
+.gs-menu-btn:focus-visible {
+    border-color: #f4d685 !important;
+    background: linear-gradient(180deg, rgba(74, 55, 30, 0.92), rgba(34, 24, 13, 0.96)) !important;
+    transform: translateX(3px);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55), 0 0 16px rgba(226, 194, 122, 0.22);
+}
+
+/* ---- Marco AAA unificado para todos los modales .popup:has(.gs-panel) ---- */
+.popup:has(.gs-panel) {
+    border: 1px solid rgba(214, 180, 106, 0.5);
+    border-radius: 14px;
+    background: linear-gradient(180deg, rgba(26, 20, 15, 0.97) 0%, rgba(12, 9, 7, 0.99) 100%);
+    box-shadow:
+        0 26px 70px rgba(0, 0, 0, 0.9),
+        inset 0 0 0 1px rgba(226, 194, 122, 0.12),
+        inset 0 1px 0 rgba(255, 236, 188, 0.18);
+}
+
+.popup:has(.gs-panel) .popup-controls .menu_button.popup-button-ok {
+    border-radius: 8px;
+}
+
+/* Barra rápida dentro de Diario (Semana / Dados) */
+.jr-quick-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(214, 180, 106, 0.2);
+}
+
+.jr-quick-btn {
+    border-color: rgba(214, 180, 106, 0.32) !important;
+    font-size: 0.82rem;
+}
+
+
+/* === Dirección Artística CRPG Artesanal (Anti-SaaS) === */
+.gs-head {
+    min-height: 44px;
+    padding: 0 14px;
+    gap: 0 10px;
+    background: linear-gradient(180deg, #1d1712 0%, #100c09 100%);
+    border-bottom: 1px solid rgba(206, 166, 92, 0.5);
+    box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.9), 0 6px 20px rgba(0, 0, 0, 0.7);
+}
+
+.gs-head:has(> .gs-focus.gs-focus-empty)::after {
+    display: none;
+}
+
+.gs-head-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 44px;
+}
+
+.gs-head-bar > .gs-tools {
+    display: flex;
+    align-items: center;
+    margin-left: auto;
+    gap: 0;
+}
+
+.gs-head-bar > .gs-tools .gs-guide {
+    display: inline-flex;
+    align-items: center;
+    gap: 0;
+}
+
+/* Placas grabadas de cabecera (sin estética pill SaaS) */
+.gs-guide-btn {
+    height: 32px;
+    padding: 0 11px !important;
+    border: none !important;
+    border-right: 1px solid rgba(196, 156, 84, 0.16) !important;
+    border-bottom: 2px solid transparent !important;
+    border-radius: 2px !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: #e8dcc4 !important;
+    font-family: var(--rpg-font-display, Georgia, serif) !important;
+    font-size: 0.86rem !important;
+    letter-spacing: 0.02em;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease !important;
+}
+
+.gs-guide-btn:hover,
+.gs-guide-btn:focus-visible {
+    background: linear-gradient(180deg, rgba(212, 170, 92, 0.08), rgba(212, 170, 92, 0.2)) !important;
+    border-bottom-color: rgba(235, 200, 122, 0.9) !important;
+    color: #fff2cc !important;
+    transform: none !important;
+    box-shadow: none !important;
+}
+
+.gs-rank-chip {
+    margin-right: 6px;
+    border: 1px solid rgba(206, 166, 92, 0.45) !important;
+    border-radius: 2px !important;
+    background: linear-gradient(180deg, rgba(44, 34, 22, 0.92), rgba(20, 15, 10, 0.96)) !important;
+    color: var(--gs-rank-color, #f0d38c) !important;
+    font-family: var(--rpg-font-display, Georgia, serif) !important;
+    font-weight: 700 !important;
+    padding: 0 10px !important;
+}
+
+.gs-purse-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 30px;
+    padding: 0 11px;
+    margin-right: 8px;
+    border: 1px solid rgba(206, 166, 92, 0.36);
+    border-radius: 2px;
+    background: linear-gradient(180deg, rgba(32, 24, 15, 0.9), rgba(15, 11, 7, 0.95));
+    color: #f3d689;
+    font-family: var(--rpg-font-display, Georgia, serif);
+    font-size: 0.84rem;
+    font-weight: 700;
+    box-shadow: inset 0 1px 0 rgba(255, 232, 170, 0.1);
+}
+
+.gs-root.gs-offline .gs-head-bar > .gs-pause-open {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 32px;
+    margin-left: 6px;
+    border: 1px solid rgba(206, 166, 92, 0.32) !important;
+    border-radius: 2px !important;
+    background: rgba(26, 20, 14, 0.85) !important;
+    color: #e8d8b6 !important;
+}
+
+.gs-root.gs-offline .gs-head-bar > .gs-pause-open:hover {
+    border-color: rgba(235, 200, 122, 0.85) !important;
+    background: rgba(66, 49, 26, 0.72) !important;
+}
+
+/* Reloj almanaque compacto (sin checklist truncado en cabecera) */
+.gs-head-bar .gs-clock {
+    font-family: var(--rpg-font-display, Georgia, serif);
+    color: #e4d5b6;
+}
+
+.gs-head-bar .gs-clock-what {
+    display: none !important;
+}
+
+.gs-head-bar .gs-clock-part {
+    border-radius: 2px !important;
+    padding: 2px 8px !important;
+    font-size: 0.78rem !important;
+    font-family: var(--rpg-font-display, Georgia, serif);
+    border-color: rgba(196, 156, 84, 0.25) !important;
+}
+
+.gs-head-bar .gs-clock-part.now,
+.gs-head-bar .gs-clock-part[data-state="ahora"] {
+    background: linear-gradient(180deg, rgba(164, 124, 58, 0.34), rgba(88, 62, 24, 0.42)) !important;
+    border-color: rgba(235, 198, 118, 0.78) !important;
+    color: #fff2cf !important;
+}
+
+/* Dock inferior CRPG del grupo (retratos biselados, nunca cortados) */
+.gs-root[data-scene="exploration"] .gs-actions {
+    flex-shrink: 0;
+    padding: 10px 24px 12px !important;
+    background: linear-gradient(180deg, rgba(16, 12, 9, 0.94), rgba(9, 7, 5, 0.99)) !important;
+    border-top: 1px solid rgba(206, 166, 92, 0.45) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 232, 175, 0.12), 0 -10px 28px rgba(0, 0, 0, 0.72) !important;
+}
+
+.gs-party-strip {
+    gap: 12px;
+    align-items: stretch;
+}
+
+.gs-party-strip .gs-chip {
+    min-width: 215px;
+    padding: 6px 12px 6px 6px;
+    border-radius: 2px !important;
+    border: 1px solid rgba(196, 156, 84, 0.42) !important;
+    background: linear-gradient(180deg, rgba(28, 22, 17, 0.96), rgba(14, 10, 8, 0.98)) !important;
+    box-shadow: inset 0 0 0 2px rgba(9, 7, 5, 0.8), 0 6px 16px rgba(0, 0, 0, 0.65) !important;
+}
+
+.gs-party-strip .gs-chip.fallen {
+    border-color: rgba(182, 68, 62, 0.72) !important;
+    background: linear-gradient(180deg, rgba(42, 16, 15, 0.95), rgba(18, 9, 8, 0.98)) !important;
+}
+
+.gs-party-strip .gs-chip-avatar,
+.gs-party-strip .gs-chip-pixel {
+    width: 48px !important;
+    height: 48px !important;
+    border-radius: 2px !important;
+    border: 1px solid rgba(212, 174, 102, 0.55);
+    box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.75);
+    flex-shrink: 0;
+}
+
+.gs-party-strip .gs-chip.fallen .gs-chip-avatar,
+.gs-party-strip .gs-chip.fallen .gs-chip-pixel {
+    filter: grayscale(0.85) brightness(0.75);
+    border-color: rgba(190, 78, 72, 0.7);
+}
+
+.gs-party-strip .gs-chip-name {
+    font-family: var(--rpg-font-display, Georgia, serif);
+    font-size: 0.96rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: #f3e6ca;
+}
+
+.gs-party-strip .gs-chip-hp {
+    height: 7px;
+    border-radius: 1px;
+    background: #140d0b;
+    border: 1px solid rgba(196, 156, 84, 0.3);
+}
+
+.gs-party-strip .gs-chip-hp-text {
+    font-size: 0.76rem;
+    color: #cbbba0;
+}
+
+.gs-party-strip .gs-chip-dying {
+    font-size: 0.72rem;
+    line-height: 1.25;
+    color: #e38f8a;
+}
+
+/* Botón «¿Te acuerdas?» / aviso de compañero más sobrio y diegético */
+.gs-root[data-scene="exploration"] .gs-vn-aside {
+    border-radius: 2px;
+    border-color: rgba(196, 156, 84, 0.4);
 }

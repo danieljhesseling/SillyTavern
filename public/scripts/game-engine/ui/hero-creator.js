@@ -131,6 +131,9 @@ function readOption(value) {
  *        semilla de la partida (J1.2). Sin esto se tira con `random`.
  * @param {string[]} [input.takenNames] D-J14: los nombres que ya tiene el gremio. Con uno de
  *        esos (sin mirar tildes ni mayúsculas) no se entra: se dice y se pide otro.
+ * @param {string} [input.title]
+ * @param {string} [input.kicker]
+ * @param {string} [input.enterLabel]
  * @param {any} input.Popup
  * @param {any} input.POPUP_TYPE
  * @returns {Promise<any|null>}

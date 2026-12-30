@@ -34,6 +34,8 @@ export const RITUAL_EFFECTS = {
     'conj-encontrar-familiar': 'familiar',
     'conj-purificar': 'purify',
     'conj-comprender-idiomas': 'tongues',
+    'conj-refugio-diminuto': 'shelter',
+    'mag-hablar-muertos': 'speak_dead',
 };
 
 /** Lo que suma la Alarma a la guardia de esa noche. */
@@ -169,6 +171,33 @@ export function detectMagic({ caster, party }) {
     const lines = [`${text(caster) || 'Alguien'} cierra los ojos y nota la magia que hay a su alrededor.`];
     lines.push(magic.length > 0 ? `Tiene magia: ${magic.join(', ')}.` : 'Nada de lo que lleváis tiene magia.');
     return [...lines, ...warn];
+}
+
+/**
+ * Oleada 2 (M3.4): Refugio diminuto de Leomund — protege el campamento toda la noche.
+ * @param {{caster: string}} input
+ * @returns {{protected: boolean, ambientC: number, watchBonus: number, lines: string[]}}
+ */
+export function castShelterRitual({ caster }) {
+    return {
+        protected: true,
+        ambientC: 20,
+        watchBonus: 10,
+        lines: [`⛺ ${text(caster) || 'El lanzador'} alza una cúpula opaca: temperatura templada (20 °C) y resguardo total durante la noche.`],
+    };
+}
+
+/**
+ * Oleada 2 (M3.4): Hablar con los muertos — revela una pista o rumor oculto.
+ * @param {{caster: string, topic?: string}} input
+ * @returns {{revealed: boolean, topic: string, lines: string[]}}
+ */
+export function castSpeakDeadRitual({ caster, topic = 'el último momento' }) {
+    return {
+        revealed: true,
+        topic: text(topic),
+        lines: [`💀 ${text(caster) || 'El lanzador'} interroga a los restos sobre ${text(topic)}: las respuestas abren un rastro olvidado.`],
+    };
 }
 
 /**

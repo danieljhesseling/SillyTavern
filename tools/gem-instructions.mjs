@@ -42,6 +42,7 @@ import { SPELLS, CIRCLE_LABELS } from '../public/scripts/game-engine/rules/grimo
 import {
     writingRulesText, buildConversationSamplePack, buildCompanionSample,
 } from '../public/scripts/game-engine/campaign/gem-guide.js';
+import { gemOpenWorldContractMarkdown } from '../public/scripts/game-engine/campaign/schema-mundo.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = resolve(root, 'wiki/GEM_CREAR_CAMPANA.md');
@@ -230,6 +231,8 @@ function buildAnnex() {
         'mandan sobre cualquier cosa de aquí.',
         '',
         buildGemInstructions(),
+        '',
+        gemOpenWorldContractMarkdown(),
         '',
         '## Muestra de un paquete completo',
         '',

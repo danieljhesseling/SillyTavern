@@ -35,9 +35,10 @@
 
 import { readFactions, clockOf, factionWorldOn } from './factions.js';
 import { fameAt } from './fame.js';
+import { normalizeSlot } from '../world/encounters.js';
 
 /** Las claves de `when` que miran el mundo y no los hechos del momento. */
-export const TRIGGER_KEYS = ['faccion', 'reputacion', 'reputacionAqui', 'fama', 'reloj', 'relojAqui'];
+export const TRIGGER_KEYS = ['faccion', 'reputacion', 'reputacionAqui', 'fama', 'reloj', 'relojAqui', 'region', 'franja'];
 
 /** Los momentos en que puede salir un suceso. */
 export const SUCESO_MOMENTS = ['viaje', 'llegada', 'descanso', 'semana'];
@@ -56,6 +57,8 @@ export const FOLLOW_MOMENT = 'continuacion';
  * @property {Record<string, string>} names El nombre de cada facción, por id.
  * @property {Record<string, number>} clocks Por qué segmento va el plan de cada una.
  * @property {number} fame Vuestra fama aquí, en puntos.
+ * @property {string} [region] S2.2: región donde está el grupo.
+ * @property {string} [slot] S2.2: franja horaria actual (`morning`, `afternoon`, `night`).
  */
 
 /** @param {any} value @returns {string} */
@@ -71,9 +74,11 @@ const plain = (value) => text(value).normalize('NFD').replace(/[̀-ͯ]/g, '').to
  * @param {any[]} [input.factions] Las del mundo, con su reputación y su reloj.
  * @param {string} [input.here]
  * @param {any} [input.fame] La fama por sitio (`fame.js`).
+ * @param {string} [input.region]
+ * @param {string} [input.slot]
  * @returns {SucesoWorld}
  */
-export function sucesoWorld({ factions = [], here = '', fame = {} } = {}) {
+export function sucesoWorld({ factions = [], here = '', fame = {}, region = '', slot = '' } = {}) {
     const all = readFactions(factions);
     const where = plain(here);
     const ruler = where
@@ -86,6 +91,8 @@ export function sucesoWorld({ factions = [], here = '', fame = {} } = {}) {
         names: Object.fromEntries(all.map(f => [f.id, f.name])),
         clocks: Object.fromEntries(all.map(f => [f.id, clockOf(f).at])),
         fame: fameAt(fame, here).points,
+        region: text(region),
+        slot: text(slot),
     };
 }
 
@@ -169,6 +176,16 @@ export function passesTriggers(row, world) {
         }
     }
     if (when.fama !== undefined && !inRange(world.fame, when.fama)) return false;
+    if (when.region !== undefined) {
+        const wanted = [when.region].flat().map(plain).filter(Boolean);
+        const current = plain(world.region);
+        if (wanted.length > 0 && !wanted.includes('*') && (!current || !wanted.includes(current))) return false;
+    }
+    if (when.franja !== undefined) {
+        const wanted = [when.franja].flat().map(text).filter(Boolean);
+        const current = normalizeSlot(world.slot);
+        if (wanted.length > 0 && !wanted.includes('*') && (!current || !wanted.some(w => normalizeSlot(w) === current))) return false;
+    }
     return true;
 }
 

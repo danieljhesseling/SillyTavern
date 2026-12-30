@@ -1,0 +1,116 @@
+/**
+ * RPG Design System Tokens & Primitivas Unificadas (Oleada U1 · `rpg-tokens.css`).
+ *
+ * Única fuente de verdad visual para el Modo Juego (obsidiana, bronce envejecido, pergamino
+ * oscuro, rarezas D&D, economía de acciones, atajos de teclado y `prefers-reduced-motion`).
+ */
+
+:root {
+    /* Paleta base */
+    --rpg-bg-deep: #0f0c09;
+    --rpg-bg-panel: rgba(18, 15, 12, 0.95);
+    --rpg-bg-card: rgba(26, 21, 16, 0.92);
+    --rpg-bg-elevated: rgba(36, 29, 22, 0.96);
+    --rpg-border: rgba(214, 180, 106, 0.24);
+    --rpg-border-gold: rgba(226, 194, 122, 0.62);
+    --rpg-gold: #c9a24b;
+    --rpg-gold-bright: #f7d77d;
+    --rpg-ink: #f3e8d2;
+    --rpg-ink-muted: rgba(243, 232, 210, 0.72);
+
+    /* Estados y barras */
+    --rpg-hp-green: #4ade80;
+    --rpg-hp-temp: #38bdf8;
+    --rpg-xp-gold: #e5c372;
+    --rpg-success: #4ade80;
+    --rpg-warning: #f59e0b;
+    --rpg-danger: #f87171;
+    --rpg-info: #60a5fa;
+
+    /* Economía de acciones (BG3 / Solasta) */
+    --rpg-action-green: #34d399;
+    --rpg-bonus-amber: #fbbf24;
+    --rpg-react-violet: #a78bfa;
+
+    /* Rarezas D&D */
+    --rpg-rarity-common: #b8b0a0;
+    --rpg-rarity-uncommon: #4ade80;
+    --rpg-rarity-rare: #60a5fa;
+    --rpg-rarity-very-rare: #c084fc;
+    --rpg-rarity-legendary: #fbbf24;
+    --rpg-rarity-quest: #f59e0b;
+
+    /* Tipografía CRPG artesanal */
+    --rpg-font-display: 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
+    --rpg-font-body: Georgia, 'Palatino Linotype', serif;
+    --rpg-font-ui: system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+    /* Elevación y radios (bisel forjado, no SaaS) */
+    --rpg-radius-sm: 2px;
+    --rpg-radius-md: 3px;
+    --rpg-radius-lg: 4px;
+    --rpg-shadow-panel: 0 14px 36px rgba(0, 0, 0, 0.68);
+}
+
+/* Etiquetas compactas de atajo de teclado */
+.rpg-kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 17px;
+    padding: 0 4px;
+    margin-left: 4px;
+    border-radius: 4px;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 0.64rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--rpg-gold-bright);
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(226, 194, 122, 0.36);
+    vertical-align: middle;
+}
+
+/* Bordes y texto por rareza D&D */
+.rpg-rarity-common { border-color: var(--rpg-rarity-common) !important; }
+.rpg-rarity-uncommon { border-color: rgba(74, 222, 128, 0.65) !important; }
+.rpg-rarity-rare { border-color: rgba(96, 165, 250, 0.72) !important; }
+.rpg-rarity-very-rare { border-color: rgba(192, 132, 252, 0.75) !important; }
+.rpg-rarity-legendary {
+    border-color: rgba(251, 191, 36, 0.85) !important;
+    box-shadow: 0 0 12px rgba(251, 191, 36, 0.18);
+}
+.rpg-rarity-quest { border-color: rgba(245, 158, 11, 0.82) !important; }
+
+/* Scrollbars oscuras discretas en paneles RPG */
+.gs-panel ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+.gs-panel ::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.25);
+    border-radius: 999px;
+}
+
+.gs-panel ::-webkit-scrollbar-thumb {
+    background: rgba(214, 180, 106, 0.38);
+    border-radius: 999px;
+}
+
+.gs-panel ::-webkit-scrollbar-thumb:hover {
+    background: rgba(226, 194, 122, 0.65);
+}
+
+/* Accesibilidad: respetar reducción de movimiento */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}

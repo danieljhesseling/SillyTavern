@@ -25,7 +25,7 @@ import {
 export async function openAudioSettings({ Popup, POPUP_TYPE }) {
     const settings = loadAudioSettings();
 
-    const root = $('<div class="as-root"></div>');
+    const root = $('<div class="as-root gs-panel"></div>');
     root.append($('<div class="as-intro"></div>').text(
         'Una pista por escena. Escribe una dirección de tu servidor (por ejemplo '
         + '"user/files/taberna.mp3") o una URL completa. Lo que dejes vacío, no suena.',

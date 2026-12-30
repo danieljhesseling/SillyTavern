@@ -32,7 +32,7 @@ import {
     startGame, drawDie, stand, cheat, payout, describeGame, roundsLeft, BETS,
 } from '../game-engine/campaign/tavern-dice.js';
 import { MOUNTS, addMount, describeMounts } from '../game-engine/world/mounts.js';
-import { canCraft, cloakItem, upgradedWeapon, RECIPES } from '../game-engine/campaign/trophies.js';
+import { canCraft, craftedItemFor, RECIPES } from '../game-engine/campaign/trophies.js';
 import { respecCost } from '../game-engine/rules/respec.js';
 import { roundPrompt, topicHits, TOPICS } from '../game-engine/campaign/camp-talk.js';
 import { stealDC, stealOutcome } from '../game-engine/campaign/crime.js';
@@ -59,6 +59,10 @@ import { basePrice, weeklyStock, priceToday, sellPrice, canSell, junkOf, SPELL_S
 /** E2 de ROADMAP_ENTRETENIDO: lo que pesa en la mazmorra, siempre en la tienda (antorchas, raciones, el kit y las ganzúas). */
 const DUNGEON_SUPPLIES = ['Antorcha', 'Raciones de viaje', 'Kit de curandero', 'Ganzúas'];
 import { closeShopCards } from '../game-engine/campaign/hours.js';
+import { dayAgenda } from '../game-engine/campaign/schedule-pressure.js';
+import {
+    regionalEconomyFactor, npcRoutineStatus, npcReactiveGreeting,
+} from '../game-engine/campaign/world-director.js';
 import { festivalsOf, festivalToday } from '../game-engine/world/festivals.js';
 import { readLetters, newLetters } from '../game-engine/campaign/letters.js';
 import { recruitActions } from '../game-engine/campaign/recruit.js';
@@ -69,8 +73,8 @@ import { getBondProgress } from '../game-engine/campaign/bonds.js';
 import { isShellOpen, refreshGameShell } from '../game-engine/ui/shell/game-shell.js';
 import {
     CASES_KEY, DEBT_KEY, DEEDS_KEY, DICE_GAME_KEY, FAME_KEY, FESTIVAL_TOLD_KEY, GRAVES_KEY, HAGGLE_KEY,
-    LETTERS_KEY, LETTERS_SENT_KEY, MEMORIES_KEY, MOUNTS_KEY, PRISONERS_KEY, RUMORS_HEARD_KEY, RUMORS_HEARD_ON_KEY,
-    TAKEN_KEY, WANTED_KEY,
+    LETTERS_KEY, LETTERS_SENT_KEY, MEMORIES_KEY, MOUNTS_KEY, OVERWORLD_STATE_KEY, PRISONERS_KEY,
+    RUMORS_HEARD_KEY, RUMORS_HEARD_ON_KEY, TAKEN_KEY, WANTED_KEY,
 } from './keys.js';
 import { combatEncounter, currentLocationName, partyMembers, worldItemCatalogue } from './state.js';
 import { syncCurse } from './sheet.js';
@@ -78,7 +82,10 @@ import { respecMember } from './level-up.js';
 import { petTricks } from './pet.js';
 import { learnAbility, neededComponents, supplyTakerFor } from './magic.js';
 import { hireMercenary } from './contracts.js';
-import { openGuild } from './hub.js';
+import { feedPartyFromTavern, readPartySurvival, savePartySurvival } from './survival.js';
+import { addResources } from '../game-engine/campaign/survival-resources.js';
+import { moralReactionFor } from '../game-engine/campaign/party-banter.js';
+import { openGuild, guildProgressionView, openGuildNoticeBoard } from './hub.js';
 import { playDuel, searchCaseHere } from './cases.js';
 import {
     currentSeason, ensureWorldData, hereLocation, lastCompendium, lastRumors, lastWorldNpcs, seedOfWorld,
@@ -369,6 +376,20 @@ function shopHere() {
     // T4: la estación y cómo ve la magia quien manda aquí.
     const season = currentSeason();
     const stance = magicStance(ruler);
+    // SK4.3: economía dinámica regional conectada al estado real del Overworld.
+    const owState = chat_metadata?.[OVERWORLD_STATE_KEY];
+    const clearedPoisCount = Array.isArray(owState?.pois)
+        ? owState.pois.filter((/** @type {any} */ p) => Boolean(p?.cleared)).length
+        : 0;
+    const hostileActorsCount = Array.isArray(owState?.actors)
+        ? owState.actors.filter((/** @type {any} */ a) => a?.disposition === 'hostile').length
+        : 0;
+    const regional = regionalEconomyFactor({
+        clearedPoisCount,
+        hostileActorsCount,
+        underSiege: war.steel > 1,
+        season,
+    });
     const stock = names.flatMap(name => {
         const spec = describeLootItem(name);
         const steel = ['weapon', 'armor'].includes(String(spec.category));
@@ -379,8 +400,13 @@ function shopHere() {
             name,
             ...priceToday({
                 base: basePrice(spec),
-                market: Math.round((steel ? food * war.steel : food) * seasonal.factor * 100) / 100,
-                marketReasons: [...(Array.isArray(market?.reasons) ? market.reasons : []), ...(steel ? war.reasons : []), ...seasonal.reasons],
+                market: Math.round((steel ? food * war.steel : food) * seasonal.factor * regional.factor * 100) / 100,
+                marketReasons: [
+                    ...(Array.isArray(market?.reasons) ? market.reasons : []),
+                    ...(steel ? war.reasons : []),
+                    ...seasonal.reasons,
+                    ...regional.reasons,
+                ],
                 standing: ruler ? priceFactor(Number(ruler.reputation) || 0) : 1,
                 // R8 y J14.3: si quien atiende os aprecia, o alguien de tu gente os consigue precio
                 // (Nella, con su vínculo), un poco menos; y se dice quién.
@@ -574,29 +600,46 @@ export function buildServiceCards() {
     });
     // Idea 89: dia de fiesta, la comida corre a cuenta del pueblo.
     const feast = festivalHere();
+    const boardCard = cards.find(card => card.id === 'tablon');
+    if (boardCard && !boardCard.actions.some(a => a.id === 'notice-board')) {
+        boardCard.actions.unshift({
+            id: 'notice-board',
+            label: 'Tablón de anuncios',
+            detail: 'Encargos locales por rango (F → S) en el Overworld y alrededores.',
+            enabled: !combatEncounter.active,
+            cost: 0,
+        });
+    }
     const innCard = cards.find(card => card.id === 'posada');
     const meal = innCard?.actions.find(a => a.id === 'inn-meal');
     if (feast && meal) Object.assign(meal, { cost: 0, enabled: !combatEncounter.active, label: 'Comer caliente (gratis: es fiesta)', detail: `Hoy es ${feast.name}.` });
-    // J14.3: la posada, más barata si quien os aprecia os la rebaja (Osric, con su vínculo).
+    // J14.3: la posada, más barata si quien os aprecia os la rebaja (Osric) o por privilegio de rango (G1).
     const innOff = favorDiscount(favorsHere(), 'posada');
-    for (const action of innOff.discount > 0 ? innCard?.actions ?? [] : []) {
-        if (!/^inn-(common|room|meal|round:)/.test(action.id) || !(action.cost > 0)) continue;
-        const cost = withFavor(action.cost, 'posada');
+    const rankDisc = guildProgressionView().discount;
+    const totalInnDisc = Math.min(0.35, Math.max(innOff.discount, rankDisc));
+    const discSource = innOff.discount >= rankDisc ? innOff.who : `rango ${guildProgressionView().rank}`;
+    for (const action of totalInnDisc > 0 ? innCard?.actions ?? [] : []) {
+        if (!/^inn-(common|room|suite|meal|provisions|round:)/.test(action.id) || !(action.cost > 0)) continue;
+        const cost = innOff.discount >= rankDisc
+            ? withFavor(action.cost, 'posada')
+            : Math.max(1, Math.round(action.cost * (1 - rankDisc)));
         const afford = purse >= cost;
         const said = /^No (llega|mientras)/.test(action.detail) ? '' : action.detail.replace(/\s*\d+ de oro\.$/, '');
         Object.assign(action, {
             cost,
             enabled: !combatEncounter.active && afford,
             detail: combatEncounter.active ? 'No mientras peleáis.'
-                : afford ? `${said} ${cost} de oro: ${innOff.who} os lo deja más barato.`.trim() : `No llega el oro: cuesta ${cost}.`,
+                : afford ? `${said} ${cost} de oro: ${discSource} os lo deja más barato.`.trim() : `No llega el oro: cuesta ${cost}.`,
         });
     }
     // Idea 129: el establo de la posada. Idea 128: los dados.
     if (innCard) {
         for (const [id, mount] of Object.entries(MOUNTS)) {
+            const mountName = id === 'mula' ? 'una mula' : id === 'corcel' ? 'un caballo de guerra' : 'un caballo';
+            const speedPct = Math.round((1 - mount.factor) * 100);
             innCard.actions.push({
-                id: `inn-mount:${id}`, label: `Comprar ${id === 'mula' ? 'una mula' : 'un caballo'} (${mount.price} de oro)`,
-                detail: `Para ir montados hace falta una por cabeza. Come ${mount.feedPerWeek} de oro de pienso a la semana.`,
+                id: `inn-mount:${id}`, label: `Comprar ${mountName} (${mount.price} de oro)`,
+                detail: `Ahorra un ${speedPct} % de días al viajar (una por cabeza). Pienso: ${mount.feedPerWeek} oro/semana.`,
                 enabled: !combatEncounter.active && purse >= mount.price, cost: mount.price, target: id,
             });
         }
@@ -683,9 +726,24 @@ export function buildServiceCards() {
         const forgeFavor = favorDiscount(favorsHere(), 'herreria');
         const cheaper = forgeFavor.discount > 0 ? ` Más barato: ${forgeFavor.who} os consigue precio.` : '';
         smithy.actions.push({
-            id: 'craft:capa', label: `${RECIPES.capa.label} (${withFavor(RECIPES.capa.gold, 'herreria')} de oro y dos pieles)`,
-            detail: `${cloak.reason || RECIPES.capa.note}${cheaper}`, enabled: !combatEncounter.active && cloak.ok, cost: 0,
+            id: 'craft:capa', label: `[Trofeos] ${RECIPES.capa.label} (${withFavor(RECIPES.capa.gold, 'herreria')} de oro y dos pieles)`,
+            detail: `Forja de trofeos de monstruo (el equipo de campo está en Supervivencia). ${cloak.reason || RECIPES.capa.note}${cheaper}`, enabled: !combatEncounter.active && cloak.ok, cost: 0,
         });
+        for (const extra of /** @type {const} */ ([
+            { key: 'capa_sigilo', mats: 'dos fibras' },
+            { key: 'amuleto_esencia', mats: 'una esencia' },
+            { key: 'brazales_caza', mats: 'una piel y algo duro' },
+        ])) {
+            const check = canCraft({ recipe: extra.key, party: partyMembers, purse });
+            const spec = RECIPES[extra.key];
+            smithy.actions.push({
+                id: `craft:${extra.key}`,
+                label: `${spec.label} (${withFavor(spec.gold, 'herreria')} de oro y ${extra.mats})`,
+                detail: `${check.reason || spec.note}${cheaper}`,
+                enabled: !combatEncounter.active && check.ok,
+                cost: 0,
+            });
+        }
         for (const member of partyMembers.filter(m => !m.dead)) {
             const weapon = heldWeapon(member);
             if (!weapon) continue;
@@ -694,6 +752,12 @@ export function buildServiceCards() {
                 id: `craft:mejora:${member.id}`,
                 label: `Mejorar ${weapon.name} de ${member.name} (+1: ${withFavor(RECIPES.mejora.gold, 'herreria')} de oro y algo duro)`,
                 detail: `${upgrade.reason || RECIPES.mejora.note}${cheaper}`, enabled: !combatEncounter.active && upgrade.ok, cost: 0, target: String(member.id),
+            });
+            const silver = canCraft({ recipe: 'arma_plata', party: partyMembers, purse, weapon });
+            smithy.actions.push({
+                id: `craft:arma_plata:${member.id}`,
+                label: `Platear ${weapon.name} de ${member.name} (${withFavor(RECIPES.arma_plata.gold, 'herreria')} de oro, duro y esencia)`,
+                detail: `${silver.reason || RECIPES.arma_plata.note}${cheaper}`, enabled: !combatEncounter.active && silver.ok, cost: 0, target: String(member.id),
             });
         }
     }
@@ -837,11 +901,17 @@ export function buildServiceCards() {
  */
 function craftAtSmith(actionId) {
     const [, recipe, memberId] = actionId.split(':');
-    const member = recipe === 'mejora' ? partyMembers.find(m => String(m.id) === memberId) : partyMembers[0];
-    const weapon = recipe === 'mejora' && member ? heldWeapon(member) : null;
+    const isWeaponRecipe = recipe === 'mejora' || recipe === 'arma_plata';
+    const member = isWeaponRecipe ? partyMembers.find(m => String(m.id) === memberId) : partyMembers[0];
+    const weapon = isWeaponRecipe && member ? heldWeapon(member) : null;
     const plan = canCraft({ recipe, party: partyMembers, purse: partyPurse(), weapon });
     if (!plan.ok || !member) {
         toastr.warning(plan.reason || 'No se puede.', 'La herrería');
+        return;
+    }
+    const crafted = craftedItemFor(recipe, weapon);
+    if (!crafted) {
+        toastr.warning('El herrero no sabe hacer eso.', 'La herrería');
         return;
     }
     // J14.3: con Gerd a vínculo 2, la forja os lo deja más barato.
@@ -856,12 +926,12 @@ function craftAtSmith(actionId) {
     }
     const spent = plan.use.map(u => u.name).join(', ');
     let line = '';
-    if (recipe === 'capa') {
-        addItemToInventory(/** @type {any} */ (member), createItem(/** @type {any} */ (cloakItem())));
-        line = `El herrero cose una capa de pieles para ${member.name} (${gold} de oro, ${spent}).`;
-    } else if (weapon) {
-        Object.assign(weapon, upgradedWeapon(weapon));
-        line = `El herrero mejora el arma de ${member.name}: ahora es ${weapon.name} (${gold} de oro, ${spent}).`;
+    if (crafted.item) {
+        addItemToInventory(/** @type {any} */ (member), createItem(/** @type {any} */ (crafted.item)));
+        line = `El herrero fabrica «${crafted.item.name}» para ${member.name} (${gold} de oro, ${spent}).`;
+    } else if (crafted.weaponPatch && weapon) {
+        Object.assign(weapon, crafted.weaponPatch);
+        line = `El herrero trabaja el arma de ${member.name}: ahora es ${weapon.name} (${gold} de oro, ${spent}).`;
     }
     savePartyState();
     renderPartyMembers();
@@ -890,11 +960,24 @@ export async function runService(actionId) {
 
     if (actionId === 'inn-common') await takeRest('corto');
     else if (actionId === 'inn-room') await takeRest('largo', { under: 'techo' });
-    else if (actionId === 'inn-meal') {
-        for (const member of partyMembers) {
-            member.needs = relieve(member, 'ate');
-            member.needs = relieve(member, 'drank');
+    else if (actionId === 'inn-suite') {
+        await takeRest('largo', { under: 'techo' });
+        feedPartyFromTavern({ hunger: 100, thirst: 100 });
+        for (const m of partyMembers.filter(x => x && !x.dead)) {
+            const anyM = /** @type {any} */ (m);
+            anyM.tempHp = Math.max(Number(anyM.tempHp) || 0, 5);
         }
+        savePartyState();
+        postCombatNarration(`🛏️ [POSADA] Suite de la posada (${action.cost} de oro): vitales al 100 % y Bien descansado (+5 PG temp.).`);
+        toastr.success('Vitales al 100 % y Bien descansado (+5 PG temporales).', 'Suite de la posada');
+    } else if (actionId === 'inn-provisions') {
+        const survival = readPartySurvival();
+        survival.resources = addResources(survival.resources, { bayas: 3, agua_pura: 3, carne_cruda: 2 });
+        savePartySurvival(survival);
+        postCombatNarration(`🎒 [POSADA] Raciones de viaje (${action.cost} de oro): +3 bayas, +3 agua pura y +2 carne cruda.`);
+        toastr.success('Añadidas +3 bayas, +3 agua pura y +2 carne cruda.', 'Raciones de viaje');
+    } else if (actionId === 'inn-meal') {
+        feedPartyFromTavern({ hunger: 80, thirst: 80 });
         postCombatNarration(`🍲 [POSADA] Comida caliente para todos (${action.cost} de oro).`);
     } else if (actionId.startsWith('inn-round:')) {
         const member = partyMembers.find(m => String(m.id) === String(action.target));
@@ -1017,7 +1100,8 @@ export async function runService(actionId) {
             postCombatNarration(`💰 [CAMPAÑA] ${paid.line}`);
             toastr.success(paid.line, 'Deuda saldada', { timeOut: 10000 });
         } else toastr.warning(paid.line);
-    } else if (actionId === 'board') await openGuild();
+    } else if (actionId === 'notice-board') await openGuildNoticeBoard();
+    else if (actionId === 'board') await openGuild();
 
     savePartyState();
     saveMetadata();
@@ -1064,6 +1148,9 @@ async function stealItem(name, price) {
     saveMetadata();
     // Idea 28: y a los tuyos les parece lo que sea.
     judgeDecision('robar');
+    for (const react of moralReactionFor({ party: partyMembers, deed: 'crimen' })) {
+        if (react.delta !== 0) postCombatNarration(`🗣️ ${react.line}`);
+    }
     if (jailDays > 0) {
         postCombatNarration(`🫳 [TIENDA] ${thief.name} intenta llevarse ${name}. Os pillan otra vez.`);
         return await goToJail({ thief, attempted: name, price, days: jailDays });
@@ -1191,4 +1278,66 @@ async function playTavernDice() {
     result.append($('<h3></h3>').text(game.state === 'won' ? 'Ganáis' : game.state === 'push' ? 'Empate' : 'Perdéis'));
     result.append($('<p class="td-table"></p>').text(describeGame(game)));
     await new Popup(result[0], POPUP_TYPE.TEXT, '', { okButton: 'Vale' }).show();
+}
+
+/**
+ * E9.1: avisos concisos de agenda orgánica para el pueblo actual (cierre de tiendas, día de
+ * descanso, fiestas cercanas y cuenta semanal).
+ *
+ * @returns {{lines: string[], urgent: boolean}}
+ */
+export function townAgendaLines() {
+    const location = hereLocation();
+    return dayAgenda({
+        calendar: getCampaignCalendar(),
+        place: currentLocationName,
+        services: servicesOf(location),
+        festival: festivalHere(),
+        purse: partyPurse(),
+    });
+}
+
+/**
+ * SK4.2: rutina física actual de un PNJ del pueblo según franja, día de descanso o fiesta.
+ *
+ * @param {any} npc
+ */
+export function townNpcRoutine(npc) {
+    const cal = getCampaignCalendar();
+    const slot = String(cal.slots?.[cal.slotIndex]?.id ?? 'morning');
+    const day = Math.max(1, Math.floor(Number(cal.day) || 1));
+    return npcRoutineStatus({
+        npc,
+        slot,
+        day,
+        festival: festivalHere()?.name || '',
+        innHere: servicesOf(hereLocation()).includes('posada'),
+    });
+}
+
+/**
+ * SK4.2: saludo reactivo ambiental de un PNJ según recompensa, equipo legendario, gesta y fama.
+ *
+ * @param {string} npcName
+ * @returns {string}
+ */
+export function townAmbientReaction(npcName) {
+    const fame = fameAt(chat_metadata?.[FAME_KEY], currentLocationName);
+    const wantedObj = chat_metadata?.[WANTED_KEY];
+    const wanted = Number(wantedObj?.[currentLocationName] ?? wantedObj?.[currentLocationName.toLowerCase()] ?? 0) || 0;
+    const deeds = Array.isArray(chat_metadata?.[DEEDS_KEY]) ? chat_metadata[DEEDS_KEY] : [];
+    const latestDeed = deeds.length > 0 ? String(deeds[deeds.length - 1]?.text ?? deeds[deeds.length - 1] ?? '') : '';
+    const legendaryEquipped = partyMembers.some(m =>
+        (Array.isArray(m?.items) ? m.items : []).some((/** @type {any} */ it) =>
+            it?.equipped && /legendari|reliquia/i.test(String(it?.rarity ?? it?.tier ?? '')),
+        ),
+    );
+    return npcReactiveGreeting({
+        npcName,
+        reputation: Number(fame?.level ?? 0) || 0,
+        wanted,
+        latestDeed,
+        legendaryEquipped,
+        guildRank: guildProgressionView().rank,
+    });
 }

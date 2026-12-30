@@ -18,6 +18,12 @@
  * @property {string} [group]
  * @property {number} level
  * @property {string} class
+ * @property {string} [subclass] Oleada 1 (M1.1): id de subclase elegida en nv. 3+.
+ * @property {Record<string, number>} [multiclass] Oleada 1 (M1.4): reparto de niveles por clase (`{ guerrero: 5, mago: 3 }`).
+ * @property {string[]} [featIds] Oleada 1 (M2.1): ids de dotes elegidas (`compendio/dotes.json`).
+ * @property {string} [originFeat] Oleada 1 (M1.5): id de la dote de origen concedida por el trasfondo.
+ * @property {string} [fightingStyle] Oleada 1 (M2.3): estilo de combate elegido.
+ * @property {string} [combatStance] Oleada 1 (M2.3): postura táctica activa en combate.
  * @property {string} race
  * @property {string} [background] El trasfondo (idea 49): da competencias en las tiradas.
  * @property {string} [gender] Cómo se presenta (J1.4): decide si el texto dice «cansado» o «cansada».
@@ -47,6 +53,8 @@
  * @property {{successes: number, failures: number, stable: boolean, dead: boolean}} [deathSaves]
  * @property {boolean} [dead] Se acabo: la campana lo permitia y fallo la tercera.
  * @property {{kind: string, contractId: string}} [guest] Idea 131: va con el grupo por un encargo (escoltado o mercenario).
+ * @property {boolean} [isBodyguard] E10: guardaespaldas del estratega.
+ * @property {string} [commander] E10: nombre o id del estratega al que protege.
  * @property {'coin'|'bond'} [motive] Por que te sigue. Sin decir nada, por vinculo.
  * @property {any[]} [injuries] Lo que arrastra de combates anteriores.
  * @property {Record<string, number>} [baseStats] Sus numeros antes de la primera herida.

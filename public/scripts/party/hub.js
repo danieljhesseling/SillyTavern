@@ -16,7 +16,7 @@ import { escapeHtml } from '../utils.js';
 import { campaignHallEntry, hallCampaignName } from '../game-engine/campaign/campaign-end.js';
 import { readBench, benchMember, callFromBench, whereHired } from '../game-engine/campaign/bench.js';
 import { store, retrieve, readStorage } from '../game-engine/campaign/storage.js';
-import { guestMember, HIRELINGS, MERCENARY_FEE } from '../game-engine/campaign/guests.js';
+import { guestMember, hireGreetingFor, HIRELINGS, MERCENARY_FEE } from '../game-engine/campaign/guests.js';
 import {
     isHubWorld, hubCampaignCards, hireOffers, hubRoster, hubTrial, HUB_CONTRACT, HUB_BOARD_NAME_KEY, readHub,
 } from '../game-engine/campaign/hub.js';
@@ -24,6 +24,27 @@ import { HUB_CHRONICLES_KEY, readChronicles } from '../game-engine/campaign/stor
 import { HUB_HEROES_KEY, hubHeroCards, readRestingHeroes, seatHero, swapLine } from '../game-engine/campaign/hub-heroes.js';
 import { isIronRun, modeOf, modeLabel } from '../game-engine/rules/modes.js';
 import { readGraves, addToHall } from '../game-engine/campaign/legacy.js';
+import {
+    generateAbyssFloor, recordAbyssFloor, startEliteHunt, createNewGamePlusCarryover, exportLegacyChronicle,
+} from '../game-engine/campaign/endgame-master.js';
+import {
+    normalizeGuildProgression, rankProgressionView, awardGuildPoints, startRankExam, completeRankExam, examEncounterSpec,
+} from '../game-engine/campaign/guild-progression.js';
+import {
+    normalizeOrdersState, joinGuildOrder, advanceOrderMission, orderBonuses,
+} from '../game-engine/campaign/guild-orders.js';
+import {
+    normalizeHomesteadState, acquireOrUpgradeHomestead, buildHomesteadRoom, mountTrophy,
+    experimentAlchemy, disenchantItem, homesteadPassiveBonuses,
+} from '../game-engine/campaign/homestead.js';
+import { openEndgamePanel as openEndgameModal } from '../game-engine/ui/endgame-panel.js';
+import { openSkyrimHubPanel } from '../game-engine/ui/skyrim-hub-panel.js';
+import {
+    generateNoticeBoard, evaluateNoticeProgress, acceptNotice, abandonNotice, completeActiveNotice, recordNoticeProgress,
+} from '../game-engine/campaign/notice-board.js';
+import { openNoticeBoardPanel } from '../game-engine/ui/notice-board-panel.js';
+import { addResources } from '../game-engine/campaign/survival-resources.js';
+import { readSkillMastery, readPartySurvival, savePartySurvival } from './survival.js';
 import { hallShown } from './romance.js';
 import { retireTo, upgradeCost, describeGuild } from '../game-engine/campaign/guild.js';
 import { isShellOpen, refreshGameShell } from '../game-engine/ui/shell/game-shell.js';
@@ -34,6 +55,7 @@ export { putInChest, depositGold, withdrawGold, payPlan, spendFromChest } from '
 import {
     houseView, buildInGuild, forgeOffers, forgeItem, libraryOffers, learnSpell, recruitArrival, guildHirelings, journeyWithStable,
 } from '../game-engine/campaign/guild-buildings.js';
+import { investmentOffers, buyInvestment } from '../game-engine/campaign/company-investments.js';
 export { buildingOpens, forgeOffers, forgeItem, libraryOffers, learnSpell } from '../game-engine/campaign/guild-buildings.js';
 import { trainSession, trainingView } from '../game-engine/campaign/guild-training.js';
 export { trainees, GUILD_TRAINING_FACTOR } from '../game-engine/campaign/guild-training.js';
@@ -54,22 +76,25 @@ import { canRetireNow, withHireReasons, weeklyHireOffers } from './long-life.js'
 import { recruitPatch } from '../game-engine/campaign/weekly-mercenaries.js';
 import { drawGuildPrep, drawGuildBooks, restHallLine } from './guild-pay.js';
 import { canDispatch } from '../game-engine/campaign/dispatch.js';
-import { BENCH_KEY, BOARD_KEY, GRAVES_KEY, GUILD_KEY, MODE_HISTORY_KEY, PLOT_STATE_KEY, STORAGE_KEY, TAKEN_KEY } from './keys.js';
+import {
+    BENCH_KEY, BOARD_KEY, GRAVES_KEY, GUILD_KEY, GUILD_ORDERS_KEY, GUILD_PROGRESSION_KEY, HOMESTEAD_KEY,
+    MODE_HISTORY_KEY, OVERWORLD_STATE_KEY, PLOT_STATE_KEY, STORAGE_KEY, TAKEN_KEY,
+} from './keys.js';
 import {
     combatEncounter, currentBoardName, currentLocationName, partyMembers, setCurrentBoardName, setPartyMembers,
 } from './state.js';
 import { acceptContract, getGuild, refreshContractBoard } from './contracts.js';
-import { instancesFromPlacements } from './combat-flow.js';
+import { instancesFromPlacements, startCombat } from './combat-flow.js';
 import { awardEncounterLoot } from './loot.js';
 import { recordBoardWon } from './board.js';
 import { renderLocationMapsPreview } from './board-view.js';
-import { ensureWorldData, lastHub, lastHubHome, saveCurrentBoard } from './world.js';
+import { ensureWorldData, lastHub, lastHubHome, saveCurrentBoard, seedOfWorld } from './world.js';
 import { getCurrentWorldFactions } from './factions.js';
 import { getCampaignCalendar, campaignDay, advanceCampaignDay, markLocationComplete, spendDayPart, takeRest } from './time.js';
 import { getPlot, notePlot, plotEndingTitle, revealLocations } from './plot.js';
 import { noteDeed } from './world-growth.js';
 import { survivalNow } from './modes.js';
-import { postCombatNarration, postForModel } from './narration.js';
+import { postCombatNarration, postForModel, syncSceneAudio } from './narration.js';
 import { savePartyState, renderPartyMembers, partyPurse, payFromParty } from './roster.js';
 import { countStat } from './menus.js';
 import { getXpTable, openLevelUpCard } from './level-up.js';
@@ -213,9 +238,20 @@ export function hubChips() {
     if (combatEncounter.active) return [];
     if (lastHub) {
         const trial = hubTrial(getPlot(), chat_metadata?.[PLOT_STATE_KEY]);
+        const plotOpen = Array.isArray(chat_metadata?.[PLOT_STATE_KEY]?.open)
+            ? chat_metadata[PLOT_STATE_KEY].open.map(String)
+            : [];
+        const hallCount = hallShown(/** @type {any} */ (extension_settings).partyHall).length;
+        const veteranGuild = hallCount > 0 || Object.keys(lastHub?.campaigns ?? {}).length > 0;
+        const showSkip = Boolean(trial && (plotOpen.includes(trial.id) || veteranGuild));
+        const endgameUnlocked = hallCount > 0
+            || Object.values(lastHub?.campaigns ?? {}).some((/** @type {any} */ c) => c?.finished)
+            || partyMembers.some(m => m && !m.dead && (Number(m.level) || 1) >= 5);
+        const unlockedHallChips = endgameUnlocked ? HALL_CHIPS : HALL_CHIPS.filter(c => c.id !== 'hub-endgame');
         return [
-            // J2.3: la prueba se puede saltar mientras está por hacer. Va junto a la de pelearla.
-            ...(trial ? [{ id: 'hub-skip', label: 'Saltar la prueba', icon: 'fa-forward', command: '/saltar-prueba' }] : []),
+            // J2.3: la prueba se puede saltar solo cuando ya se ha conocido a Brunilda y está
+            // abierta (`la-prueba`), o si el gremio ya es veterano (segundo héroe/campaña).
+            ...(showSkip ? [{ id: 'hub-skip', label: 'Saltar la prueba', icon: 'fa-forward', command: '/saltar-prueba' }] : []),
             // D-J28: el tablón y los mercenarios, escondidos hasta que acabe la prueba: primero
             // se llega, se conoce a Brunilda y se baja a la bodega.
             ...(trial ? [] : [
@@ -224,14 +260,14 @@ export function hubChips() {
             ]),
             // J3.9: el salón de la fama, en cuanto hay alguien (o alguna campaña) en él.
             // J14.10: con el romance apagado, las parejas no cuentan.
-            ...(hallShown(/** @type {any} */ (extension_settings).partyHall).length > 0
+            ...(hallCount > 0
                 ? [{ id: 'hub-hall', label: 'Salón de la fama', icon: 'fa-monument', command: '/salon' }] : []),
             // J3.1: las partes de la sala (encargos, tus personajes, el cofre, el patio, los
             // edificios) y J11.4, lo que recuerda el gremio. Detrás de las de siempre: la fila de
             // abajo solo lleva las cuatro primeras, y el salón no debe quedarse fuera. En el
             // prólogo, nada de esto (D-J28): solo «Saltar la prueba».
             ...(trial ? [] : [
-                ...HALL_CHIPS,
+                ...unlockedHallChips,
                 // E8.3: un héroe de nivel 5 o más puede quedarse de maestro.
                 ...(canRetireNow() ? [{ id: 'hub-retire', label: 'Retirarse al gremio', icon: 'fa-graduation-cap', command: '/retirarse' }] : []),
                 { id: 'hub-memory', label: 'Memoria del gremio', icon: 'fa-book-skull', command: '/memoria' },
@@ -486,9 +522,10 @@ export async function openHubHire() {
     savePartyState();
     renderPartyMembers();
     renderLocationMapsPreview();
-    const line = `${merc.name} (${offer.className}) se une al grupo por ${offer.fee} de oro. Va contigo hasta que le despidas.`;
+    const greeting = hireGreetingFor(offer);
+    const line = `${merc.name} (${offer.className}) se une al grupo por ${offer.fee} de oro: «${greeting}»`;
     postCombatNarration(`🗡️ [GREMIO] ${line}`);
-    toastr.success(line, 'Mercenario');
+    toastr.success(`«${greeting}» — ${merc.name} (${offer.className}) se une al grupo.`, 'Mercenario contratado', { timeOut: 6500 });
     if (isShellOpen()) refreshGameShell();
     return line;
 }
@@ -562,14 +599,14 @@ export function giveStartingRations(amount) {
     const hero = partyMembers[0];
     if (!hero) return;
     hero.items = Array.isArray(hero.items) ? hero.items : [];
-    hero.items.push({
+    hero.items.push(/** @type {any} */ ({
         id: `k_ration_${Date.now()}`,
         name: 'Ración de viaje',
-        type: 'trasto',
+        type: 'gear',
         quantity: Math.max(1, Math.floor(Number(amount) || 1)),
         weight: 1,
         cost: 0.5,
-    });
+    }));
     savePartyState();
     renderPartyMembers();
 }
@@ -905,9 +942,57 @@ export async function openGuildHouse() {
         inside.append(grid);
         drawForge(guild, purse);
         drawLibrary(guild);
+        drawInvestments(guild, purse);
         // E5.1: el temple de la forja, las raciones de la cocina y los libros de bichos.
         drawGuildPrep(inside, draw);
         drawGuildBooks(inside, draw);
+    };
+
+    /**
+     * E9.3 / E10: inversiones de compañía (sumideros de oro de nivel medio-alto).
+     *
+     * @param {any} guild
+     * @param {number} purse
+     */
+    const drawInvestments = (guild, purse) => {
+        const offers = investmentOffers({ guild, purse, renown: Number(guild?.renown) || 0, fighting: combatEncounter.active });
+        if (offers.length === 0) return;
+        const box = $('<div class="hb-invest"></div>');
+        box.append($('<div class="vt-section hb-section"></div>').text('Inversiones de la compañía'));
+        const list = $('<div class="hb-invest-list"></div>');
+        for (const offer of offers) {
+            const row = $('<div class="hb-invest-row"></div>').attr('data-investment', offer.id);
+            const info = $('<div></div>');
+            info.append($('<strong></strong>').text(`${offer.label} (${offer.cost} oro)`));
+            info.append($('<div class="vt-what"></div>').text(offer.effect));
+            if (!offer.owned && offer.why) info.append($('<small class="hb-warn"></small>').text(offer.why));
+            row.append(info);
+            if (offer.owned) {
+                row.append($('<span class="hb-invest-owned"></span>').text('Adquirida'));
+            } else {
+                row.append($('<button type="button" class="menu_button"></button>').text('Invertir')
+                    .prop('disabled', !offer.ok)
+                    .attr('title', offer.why || offer.pay)
+                    .on('click', () => {
+                        const done = buyInvestment({ guild: getGuild(), id: offer.id, purse: partyPurse(), renown: Number(getGuild()?.renown) || 0 });
+                        if (!done.ok || (done.fromPurse > 0 && !payFromParty(done.fromPurse))) {
+                            toastr.warning(done.reason || 'No llega el oro.', 'Inversiones');
+                            draw();
+                            return;
+                        }
+                        chat_metadata[GUILD_KEY] = done.guild;
+                        saveMetadata();
+                        savePartyState();
+                        renderPartyMembers();
+                        postCombatNarration(`🏰 [COMPAÑÍA] ${done.line}`);
+                        toastr.success(done.line, 'Inversión adquirida');
+                        draw();
+                    }));
+            }
+            list.append(row);
+        }
+        box.append(list);
+        inside.append(box);
     };
 
     /**
@@ -1279,7 +1364,16 @@ export function buildHallData() {
         const locked = offered.filter(c => c.locked).length;
         return {
             ...(inProgress.length > 0 || offered.length > 0 ? { campaigns: { open, locked, inProgress } } : {}),
-            rank: guildRank(renown),
+            rank: (() => {
+                const prog = guildProgressionView();
+                const legacy = guildRank(renown);
+                return {
+                    ...legacy,
+                    id: prog.rank,
+                    label: prog.spec.label,
+                    line: prog.summaryLine,
+                };
+            })(),
             news: rankNews({ guild, renown, hub: lastHub, worlds }),
             chest: { used: chest.used, slots: chest.slots, gold: chest.gold },
             training: {
@@ -1290,6 +1384,13 @@ export function buildHallData() {
             house: { built, total },
             // E5.2: quién está para salir, y si alguien ha vuelto con su informe.
             rest: { line: restHallLine() },
+            noticeBoard: (() => {
+                const prog = readGuildProgression();
+                const view = guildProgressionView();
+                if (prog.activeNotice) return { line: `Activo: «${prog.activeNotice.title}» (${prog.activeNotice.rank})` };
+                if (view.examReady && view.pendingExam) return { line: `¡Examen sellado listo: ${view.pendingExam.title}!` };
+                return { line: `Rango ${view.rank} · ${view.spec.material} · ${view.points} pts` };
+            })(),
             // Un tablón que aún no se ha llenado no está vacío: sin línea hasta que se mire.
             ...(board.length > 0 || taken ? { errands: { offers: board.length, taken: taken ? String(taken.title || '') : '' } } : {}),
         };
@@ -1297,4 +1398,482 @@ export function buildHallData() {
         console.warn('[gremio] buildHallData', error);
         return null;
     }
+}
+
+/**
+ * M8 · Accesos del gremio al endgame (Torre del Abismo, Caza Élite y New Game+).
+ */
+export function rollGuildAbyssFloor(floor) {
+    return generateAbyssFloor({ floor, seed: String(chat_metadata?.[METADATA_KEY] || 'abismo') });
+}
+
+export function openGuildEliteHunt(huntId) {
+    return startEliteHunt(huntId);
+}
+
+export function buildGuildNewGamePlus(difficulty = 'veterano') {
+    const settings = /** @type {any} */ (extension_settings);
+    const items = readStorage(chat_metadata?.[STORAGE_KEY]);
+    const hallView = {
+        entries: Array.isArray(settings?.partyHall) ? settings.partyHall : [],
+        ...(settings?.partyAbyss && typeof settings.partyAbyss === 'object' ? settings.partyAbyss : {}),
+    };
+    return createNewGamePlusCarryover({
+        party: partyMembers,
+        chest: items,
+        hall: hallView,
+        difficulty,
+    });
+}
+
+export function guildLegacyChronicle() {
+    const settings = /** @type {any} */ (extension_settings);
+    const hallView = {
+        entries: Array.isArray(settings?.partyHall) ? settings.partyHall : [],
+        ...(settings?.partyAbyss && typeof settings.partyAbyss === 'object' ? settings.partyAbyss : {}),
+    };
+    return exportLegacyChronicle(hallView);
+}
+
+/**
+ * Abre el panel jugable de Torre del Abismo, Caza Élite (Witcher) y New Game+ (M8).
+ */
+export async function openGuildEndgamePanel() {
+    const settings = /** @type {any} */ (extension_settings);
+    const chest = readStorage(chat_metadata?.[STORAGE_KEY]);
+    const hallView = {
+        entries: Array.isArray(settings?.partyHall) ? settings.partyHall : [],
+        ...(settings?.partyAbyss && typeof settings.partyAbyss === 'object' ? settings.partyAbyss : {}),
+    };
+    await openEndgameModal({
+        party: partyMembers,
+        chest,
+        hall: hallView,
+        seed: String(chat_metadata?.[METADATA_KEY] || 'abismo'),
+        onRecordAbyssFloor: (floor) => {
+            const next = recordAbyssFloor(settings?.partyAbyss || {}, {
+                floor,
+                partyNames: partyMembers.filter(m => m && m.name).map(m => String(m.name)),
+                day: campaignDay(),
+            });
+            settings.partyAbyss = next;
+            saveSettingsDebounced();
+            return {
+                entries: Array.isArray(settings?.partyHall) ? settings.partyHall : [],
+                ...next,
+            };
+        },
+        onEnterAbyssFloor: (preview) => {
+            if (combatEncounter.active) {
+                toastr.warning('Ya hay un combate en curso.', 'Torre del Abismo');
+                return;
+            }
+            const cr = Math.max(1, Number(preview?.cr) || 1);
+            const isBoss = Boolean(preview?.isBossFloor);
+            const template = {
+                id: `abyss-f${preview?.floor || 1}`,
+                name: isBoss ? `Guardián del Abismo (Piso ${preview.floor})` : `Centinela del Abismo (Piso ${preview.floor})`,
+                cr,
+                maxHp: Math.round((isBoss ? 48 : 22) + cr * (isBoss ? 14 : 7)),
+                armorClass: Math.min(21, 11 + Math.floor(cr / 2)),
+                attackBonus: Math.min(14, 3 + Math.floor(cr * 0.65)),
+                damage: isBoss ? '2d10+4' : '1d8+2',
+                boss: isBoss,
+                legendary: isBoss,
+            };
+            startCombat(/** @type {any} */ (template), Math.max(1, Number(preview?.enemyCount) || 1), 50, 50, {
+                arenaName: `Abismo Piso ${preview?.floor || 1}`,
+                biome: 'cripta',
+            });
+            renderLocationMapsPreview();
+            postCombatNarration(`🏰 [ABISMO] Entráis en el Piso ${preview?.floor || 1} (CR ${cr}).`);
+            if (isShellOpen()) refreshGameShell();
+        },
+        onFightEliteHunt: (hunt) => {
+            if (combatEncounter.active) {
+                toastr.warning('Ya hay un combate en curso.', 'Caza Élite');
+                return;
+            }
+            const cr = Math.max(1, Number(hunt?.cr) || 9);
+            const template = {
+                id: `hunt-${hunt?.id || 'alfa'}`,
+                name: String(hunt?.label || 'Monstruo Alfa'),
+                cr,
+                maxHp: Math.round(70 + cr * 16),
+                armorClass: Math.min(22, 12 + Math.floor(cr / 2)),
+                attackBonus: Math.min(15, 4 + Math.floor(cr * 0.7)),
+                damage: '2d10+5',
+                boss: true,
+                legendary: true,
+                weakness: String(hunt?.weakness || ''),
+                vulnerabilities: hunt?.weakness ? [String(hunt.weakness)] : [],
+            };
+            startCombat(/** @type {any} */ (template), 1, 50, 50, {
+                arenaName: String(hunt?.label || 'Guarida Alfa'),
+                biome: 'cueva',
+            });
+            renderLocationMapsPreview();
+            postCombatNarration(`🐺 [CAZA ÉLITE] ¡${template.name} os aguarda en su guarida (CR ${cr})!`);
+            if (isShellOpen()) refreshGameShell();
+        },
+        Popup,
+        POPUP_TYPE,
+    });
+}
+
+/** SK3: Lee el estado normalizado de las 4 Órdenes ingresables. */
+export function readGuildOrders() {
+    return normalizeOrdersState(chat_metadata?.[GUILD_ORDERS_KEY]);
+}
+
+/**
+ * SK3: Inscribe al grupo en una de las 4 Órdenes (aplica tensión si hay orden rival).
+ *
+ * @param {string} orderId
+ */
+export function enlistInGuildOrder(orderId) {
+    const res = joinGuildOrder(readGuildOrders(), orderId, { day: campaignDay() });
+    if (res.ok && chat_metadata) {
+        chat_metadata[GUILD_ORDERS_KEY] = res.state;
+        saveMetadata();
+        postCombatNarration(`🏛️ [GREMIO] ${res.line}`);
+        if (isShellOpen()) refreshGameShell();
+    }
+    return res;
+}
+
+/**
+ * SK3: Completa el siguiente paso de la cadena de 5 misiones o un encargo radiante.
+ *
+ * @param {string} orderId
+ */
+export function completeGuildOrderStep(orderId) {
+    const res = advanceOrderMission(readGuildOrders(), orderId, { day: campaignDay() });
+    if (res.ok && chat_metadata) {
+        chat_metadata[GUILD_ORDERS_KEY] = res.state;
+        if (res.goldReward > 0 && partyMembers[0]) {
+            partyMembers[0].gold = (Number(partyMembers[0].gold) || 0) + res.goldReward;
+            savePartyState();
+        }
+        saveMetadata();
+        postCombatNarration(`🏛️ [GREMIO] ${res.line}`);
+        if (res.relicGranted) {
+            postCombatNarration(`🏆 [RELIQUIA] ${res.relicGranted.name}: ${res.relicGranted.bonus}`);
+        }
+        if (isShellOpen()) refreshGameShell();
+    }
+    return res;
+}
+
+/** SK3: Resumen de salario semanal, rangos y reliquias de las Órdenes activas. */
+export function guildOrdersOverview() {
+    return orderBonuses(readGuildOrders());
+}
+
+/** SK5.2: Lee el estado normalizado del hogar propio Hearthfire. */
+export function readHomestead() {
+    return normalizeHomesteadState(chat_metadata?.[HOMESTEAD_KEY]);
+}
+
+/**
+ * SK5.2: Compra o mejora el hogar del grupo pagando con el oro disponible.
+ *
+ * @param {string} tierId
+ * @param {string} [name]
+ */
+export function buyOrUpgradeHomestead(tierId, name = '') {
+    const res = acquireOrUpgradeHomestead(readHomestead(), tierId, { gold: partyPurse(), name });
+    if (res.ok && chat_metadata) {
+        if (res.cost > 0) payFromParty(res.cost);
+        chat_metadata[HOMESTEAD_KEY] = res.state;
+        saveMetadata();
+        postCombatNarration(`🏡 [GREMIO] ${res.line}`);
+        if (isShellOpen()) refreshGameShell();
+    }
+    return res;
+}
+
+/**
+ * SK5.2: Construye una sala dentro del hogar.
+ *
+ * @param {string} roomId
+ */
+export function addHomesteadRoom(roomId) {
+    const res = buildHomesteadRoom(readHomestead(), roomId, { gold: partyPurse() });
+    if (res.ok && chat_metadata) {
+        if (res.cost > 0) payFromParty(res.cost);
+        chat_metadata[HOMESTEAD_KEY] = res.state;
+        saveMetadata();
+        postCombatNarration(`🏡 [GREMIO] ${res.line}`);
+        if (isShellOpen()) refreshGameShell();
+    }
+    return res;
+}
+
+/**
+ * SK5.2: Exhibe un trofeo en la Sala de Trofeos del hogar.
+ *
+ * @param {{id: string, label: string, bonus?: string}} trophy
+ */
+export function mountHomesteadTrophy(trophy) {
+    const res = mountTrophy(readHomestead(), trophy);
+    if (res.ok && chat_metadata) {
+        chat_metadata[HOMESTEAD_KEY] = res.state;
+        saveMetadata();
+        postCombatNarration(`🏆 [RELIQUIA] ${res.line}`);
+        if (isShellOpen()) refreshGameShell();
+    }
+    return res;
+}
+
+/**
+ * SK5.3: Realiza alquimia experimental combinando dos ingredientes.
+ *
+ * @param {string} ingA
+ * @param {string} ingB
+ */
+export function runHomesteadAlchemy(ingA, ingB) {
+    const res = experimentAlchemy(readHomestead(), ingA, ingB);
+    if (chat_metadata) {
+        chat_metadata[HOMESTEAD_KEY] = res.state;
+        saveMetadata();
+    }
+    postCombatNarration(`⚗️ [CRAFTEO] ${res.line}`);
+    if (isShellOpen()) refreshGameShell();
+    return res;
+}
+
+/**
+ * SK5.3: Desencanta un objeto mágico o reliquia para aprender su runa.
+ *
+ * @param {any} item
+ */
+export function disenchantAtHomestead(item) {
+    const res = disenchantItem(readHomestead(), item);
+    if (res.ok && chat_metadata) {
+        chat_metadata[HOMESTEAD_KEY] = res.state;
+        saveMetadata();
+        postCombatNarration(`✨ [APRENDIZAJE] ${res.line}`);
+        if (isShellOpen()) refreshGameShell();
+    }
+    return res;
+}
+
+/** SK5.2: Bonos pasivos actuales del hogar. */
+export function homesteadBonusesSummary(tamedCount = 0) {
+    return homesteadPassiveBonuses(readHomestead(), tamedCount);
+}
+
+/**
+ * SK6.3: Abre el panel AAA táctil de 3 pestañas («Órdenes, Hogar y Maestrías»).
+ *
+ * @param {'ordenes'|'hogar'|'maestrias'} [initialTab]
+ */
+export async function openGuildSkyrimPanel(initialTab = 'ordenes') {
+    if (initialTab === 'hogar') syncSceneAudio({ inHomestead: true });
+    await openSkyrimHubPanel({
+        initialTab,
+        getOrders: () => readGuildOrders(),
+        onJoinOrder: (orderId) => enlistInGuildOrder(orderId),
+        onAdvanceOrder: (orderId) => completeGuildOrderStep(orderId),
+        getHomestead: () => readHomestead(),
+        onBuyHomestead: (tierId) => buyOrUpgradeHomestead(tierId),
+        onBuildRoom: (roomId) => addHomesteadRoom(roomId),
+        onAlchemy: (ingA, ingB) => runHomesteadAlchemy(ingA, ingB),
+        onDisenchant: (item) => disenchantAtHomestead(item),
+        getMastery: () => readSkillMastery(),
+        getParty: () => partyMembers,
+        getPurse: () => partyPurse(),
+        Popup,
+        POPUP_TYPE,
+    });
+}
+
+/** G1: Lee el estado normalizado de progresión de rangos F → S del gremio. */
+export function readGuildProgression() {
+    return normalizeGuildProgression(chat_metadata?.[GUILD_PROGRESSION_KEY]);
+}
+
+/** G1: Guarda el estado de progresión del gremio en la partida actual. */
+export function saveGuildProgression(next) {
+    if (!chat_metadata) return;
+    chat_metadata[GUILD_PROGRESSION_KEY] = normalizeGuildProgression(next);
+    saveMetadata();
+}
+
+/** G1: Vista resumida del rango actual F → S, puntos, examen y privilegios. */
+export function guildProgressionView() {
+    return rankProgressionView(readGuildProgression());
+}
+
+/**
+ * G1: Suma puntos de gremio tras entregar un encargo y notifica si se desbloquea el examen.
+ *
+ * @param {Object} input
+ * @param {string} input.contractRank
+ * @param {number} input.basePoints
+ * @param {string} [input.title]
+ * @param {boolean} [input.fastBonus]
+ * @param {boolean} [input.noDowns]
+ * @param {boolean} [input.optionalDone]
+ */
+export function grantGuildProgressionPoints(input) {
+    const res = awardGuildPoints(readGuildProgression(), input);
+    saveGuildProgression(res.state);
+    postCombatNarration(`🏅 [GREMIO] ${res.line}`);
+    if (res.justUnlockedExam) {
+        toastr.success(res.line, '¡Examen de ascenso disponible!', { timeOut: 8000 });
+    } else {
+        toastr.info(`+${res.gained} puntos de gremio`, 'Progreso de rango');
+    }
+    if (isShellOpen()) refreshGameShell();
+    return res;
+}
+
+/** G1/G4: Marca el Examen Sellado de Ascenso como activo y lanza su combate en arena. */
+export function beginGuildRankExam() {
+    const res = startRankExam(readGuildProgression());
+    if (!res.ok || !res.exam) return res;
+    saveGuildProgression(res.state);
+    postCombatNarration(`📜 [GREMIO] ${res.line}`);
+    if (!combatEncounter.active) {
+        const spec = examEncounterSpec(res.exam);
+        startCombat(/** @type {any} */ (spec.template), spec.count, 50, 50, {
+            arenaName: spec.arenaName,
+            biome: spec.biome,
+        });
+        renderLocationMapsPreview();
+        if (isShellOpen()) refreshGameShell();
+        return { ...res, closeBoard: true };
+    }
+    if (isShellOpen()) refreshGameShell();
+    return res;
+}
+
+/** G1: Completa el Examen de Ascenso pendiente, otorga la nueva chapa y paga la recompensa. */
+export function finishGuildRankExam() {
+    const res = completeRankExam(readGuildProgression());
+    if (res.ok) {
+        saveGuildProgression(res.state);
+        const lead = partyMembers.find(m => !m.dead) ?? partyMembers[0];
+        if (lead && res.goldReward > 0) {
+            lead.gold = (Number(lead.gold) || 0) + res.goldReward;
+            savePartyState();
+            renderPartyMembers();
+        }
+        postCombatNarration(`🏆 [GREMIO] ${res.ceremonyLine}`);
+        toastr.success(res.ceremonyLine, `¡Rango ${res.promotedTo} conseguido!`, { timeOut: 9000 });
+        if (isShellOpen()) refreshGameShell();
+    }
+    return res;
+}
+
+/**
+ * G2: Abre el Tablón de Anuncios del Mundo Abierto (rangos F → S, recolección, producción,
+ * caza, exploración y entregas).
+ */
+export async function openGuildNoticeBoard() {
+    const today = Math.max(1, Number(campaignDay()) || 1);
+    const week = Math.max(1, Math.ceil(today / 7));
+    const here = currentLocationName || 'Puerto Alba';
+
+    const getNotices = () => {
+        const prog = readGuildProgression();
+        return generateNoticeBoard({
+            seed: seedOfWorld() || 'gremio',
+            week,
+            currentRank: prog.rank,
+            here,
+            overworld: chat_metadata?.[OVERWORLD_STATE_KEY] ?? null,
+            locations: getCurrentWorldLocationMaps(),
+            count: 6,
+        });
+    };
+
+    const evaluate = (/** @type {any} */ notice) => {
+        const survival = readPartySurvival();
+        return evaluateNoticeProgress({
+            notice,
+            survivalResources: survival.resources,
+            craftedIds: [],
+            overworld: chat_metadata?.[OVERWORLD_STATE_KEY] ?? null,
+            currentLocation: currentLocationName,
+        });
+    };
+
+    await openNoticeBoardPanel({
+        getProgression: () => readGuildProgression(),
+        getNotices,
+        evaluateNotice: evaluate,
+        getPurse: () => partyPurse(),
+        onAccept: (notice) => {
+            const res = acceptNotice(readGuildProgression(), notice);
+            if (res.ok) {
+                saveGuildProgression(res.state);
+                postCombatNarration(`📌 [TABLÓN] ${res.line}`);
+                if (isShellOpen()) refreshGameShell();
+            }
+            return res;
+        },
+        onAbandon: () => {
+            const res = abandonNotice(readGuildProgression());
+            if (res.ok) {
+                saveGuildProgression(res.state);
+                postCombatNarration(`📌 [TABLÓN] ${res.line}`);
+                if (isShellOpen()) refreshGameShell();
+            }
+            return res;
+        },
+        onComplete: () => {
+            const prog = readGuildProgression();
+            const act = prog.activeNotice;
+            if (!act) return { ok: false, line: 'No hay ningún encargo activo.' };
+            const status = evaluate(act);
+            if (!status.ready) return { ok: false, line: status.statusLine };
+            if (act.category === 'gather' && act.target?.resourceId && act.target?.amount > 0) {
+                const survival = readPartySurvival();
+                survival.resources = addResources(survival.resources, { [act.target.resourceId]: -Math.floor(Number(act.target.amount) || 0) });
+                savePartySurvival(survival);
+            }
+            const res = completeActiveNotice(prog, { noDowns: partyMembers.every(m => !m.dead && (Number(m.hp) || 0) > 0) });
+            if (res.ok) {
+                saveGuildProgression(res.state);
+                const lead = partyMembers.find(m => !m.dead) ?? partyMembers[0];
+                if (lead && res.goldReward > 0) {
+                    lead.gold = (Number(lead.gold) || 0) + res.goldReward;
+                    savePartyState();
+                    renderPartyMembers();
+                }
+                postCombatNarration(`🏅 [TABLÓN] ${res.line}`);
+                if (res.justUnlockedExam) toastr.success(res.line, '¡Examen de ascenso disponible!', { timeOut: 8500 });
+                else toastr.success(res.line, 'Encargo completado', { timeOut: 6500 });
+                if (isShellOpen()) refreshGameShell();
+            }
+            return res;
+        },
+        onStartExam: () => beginGuildRankExam(),
+        onCompleteExam: () => finishGuildRankExam(),
+        Popup,
+        POPUP_TYPE,
+    });
+}
+
+/**
+ * G3: Notifica un avance automático del encargo activo del tablón desde el Overworld o eventos.
+ *
+ * @param {{kind: 'craft'|'gather'|'poi_cleared'|'combat_win'|'arrive', recipeId?: string, resources?: Record<string, number>, poiId?: string, cr?: number, arenaName?: string, locationName?: string}} event
+ */
+export function notifyGuildNoticeProgress(event) {
+    const res = recordNoticeProgress(readGuildProgression(), event);
+    if (res.updated) {
+        saveGuildProgression(res.state);
+        if (res.justCompleted) {
+            postCombatNarration(`📌 [TABLÓN] ${res.line}`);
+            if (typeof toastr !== 'undefined' && toastr?.success) {
+                toastr.success(res.line, 'Encargo listo para entregar', { timeOut: 7000 });
+            }
+        }
+        if (isShellOpen()) refreshGameShell();
+    }
+    return res;
 }

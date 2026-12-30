@@ -61,14 +61,14 @@ export const TERRAIN_TYPES = {
         label: 'Half cover',
         blocksMovement: false,
         blocksSight: false,
-        movementCost: 1,
+        movementCost: 2,
         coverBonus: 2,
     },
     cover_three_quarters: {
         label: 'Three-quarters cover',
-        blocksMovement: false,
+        blocksMovement: true,
         blocksSight: false,
-        movementCost: 1,
+        movementCost: Infinity,
         coverBonus: 5,
     },
     /**

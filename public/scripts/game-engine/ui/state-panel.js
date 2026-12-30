@@ -20,7 +20,7 @@ import { describeState } from '../campaign/state-registry.js';
  */
 export function buildStatePanel(metadata) {
     const root = document.createElement('div');
-    root.className = 'sp-root';
+    root.className = 'sp-root gs-panel';
     const title = document.createElement('h3');
     title.textContent = 'Lo que el juego da por cierto';
     root.appendChild(title);

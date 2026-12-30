@@ -633,6 +633,12 @@ describe('las casillas del tablero', () => {
         expect(found.length).toBeGreaterThanOrEqual(4);
         expect(found.every(b => b.along === 'ns')).toBe(true);
     });
+
+    test('la estatua usa el dibujo con gema cuando tiene la gema puesta', () => {
+        expect(terrainTile({ type: 'statue' })).toBe('estatua');
+        expect(terrainTile({ type: 'statue', on: false })).toBe('estatua');
+        expect(terrainTile({ type: 'statue', on: true })).toBe('estatua-gema');
+    });
 });
 
 /**

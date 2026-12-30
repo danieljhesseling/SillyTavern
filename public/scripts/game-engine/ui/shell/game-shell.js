@@ -30,7 +30,7 @@ import { faceElement } from '../hero-face.js';
 import { buildTown, closeTownPlace, countTownPlaces, renderTownScene, renderTownSelector } from './town-scene.js';
 import { deadlineBadge } from '../story-book.js';
 import { shownName, shownText } from '../shown-names.js';
-import { asideBox, fillAside } from '../vn-aside.js';
+import { asideBox, fillAside, filterInterestingAsides } from '../vn-aside.js';
 // H10 de las vueltas: sin portada mientras se pasa del gremio a una campaña (y de vuelta).
 import { isChatSwitching, onChatSwitchEnd } from './chat-switch.js';
 // J15.5: el juego con el teclado solo (flechas, Tab en círculo, el foco que vuelve) y J20.6: las
@@ -145,7 +145,7 @@ import { guidedRow } from '../../campaign/guided-mode.js';
  * @property {() => Array<{id: string, label: string, icon: string, actions: Array<{id: string, label: string, detail: string, enabled: boolean, cost?: number}>}>} [getServices]
  *   Los servicios de aqui, con lo que se puede hacer en cada uno.
  * @property {(actionId: string) => void} [onService]
- * @property {() => ({location: any, npcs: any[], people?: import('./town-scene.js').YourPerson[]}|null)} [getTown] J3.11: la
+ * @property {() => ({location: any, npcs: any[], people?: import('./town-scene.js').YourPerson[], purse?: number}|null)} [getTown] J3.11: la
  *   localización de aquí y la gente del mundo, para los sitios del pueblo. Sin ella, el Shell las lee
  *   del mundo abierto. J14.4: y quién de tu gente está en cada sitio (`people`).
  * @property {() => {title: string, hint: string, act: number, clock?: import('../../campaign/story-book.js').BookClock|null}|null} [getFocus]
@@ -153,6 +153,12 @@ import { guidedRow } from '../../campaign/guided-mode.js';
  *   Lo que se tiene entre manos: el hito abierto del hilo.
  * @property {() => void} [onJournal] Abrir el diario (idea 100).
  * @property {() => void} [onGlance] El grupo de un vistazo (idea 162).
+ * @property {() => void} [onSurvival] Abrir el panel de Supervivencia, Cocina y Crafteo.
+ * @property {() => boolean} [showSurvival] Mostrar/ocultar el acceso a Supervivencia (p. ej. tras el prólogo).
+ * @property {() => {level: 'critico'|'aviso'|'ok', label: string, tempC: number, band: string}} [getSurvivalBadge] Estado térmico y alerta de supervivencia.
+ * @property {() => {rank: string, spec: {material: string, color: string, icon: string}, examReady: boolean}|null} [getGuildRankBadge] Chapa de rango F → S (U2).
+ * @property {() => void} [onNoticeBoard] Abrir Tablón de Anuncios desde la chapa de rango (U2).
+ * @property {() => number} [getPurse] Bolsa de oro del grupo en vivo (U2).
  * @property {() => number} [getNoticeCount] Avisos sin ver (idea 159).
  * @property {() => void} [onTray] Abrir la bandeja de avisos.
  * @property {() => void} [onAutoTurn] Que el compañero de turno actue solo (idea 18).
@@ -427,10 +433,10 @@ function renderTitleMenu(menu) {
     }
     // J4 de ROADMAP_SIN_CONEXION: jugar sin conexión, antes que empezar otra.
     if (options?.onOffline) {
-        item('Jugar sin conexión', 'fa-dungeon', 'Tu personaje, un gremio y campañas escritas. Sin IA: lo cuenta el juego.',
+        item('Jugar en el Gremio', 'fa-dungeon', 'Modo un jugador: campañas guiadas, semiabiertas y mundos abiertos con tu gremio. Sin IA.',
             () => options?.onOffline?.());
     }
-    item('Partida nueva', 'fa-wand-sparkles', 'Desde cero, un mundo hecho o un libro',
+    item('Crear / Importar campaña', 'fa-wand-sparkles', 'Desde plantilla, con IA o importando un libro.',
         () => options?.onNewCampaign?.());
     item('Cargar partida', 'fa-folder-open',
         games === null ? 'Buscando tus partidas…' : saved === 1 ? '1 partida guardada' : `${saved} partidas guardadas`,
@@ -855,31 +861,40 @@ function renderFocus(slot, tools = null) {
         if (clock) slot.appendChild(clock);
         slot.title = focus.act ? `Acto ${focus.act}` : '';
     }
-    // Siempre a mano, aunque la fila de fichas este llena: el diario y la ayuda.
+    // Siempre a mano: rango, oro y los botones esenciales (Diario, Mapa, Grupo, Supervivencia, Avisos, Atajos).
     const buttons = el('span', 'gs-guide');
+    const rankBadge = options?.getGuildRankBadge?.() ?? null;
+    if (rankBadge?.rank) {
+        const rankBtn = makeButton(`gs-guide-btn gs-rank-chip${rankBadge.examReady ? ' is-exam-ready' : ''}`);
+        rankBtn.style.setProperty('--gs-rank-color', rankBadge.spec?.color || '#e2c27a');
+        rankBtn.appendChild(el('i', `fa-solid ${rankBadge.spec?.icon || 'fa-shield-halved'}`));
+        rankBtn.appendChild(el('span', '', ` ${rankBadge.rank} · ${rankBadge.spec?.material || ''}${rankBadge.examReady ? ' ★' : ''}`));
+        rankBtn.title = rankBadge.examReady ? '¡Examen de ascenso disponible! Pulsa para abrir el Tablón de anuncios.' : 'Rango del gremio · Pulsa para abrir el Tablón de anuncios';
+        if (options?.onNoticeBoard) rankBtn.addEventListener('click', () => options?.onNoticeBoard?.());
+        buttons.appendChild(rankBtn);
+    }
+    if (typeof options?.getPurse === 'function') {
+        const purseVal = Math.max(0, Math.floor(Number(options.getPurse()) || 0));
+        const purseChip = el('span', 'gs-purse-chip');
+        purseChip.appendChild(el('i', 'fa-solid fa-coins'));
+        purseChip.appendChild(el('span', '', `${purseVal} oro`));
+        purseChip.title = 'Oro disponible del grupo';
+        buttons.appendChild(purseChip);
+    }
     if (options?.onJournal) {
         const journal = makeButton('gs-guide-btn gs-journal');
         journal.appendChild(el('i', 'fa-solid fa-book'));
         journal.appendChild(el('span', '', ' Diario'));
-        journal.title = 'Lo que sabéis: el hilo, las pistas, lo que habéis oído';
+        journal.title = 'El hilo, las pistas, crónica, resumen de la semana y dados [D]';
         journal.addEventListener('click', () => options?.onJournal?.());
         buttons.appendChild(journal);
     }
-    // U5 del pegamento: la semana en una mesa.
-    if (options?.onWeekTable) {
-        const table = makeButton('gs-guide-btn gs-table');
-        table.appendChild(el('i', 'fa-solid fa-table-list'));
-        table.appendChild(el('span', '', ' Mesa'));
-        table.title = 'La semana: los asuntos que no caben todos, cómo os ven y lo que viene';
-        table.addEventListener('click', () => options?.onWeekTable?.());
-        buttons.appendChild(table);
-    }
-    // Ideas 69 y 70: el mapa, en texto.
+    // Mapa interactivo del mundo.
     if (options?.onTextMap) {
         const map = makeButton('gs-guide-btn gs-map');
         map.appendChild(el('i', 'fa-solid fa-map'));
         map.appendChild(el('span', '', ' Mapa'));
-        map.title = 'Los sitios y sus caminos: lo no visitado en gris, y tus notas';
+        map.title = 'Los sitios, regiones y caminos del mundo [M]';
         map.addEventListener('click', () => options?.onTextMap?.());
         buttons.appendChild(map);
     }
@@ -887,40 +902,42 @@ function renderFocus(slot, tools = null) {
         const glance = makeButton('gs-guide-btn gs-glance');
         glance.appendChild(el('i', 'fa-solid fa-users'));
         glance.appendChild(el('span', '', ' Grupo'));
-        glance.title = 'Vida, heridas, hambre, oro y vínculo de todos';
+        glance.title = 'Vida, heridas, equipo, oro y vínculo de todos [G]';
         glance.addEventListener('click', () => options?.onGlance?.());
         buttons.appendChild(glance);
     }
+    if (options?.onSurvival && options?.showSurvival?.() !== false) {
+        const surv = makeButton('gs-guide-btn gs-survival');
+        surv.appendChild(el('i', 'fa-solid fa-fire-burner'));
+        const badge = options?.getSurvivalBadge?.();
+        surv.appendChild(el('span', '', ' Supervivencia'));
+        if (badge && badge.level !== 'ok') {
+            const dot = el('span', 'sv-alert-dot');
+            dot.dataset.level = badge.level;
+            surv.appendChild(dot);
+        }
+        surv.title = badge ? `${badge.label} (${badge.tempC} °C) · Recolectar, cocinar, craftear y campamento [S]` : 'Supervivencia, cocina, crafteo y campamento [S]';
+        surv.addEventListener('click', () => options?.onSurvival?.());
+        buttons.appendChild(surv);
+    }
+    const keysHelp = makeButton('gs-guide-btn gs-help-keys');
+    keysHelp.appendChild(el('i', 'fa-solid fa-keyboard'));
+    keysHelp.title = 'Guía rápida de atajos de teclado [?]';
+    keysHelp.setAttribute('aria-label', 'Atajos de teclado');
+    keysHelp.addEventListener('click', () => openShortcutsGuide());
+    buttons.appendChild(keysHelp);
     if (options?.onTray) {
         const tray = makeButton('gs-guide-btn gs-tray');
         tray.appendChild(el('i', 'fa-solid fa-bell'));
         const count = options?.getNoticeCount?.() ?? 0;
         tray.appendChild(el('span', 'gs-tray-count', count > 0 ? String(count) : ''));
         tray.title = 'Los últimos avisos, para no perderlos';
-        // J15.5: con solo la campana y un número, el lector de pantalla decía «4».
         tray.setAttribute('aria-label', count > 0 ? `Avisos: ${count}` : 'Avisos');
-        // Y el número cambia al leerlos: el foco lo reconoce por esto al redibujar (keyboard-nav).
         tray.dataset.guide = 'tray';
         tray.addEventListener('click', () => options?.onTray?.());
         buttons.appendChild(tray);
     }
-    if (options?.onDice) {
-        const dice = makeButton('gs-guide-btn gs-dice');
-        dice.appendChild(el('i', 'fa-solid fa-dice-d20'));
-        dice.title = 'El historial de dados: ¿el dado me odia?';
-        dice.setAttribute('aria-label', 'Historial de dados');
-        dice.addEventListener('click', () => options?.onDice?.());
-        buttons.appendChild(dice);
-    }
-    if (options?.onHelp) {
-        const help = makeButton('gs-guide-btn gs-help');
-        help.appendChild(el('i', 'fa-solid fa-circle-question'));
-        help.appendChild(el('span', '', ' ¿Qué hago?'));
-        help.title = 'Todo lo que se puede hacer aquí y ahora';
-        help.addEventListener('click', () => options?.onHelp?.());
-        buttons.appendChild(help);
-    }
-    // Idea 147: lo que cuesta cada turno, siempre a la vista.
+    // Idea 147: lo que cuesta cada turno (solo cuando hay gasto de modelo).
     const meter = options?.getMeter?.() ?? null;
     if (meter) {
         const tokens = makeButton('gs-guide-btn gs-meter');
@@ -1382,7 +1399,7 @@ function renderNovel(scene, view, place = '') {
     const boxed = offline ? people : lines;
     const aside = /** @type {HTMLElement|null} */ (scene.querySelector('.gs-vn-aside'));
     fillAside(aside, offline
-        ? lines.filter(l => !people.includes(l)).map(l => ({ kind: 'note', text: (copies.get(l)?.textContent || '').replace(/\s+/g, ' ').trim() })).slice(-3)
+        ? filterInterestingAsides(lines.filter(l => !people.includes(l)).map(l => ({ kind: 'note', text: (copies.get(l)?.textContent || '').replace(/\s+/g, ' ').trim() })), 2)
         : []);
     // D-J54: las voces de la caja (el narrador cuenta como una): si hay más de una, cada frase de
     // una persona dice de quién es, también la de la placa; si no, una línea corta del narrador
@@ -1537,19 +1554,68 @@ function renderChips(strip, chips) {
             icon.title = status.label;
             line.appendChild(icon);
         }
+        if (Array.isArray(chip.survivalFlags) && chip.survivalFlags.length > 0) {
+            const survIcons = el('span', 'gs-party-surv-icons');
+            for (const flag of chip.survivalFlags) {
+                const icon = el('i', `fa-solid ${flag.icon} is-${flag.tone}`);
+                icon.title = flag.label;
+                survIcons.appendChild(icon);
+            }
+            line.appendChild(survIcons);
+        }
         body.appendChild(line);
 
         const bar = el('div', 'gs-chip-hp');
         const fill = el('div', 'gs-chip-hp-fill');
         fill.style.width = `${chip.hpPct}%`;
         bar.appendChild(fill);
+        if (chip.tempHp > 0 && chip.tempHpPct > 0) {
+            const tempFill = el('div', 'gs-party-temp-bar');
+            tempFill.style.width = `${Math.min(100, chip.tempHpPct)}%`;
+            tempFill.title = `+${chip.tempHp} PG temporales`;
+            bar.appendChild(tempFill);
+        }
         body.appendChild(bar);
-        body.appendChild(el('span', 'gs-chip-hp-text', `${chip.hp}/${chip.maxHp}`));
+        body.appendChild(el('span', 'gs-chip-hp-text', `${chip.hp}/${chip.maxHp}${chip.tempHp > 0 ? ` (+${chip.tempHp})` : ''}`));
         if (chip.dying) body.appendChild(el('div', 'gs-chip-dying', chip.dying));
 
         card.appendChild(body);
         strip.appendChild(card);
     }
+}
+
+function openShortcutsGuide() {
+    document.querySelectorAll('.gs-shortcuts-overlay').forEach(el => el.remove());
+    const overlay = el('div', 'gs-shortcuts-overlay');
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:13000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.68);backdrop-filter:blur(4px);';
+    const card = el('div', 'gs-panel');
+    card.style.cssText = 'min-width:290px;max-width:min(92vw,420px);padding:18px 22px;border-radius:12px;background:rgba(20,16,12,0.97);border:1.5px solid rgba(226,194,122,0.65);box-shadow:0 18px 46px rgba(0,0,0,0.75);color:#f3e8d2;';
+    const title = el('h3', '', 'Atajos de teclado');
+    title.style.cssText = 'margin:0 0 12px;color:#f7d77d;font-size:1.05rem;';
+    const grid = el('div', 'gs-shortcuts-grid');
+    const rows = [
+        ['D', 'Abrir el Diario'],
+        ['M', 'Abrir el Mapa / Overworld'],
+        ['G', 'Ver el Grupo y fichas'],
+        ['S', 'Panel de Supervivencia y Crafteo'],
+        ['C', 'Recentrar cámara en el Overworld'],
+        ['1–9', 'Elegir opción o acción rápida'],
+        ['?', 'Abrir esta guía de atajos'],
+        ['Esc', 'Cerrar ventana / Pausa'],
+    ];
+    for (const [k, label] of rows) {
+        grid.appendChild(el('kbd', 'rpg-kbd', k));
+        grid.appendChild(el('span', '', label));
+    }
+    const closeBtn = makeButton('menu_button');
+    closeBtn.textContent = 'Cerrar';
+    closeBtn.style.cssText = 'margin-top:14px;width:100%;';
+    const close = () => overlay.remove();
+    closeBtn.addEventListener('click', close);
+    overlay.addEventListener('click', (ev) => { if (ev.target === overlay) close(); });
+    card.append(title, grid, closeBtn);
+    overlay.appendChild(card);
+    document.body.appendChild(overlay);
 }
 
 /**
@@ -1605,104 +1671,58 @@ function setPaused(next) {
     };
 
     item('Continuar', 'fa-play', () => setPaused(false), 'Esc');
-    // J15.2: guardar y cargar, como en un juego; solo con una partida abierta.
     if (options.onSaveGame && options.getSituation?.()?.hasChat) {
         item('Guardar y cargar', 'fa-floppy-disk', () => {
             setPaused(false);
             options?.onSaveGame?.();
         });
     }
-    // H2: cómo se juega, armado con lo que el motor sabe.
+    item('Opciones', 'fa-sliders', () => options?.onOptions());
     if (options.onHowToPlay) {
         item('Cómo se juega', 'fa-circle-question', () => {
             setPaused(false);
             options?.onHowToPlay?.();
         });
     }
-    item('Opciones', 'fa-sliders', () => options?.onOptions());
-    item('Reglas del juego', 'fa-scale-balanced', () => options?.onRules());
-    // U0 del pegamento: en qué se ha ido esta sesión.
-    if (options.onSession) {
-        item('Tu sesión', 'fa-hourglass-half', () => {
-            setPaused(false);
-            options?.onSession?.();
-        });
+
+    // Herramientas de creador / diagnóstico agrupadas en un submenú desplegable.
+    const toolsDetails = document.createElement('details');
+    toolsDetails.className = 'gs-pause-tools';
+    const toolsSummary = document.createElement('summary');
+    toolsSummary.className = 'gs-pause-btn gs-pause-tools-sum';
+    toolsSummary.appendChild(el('i', 'fa-solid fa-screwdriver-wrench'));
+    toolsSummary.appendChild(el('span', 'gs-pause-label', 'Herramientas de campaña'));
+    toolsSummary.appendChild(el('i', 'fa-solid fa-chevron-down gs-pause-caret'));
+    toolsDetails.appendChild(toolsSummary);
+    const toolsBody = el('div', 'gs-pause-tools-body');
+    const toolItem = (/** @type {string} */ label, /** @type {string} */ icon, /** @type {() => void} */ action) => {
+        const button = makeButton('gs-pause-btn gs-pause-subbtn');
+        button.appendChild(el('i', `fa-solid ${icon}`));
+        button.appendChild(el('span', 'gs-pause-label', label));
+        button.addEventListener('click', action);
+        toolsBody.appendChild(button);
+    };
+    if (options.onWorkshop) toolItem('Taller del mundo', 'fa-compass-drafting', () => { setPaused(false); options?.onWorkshop?.(); });
+    if (options.onEditCampaign) toolItem('Editar la campaña', 'fa-map-location-dot', () => { setPaused(false); options?.onEditCampaign?.(); });
+    if (options.onRules) toolItem('Reglas del juego', 'fa-scale-balanced', () => { setPaused(false); options?.onRules?.(); });
+    if (options.onCheckWorld) toolItem('¿Llega al listón?', 'fa-list-check', () => { setPaused(false); options?.onCheckWorld?.(); });
+    if (options.onExport) toolItem('Exportar la campaña', 'fa-file-export', () => { setPaused(false); options?.onExport?.(); });
+    if (options.onShareWorld) toolItem('Compartir este mundo', 'fa-share-nodes', () => { setPaused(false); options?.onShareWorld?.(); });
+    if (options.onSession) toolItem('Tu sesión (datos)', 'fa-hourglass-half', () => { setPaused(false); options?.onSession?.(); });
+    if (toolsBody.childElementCount > 0) {
+        toolsDetails.appendChild(toolsBody);
+        card.appendChild(toolsDetails);
     }
-    if (options.onEditCampaign) {
-        item('Editar la campaña', 'fa-map-location-dot', () => {
-            setPaused(false);
-            options?.onEditCampaign?.();
-        });
-    }
-    if (options.onExport) {
-        item('Exportar la campaña', 'fa-file-export', () => {
-            setPaused(false);
-            options?.onExport?.();
-        });
-    }
-    // Idea 181: lo que le falta al mundo, con el encargo para el Gem.
-    if (options.onCheckWorld) {
-        item('¿Llega al listón?', 'fa-list-check', () => {
-            setPaused(false);
-            options?.onCheckWorld?.();
-        });
-    }
-    // Ideas 175, 176, 183 y 185: el taller del mundo.
-    if (options.onWorkshop) {
-        item('Taller del mundo', 'fa-screwdriver-wrench', () => {
-            setPaused(false);
-            options?.onWorkshop?.();
-        });
-    }
-    // Idea 180: el código del mundo, para que otro juegue el mismo.
-    if (options.onShareWorld) {
-        item('Compartir este mundo', 'fa-share-nodes', () => {
-            setPaused(false);
-            options?.onShareWorld?.();
-        });
-    }
-    if (options.onAudio) {
-        item('Sonido', 'fa-music', () => {
-            setPaused(false);
-            options?.onAudio?.();
-        });
-    }
-    // Ideas 148, 149 y 172: lo que cambia como se juega, sin salir de la partida. En una fila
-    // de botones pequeños: como botones grandes, el menu ya no cabia en pantallas bajas.
-    const toggles = options.getToggles?.() ?? [];
-    if (toggles.length > 0) {
-        const row = el('div', 'gs-pause-toggles');
-        for (const toggle of toggles) {
-            const button = makeButton(`gs-pause-toggle${toggle.on ? ' on' : ''}`);
-            button.dataset.toggle = toggle.id;
-            button.textContent = toggle.label;
-            button.addEventListener('click', () => {
-                options?.onToggle?.(toggle.id);
-                setPaused(false);
-                setPaused(true);
-                // J15.5: redibujada la pausa, el foco sigue en el mismo interruptor.
-                /** @type {HTMLElement|null} */ (root?.querySelector(`.gs-pause-toggle[data-toggle="${CSS.escape(toggle.id)}"]`) ?? null)?.focus();
-            });
-            row.appendChild(button);
-        }
-        card.appendChild(row);
-    }
-    if (options.getAutostart && options.setAutostart) {
-        // La puerta de salida de verdad: apagado, la aplicacion arranca como la de
-        // siempre. Un juego que no te deja no jugarlo es un juego que estorba.
-        const on = options.getAutostart();
-        item(on ? 'No abrir el juego al arrancar' : 'Abrir el juego al arrancar',
-            on ? 'fa-toggle-on' : 'fa-toggle-off', () => {
-                options?.setAutostart?.(!on);
-                setPaused(false);
-                setPaused(true);
-            });
-    }
-    item('Salir al menu principal', 'fa-door-open', () => {
+
+    item('Salir al menú principal', 'fa-door-open', () => {
         setPaused(false);
         options?.onMainMenu();
     });
-    item('Salir del Modo Juego', 'fa-xmark', () => closeGameShell());
+
+    const leave = makeButton('gs-pause-leave');
+    leave.textContent = 'Salir a SillyTavern';
+    leave.addEventListener('click', () => closeGameShell());
+    card.appendChild(leave);
 
     card.appendChild(el('div', 'gs-pause-note',
         'Mientras el juego esta en pausa, la barra de SillyTavern vuelve arriba: sus paneles se abren donde siempre.'));
@@ -1792,6 +1812,9 @@ function withPlaceRest(cards) {
         camp ? { id: 'chip:camp', label: camp.label, detail: 'El fuego, las guardias y la cena; luego se duerme la noche entera (descanso largo).', enabled: true, cost: 0 }
             : timed('long', 'Descanso largo'),
         forage ? { id: 'chip:forage', label: forage.label, detail: 'Buscar comida por aquí: una tirada de Supervivencia.', enabled: true, cost: 0 } : null,
+        (options?.onSurvival && options?.showSurvival?.() !== false)
+            ? { id: 'chip:survival-hub', label: 'Campamento, cocina y crafteo', detail: 'Gestiona hoguera, platos, estaciones, fauna y puestos avanzados.', enabled: true, cost: 0 }
+            : null,
     ].filter(Boolean);
     return acts.length > 0 ? [...cards, { id: 'descanso', label: 'Descansar', icon: 'fa-campground', actions: acts }] : cards;
 }
@@ -1804,6 +1827,10 @@ function withPlaceRest(cards) {
 function runPlaceAction(id) {
     if (id.startsWith('clock:')) {
         options?.onClock?.(/** @type {'slot'|'day'|'short'|'long'} */ (id.slice('clock:'.length)));
+        return;
+    }
+    if (id === 'chip:survival-hub') {
+        options?.onSurvival?.();
         return;
     }
     if (id.startsWith('chip:')) {
@@ -1971,13 +1998,27 @@ function renderExploration(panel, view) {
     const town = view.here ? buildTown(townCtx) : null;
     const inTown = Boolean(town && town.places.length > 0);
     if (town && inTown && renderTownScene(panel, town, townCtx)) {
+        panel.classList.remove('gs-places-town', 'is-night');
         panel.scrollTop = scroll;
         return;
     }
 
+    const nightNow = /noche/i.test(String(options?.getClock?.()?.slot ?? ''));
+    panel.classList.toggle('gs-places-town', inTown);
+    panel.classList.toggle('is-night', inTown && nightNow);
+    if (inTown) {
+        const panoId = /puerto|muelle|bah[ií]a|costa/i.test(view.here) ? 'muelle' : 'plaza';
+        const panoArt = firstArt('place', { id: panoId, night: nightNow })
+            || firstArt('place', { id: 'plaza', night: nightNow });
+        const pano = el('div', 'gs-town-panorama');
+        pano.setAttribute('aria-hidden', 'true');
+        if (panoArt) pano.style.setProperty('--gs-town-pano', cssUrl(panoArt));
+        panel.appendChild(pano);
+    }
+
     const here = el('header', 'gs-here ex-head');
     const title = el('div', 'ex-title');
-    title.appendChild(el('i', 'fa-solid fa-location-dot'));
+    if (!inTown) title.appendChild(el('i', 'fa-solid fa-location-dot'));
     title.appendChild(el('span', 'gs-here-name', view.here || 'En ninguna parte todavía'));
     here.appendChild(title);
     if (view.description) here.appendChild(el('div', 'gs-here-desc', view.description));
@@ -2375,15 +2416,14 @@ export function openGameShell(shellOptions) {
     // Diario, Mesa, Mapa, Grupo, avisos, dados y «¿Qué hago?»: abajo a la derecha, junto al
     // reloj, y no en la línea de la misión, que es para leerla (Daniel, 2026-09-27).
     bar.appendChild(el('div', 'gs-tools'));
-    head.appendChild(bar);
-    head.appendChild(el('nav', 'gs-scenes'));
-    // J20.4: la pausa, con su botón, para quien juega sin teclado. Con ratón no se ve (Esc).
     const pause = makeButton('gs-pause-open');
     pause.title = 'Pausa (Esc)';
     pause.setAttribute('aria-label', 'Pausa');
     pause.appendChild(el('i', 'fa-solid fa-bars'));
     pause.addEventListener('click', () => setPaused(!paused));
-    head.appendChild(pause);
+    bar.appendChild(pause);
+    head.appendChild(bar);
+    head.appendChild(el('nav', 'gs-scenes'));
     const close = makeButton('gs-close');
     close.title = 'Salir del Modo Juego (Esc)';
     close.setAttribute('aria-label', 'Salir del Modo Juego');

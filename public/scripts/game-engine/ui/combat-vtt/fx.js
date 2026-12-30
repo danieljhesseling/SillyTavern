@@ -55,7 +55,7 @@ import * as turnBanner from './turn-banner.js';
  *     `to`) brilla en rosa, dice su frase (`text`) y sale su rótulo (`title`: «Vínculo 7 · …»).
  *   - `call`: algo que tiene que pasar en su sitio de la secuencia (`fn`), como una ventana de
  *     dados de las de antes.
- * @property {'turn'|'move'|'attack'|'roll'|'damage'|'impact'|'miss'|'bark'|'bond'|'call'} kind
+ * @property {'turn'|'move'|'attack'|'roll'|'damage'|'impact'|'miss'|'bark'|'bond'|'aoe'|'combo'|'legendary'|'call'} kind
  * @property {any} [entryId]
  * @property {any} [tokenId]
  * @property {any} [from]
@@ -82,6 +82,12 @@ import * as turnBanner from './turn-banner.js';
  * @property {() => void} [fn]
  * @property {string} [damageType] J12.19: el tipo de daño, o el arma («cortante», «fire», «Hacha»).
  * @property {'enemy'|'party'} [team] J12.19: de qué lado es quien recibe (lo que se dice si cae).
+ * @property {Array<{x: number, y: number}>} [cells] Fase 3: casillas de un efecto de área (`aoe`).
+ * @property {{x: number, y: number}} [center] Fase 3: centro de un efecto de área (`aoe`).
+ * @property {string} [element] Fase 3: elemento (`fuego`, `frio`, `trueno`, `luz`, `veneno`, `naturaleza`).
+ * @property {number} [gridWidth]
+ * @property {number} [gridHeight]
+ * @property {string} [actionName] Fase 3: nombre de la acción legendaria.
  */
 
 /** Lo que dura cada paso, normal (en el teléfono, la mitad). En milisegundos. */
@@ -413,6 +419,9 @@ async function runStep(step) {
         case 'miss': return runMiss(step);
         case 'bark': return runBark(step);
         case 'bond': return runBond(step);
+        case 'aoe': return runAoe(step);
+        case 'combo': return runCombo(step);
+        case 'legendary': return runLegendary(step);
         case 'call':
             step.fn?.();
             return;
@@ -834,7 +843,8 @@ async function releaseBlow() {
         } else {
             const layer = from.parentElement;
             if (!layer) return;
-            const bolt = el('div', `vfx-bolt vfx-bolt-${String(step.style).replace(/[^a-z]/g, '')}`);
+            const elemKind = impactKind(step.damageType, { style: step.style });
+            const bolt = el('div', `vfx-bolt vfx-bolt-${String(step.style).replace(/[^a-z]/g, '')} vfx-bolt-${elemKind}`);
             bolt.style.left = from.style.left;
             bolt.style.top = from.style.top;
             bolt.style.setProperty('--vfx-angle', `${Math.atan2(dy, dx)}rad`);
@@ -962,6 +972,7 @@ async function runImpact(step) {
             setTimeout(() => word.remove(), Math.max(1800, total * 2.8));
         }
         if (style !== 'heal') {
+            if (style === 'crit' && !still) shakeBoard(token);
             void animate(token, [
                 { translate: '0px 0px' }, { translate: '-5px 1px' }, { translate: '5px -1px' },
                 { translate: '-3px 0px' }, { translate: '3px 0px' }, { translate: '0px 0px' },
@@ -1165,4 +1176,93 @@ function keepBondInside(token) {
     if (!fit.up) return;
     banner.classList.add('wm-bond-banner-up');
     if (bubble) bubble.style.bottom = `calc(110% + ${banner.offsetHeight + 4}px)`;
+}
+
+/**
+ * Fase 3 (MG1): micro-sacudida del contenedor del tablero en críticos o áreas grandes.
+ *
+ * @param {HTMLElement|null} anchor
+ */
+function shakeBoard(anchor) {
+    if (typeof HTMLElement === 'undefined') return;
+    const board = anchor?.closest('.wm-container') ?? doc()?.querySelector('#game-shell .wm-container');
+    if (!(board instanceof HTMLElement) || (forcedLevel ?? level) === 'none') return;
+    board.classList.remove('vfx-board-shake');
+    void board.offsetWidth;
+    board.classList.add('vfx-board-shake');
+    setTimeout(() => board.classList.remove('vfx-board-shake'), 240);
+}
+
+/**
+ * Fase 3 (MG1): onda mágica por casillas para conjuros/habilidades de área (`aoe`).
+ *
+ * @param {FxStep} step
+ */
+async function runAoe(step) {
+    const d = doc();
+    if (!d || typeof HTMLElement === 'undefined') return;
+    const cells = Array.isArray(step.cells) ? step.cells : [];
+    const layer = d.querySelector('#game-shell .wm-tokens-layer') ?? d.querySelector('.wm-tokens-layer');
+    if (!(layer instanceof HTMLElement) || cells.length === 0) return;
+    const gw = Math.max(1, Number(step.gridWidth) || 20);
+    const gh = Math.max(1, Number(step.gridHeight) || 15);
+    const center = step.center ?? cells[0];
+    const kind = impactKind(step.damageType || step.element || '', { style: 'spell' });
+    const still = (forcedLevel ?? level) === 'none';
+
+    for (const c of cells) {
+        const dist = Math.hypot((Number(c.x) || 0) - (Number(center.x) || 0), (Number(c.y) || 0) - (Number(center.y) || 0));
+        const tile = el('div', `vfx-aoe-cell vfx-aoe-${kind}${still ? ' vfx-still' : ''}`);
+        tile.style.left = `${((Number(c.x) + 0.5) / gw) * 100}%`;
+        tile.style.top = `${((Number(c.y) + 0.5) / gh) * 100}%`;
+        tile.style.width = `${100 / gw}%`;
+        tile.style.height = `${100 / gh}%`;
+        tile.style.animationDelay = `${Math.round(dist * 35)}ms`;
+        layer.appendChild(tile);
+        setTimeout(() => tile.remove(), Math.max(700, 480 + Math.round(dist * 45)));
+    }
+    if (cells.length >= 4 && !still) shakeBoard(layer);
+    await wait(fxMs(360, { read: true }));
+}
+
+/**
+ * Fase 3 (MG1): destello y rótulo de combo elemental sobre una ficha.
+ *
+ * @param {FxStep} step
+ */
+async function runCombo(step) {
+    const token = tokenEl(step.tokenId);
+    if (token) {
+        const kind = impactKind(step.element || step.damageType || '', { style: 'spell' });
+        const burst = el('div', `vfx-combo-burst vfx-aoe-${kind}`);
+        token.appendChild(burst);
+        setTimeout(() => burst.remove(), 900);
+        const label = [String(step.title ?? '').trim(), String(step.text ?? '').trim()].filter(Boolean).join(' ');
+        if (label) {
+            const banner = el('div', `vfx-combo-banner vfx-aoe-${kind}`, label);
+            token.appendChild(banner);
+            setTimeout(() => banner.remove(), 1700);
+        }
+    }
+    await wait(fxMs(420, { read: true }));
+}
+
+/**
+ * Fase 3 (MG1): anillo carmesí y rótulo de acción legendaria de un jefe épico.
+ *
+ * @param {FxStep} step
+ */
+async function runLegendary(step) {
+    const token = tokenEl(step.tokenId);
+    if (token) {
+        const ring = el('div', 'vfx-legendary-ring');
+        token.appendChild(ring);
+        setTimeout(() => ring.remove(), 1100);
+        const title = `👑 ${String(step.actionName ?? 'Acción legendaria')}`;
+        const banner = el('div', 'vfx-legendary-banner', title);
+        token.appendChild(banner);
+        setTimeout(() => banner.remove(), 2200);
+        if ((forcedLevel ?? level) !== 'none') shakeBoard(token);
+    }
+    await wait(fxMs(520, { read: true }));
 }

@@ -27,7 +27,7 @@ describe('lo que se hace en cada uno (L3 y compañía)', () => {
         const inn = cards.find(c => c.id === 'posada');
         // Tanda 22 (D-J63): «Invitar a una ronda a X» se esconde con los botones directos de tu gente.
         expect(DIRECT_SOCIAL_BUTTONS).toBe(false);
-        expect(inn?.actions.map(a => a.id)).toEqual(['inn-common', 'inn-room', 'inn-meal', 'inn-rumor', 'inn-talk']);
+        expect(inn?.actions.map(a => a.id)).toEqual(['inn-common', 'inn-room', 'inn-suite', 'inn-meal', 'inn-provisions', 'inn-rumor', 'inn-talk']);
         expect(inn?.actions.find(a => a.id === 'inn-room')?.cost).toBe(INN_PRICES.room * 2);
     });
 

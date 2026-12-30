@@ -70,7 +70,10 @@ export const TERRAIN_REACTIONS = {
     luz: {
         dark: { to: 'floor', line: 'la luz despeja la oscuridad' },
     },
-    veneno: {},
+    veneno: {
+        water: { to: 'poison', line: 'el agua se envenena' },
+        brush: { to: 'poison', line: 'la maleza rezuma veneno' },
+    },
 };
 
 /**
@@ -170,7 +173,7 @@ export function reactTerrain({ element, cells, terrain, hazards = [], round = 1,
  * @param {string} input.element
  * @param {string} [input.standingOn] El tipo de terreno de su casilla.
  * @param {string[]} [input.conditions] Lo que ya tiene encima.
- * @returns {{add: string, rounds: number, remove: string, line: string}|null}
+ * @returns {{add: string, rounds: number, remove: string, line: string, title?: string, bonusDamage?: string}|null}
  */
 export function comboFor({ element, standingOn = 'floor', conditions = [] }) {
     const has = (/** @type {string} */ c) => conditions.map(String).includes(c);
@@ -180,11 +183,26 @@ export function comboFor({ element, standingOn = 'floor', conditions = [] }) {
     if (element === 'trueno' && standingOn === 'ice') {
         return { add: 'Prone', rounds: 1, remove: '', line: 'el hielo se quiebra bajo sus pies y cae' };
     }
+    if (element === 'trueno' && (standingOn === 'water' || has('Mojado'))) {
+        return { add: 'Stunned', rounds: 1, remove: 'Mojado', bonusDamage: '1d6', title: '¡Electrocución!', line: 'la descarga le sacude de pies a cabeza y le aturde' };
+    }
+    if (element === 'fuego' && has('Poisoned')) {
+        return { add: '', rounds: 0, remove: 'Poisoned', bonusDamage: '2d6', title: '¡Deflagración!', line: 'el veneno prende en una explosión abrasadora' };
+    }
+    if (element === 'frio' && has('Bleeding')) {
+        return { add: 'Ralentizado', rounds: 2, remove: '', bonusDamage: '1d6', title: '¡Fractura helada!', line: 'la escarcha muerde la herida y le paraliza el paso' };
+    }
+    if (element === 'luz' && (has('Frightened') || has('Blinded'))) {
+        return { add: '', rounds: 0, remove: '', bonusDamage: '1d8', title: '¡Purificación!', line: 'la luz sagrada abrasa su flaqueza' };
+    }
     if (element === 'fuego' && has('Restrained')) {
         return { add: '', rounds: 0, remove: 'Restrained', line: 'lo que le sujetaba arde y le suelta' };
     }
     if (element === 'fuego' && has('Mojado')) {
         return { add: '', rounds: 0, remove: 'Mojado', line: 'se seca de golpe entre vapor' };
+    }
+    if (element === 'fuego' && (standingOn === 'brush' || standingOn === 'mud')) {
+        return { add: '', rounds: 0, remove: '', bonusDamage: '1d6', title: '¡Llamarada!', line: 'el terreno arde a su alrededor con furia' };
     }
     return null;
 }

@@ -1,0 +1,893 @@
+{
+  "locations": [
+    {
+      "name": "Aldea de Barovia",
+      "sights": [
+        {
+          "verbo": "mirar",
+          "text": "propio: las ventanas tapiadas de las casas",
+          "skill": "perception",
+          "found": "propio: Detrás de cada tabla hay ristras de ajos y una cruz de palo. Aquí nadie abre de noche desde hace años."
+        },
+        {
+          "verbo": "examinar",
+          "text": "propio: las contraventanas de la mansión del burgomaestre",
+          "skill": "investigation",
+          "found": "propio: Tienen arañazos hondos, de garras, a la altura de un hombre. Algo ha intentado entrar muchas noches seguidas."
+        },
+        {
+          "verbo": "examinar",
+          "text": "propio: el suelo de la iglesia",
+          "skill": "investigation",
+          "found": "propio: Entre dos losas sale un aire frío y, a ratos, un gemido. Hay alguien encerrado debajo."
+        }
+      ],
+      "biome": "bosque",
+      "services": [
+        "posada",
+        "tienda",
+        "templo",
+        "tablon"
+      ],
+      "places": [
+        {
+          "kind": "posada",
+          "name": "Taberna Sangre de la Enredadera",
+          "keeper": "arik-lorensk"
+        },
+        {
+          "kind": "tienda",
+          "name": "La tienda de Bildrath",
+          "keeper": "bildrath-cantemir"
+        },
+        {
+          "kind": "templo",
+          "name": "La iglesia",
+          "keeper": "donavich"
+        },
+        {
+          "kind": "tablon",
+          "name": "propio: Las notas de la puerta de la iglesia"
+        }
+      ],
+      "routes": [
+        {
+          "to": "Campamento del Estanque Tser",
+          "days": 1,
+          "franjas": 2,
+          "kind": "camino"
+        },
+        {
+          "to": "Castillo Ravenloft",
+          "days": 1,
+          "closedUntil": "pesadillas-de-molino",
+          "franjas": 2,
+          "kind": "paso"
+        }
+      ],
+      "map": {
+        "x": 86,
+        "y": 62
+      }
+    },
+    {
+      "name": "Castillo Ravenloft",
+      "sights": [
+        {
+          "verbo": "mirar",
+          "text": "propio: el puente sobre el abismo",
+          "skill": "perception",
+          "found": "propio: Las tablas crujen y faltan algunas. Abajo solo hay niebla, y desde la niebla sube el ruido de una cascada."
+        },
+        {
+          "verbo": "examinar",
+          "text": "propio: los retratos del vestíbulo",
+          "skill": "investigation",
+          "found": "propio: Todos son del mismo hombre, pintados en siglos distintos. En ninguno ha envejecido."
+        }
+      ],
+      "biome": "montaña",
+      "services": [],
+      "map": {
+        "x": 80,
+        "y": 40
+      }
+    }
+  ],
+  "boards": [
+    {
+      "id": "taberna_sangre_enredadera",
+      "map": [
+        "##################",
+        "#....c.....#.....#",
+        "#.c.....c..#..T..#",
+        "#..........D.....#",
+        "#.c..c.....#..k..#",
+        "#..........#######",
+        "#CCCC..c.........#",
+        "#................#",
+        "#..c.......c...T.#",
+        "#................#",
+        "##################"
+      ],
+      "partyStart": [
+        {
+          "x": 7,
+          "y": 9
+        },
+        {
+          "x": 8,
+          "y": 9
+        },
+        {
+          "x": 9,
+          "y": 9
+        },
+        {
+          "x": 8,
+          "y": 8
+        }
+      ],
+      "enemies": [
+        {
+          "name": "Bruja Baroviana",
+          "x": 4,
+          "y": 2
+        },
+        {
+          "name": "Zombi de Strahd",
+          "x": 14,
+          "y": 2
+        }
+      ],
+      "avoid": [
+        {
+          "kind": "hablar",
+          "text": "propio: Plantarle cara a la bruja delante de todos: que salga de la taberna",
+          "skill": "intimidation",
+          "dc": 13,
+          "success": {
+            "who": "Bruja Baroviana",
+            "text": "propio: ¿Delante de todos? Bah… Me voy. Muerto, ¡detrás de mí!"
+          },
+          "failure": {
+            "who": "Bruja Baroviana",
+            "text": "propio: Ji, ji… ¿Y quién me va a echar? ¿Tú?"
+          }
+        },
+        {
+          "kind": "huir",
+          "text": "propio: Salir a la calle antes de que empiece",
+          "dc": 10
+        }
+      ],
+      "parley": {
+        "leader": "Bruja Baroviana",
+        "sobornar": {
+          "text": "propio: Ofrecerle a la bruja unas monedas para que se vaya con su muerto",
+          "gold": 6,
+          "success": {
+            "who": "Bruja Baroviana",
+            "text": "propio: Plata de verdad… Ji. Me voy por detrás. Muerto, ¡vamos!"
+          },
+          "failure": {
+            "who": "Bruja Baroviana",
+            "text": "propio: El conde paga en cosas mejores que la plata."
+          }
+        },
+        "convencer": {
+          "text": "propio: Decirle delante de todos que aquí el conde no la protege: la aldea entera la está mirando",
+          "dc": 14,
+          "success": {
+            "who": "Bruja Baroviana",
+            "text": "propio: ¿Qué miráis todos? …Está bien, está bien. Me voy por la puerta de atrás. Muerto, ¡sígueme!",
+            "effects": [
+              {
+                "fame": 1
+              }
+            ]
+          },
+          "partial": {
+            "who": "Bruja Baroviana",
+            "text": "propio: ¿Toda la aldea mirando? Hmm… Esperad."
+          },
+          "failure": {
+            "who": "Bruja Baroviana",
+            "text": "propio: Aquí todos son del conde, aunque no lo sepan."
+          }
+        },
+        "engañar": {
+          "text": "propio: Gritar que el cura viene por la calle con agua bendita",
+          "dc": 13,
+          "success": {
+            "who": "Bruja Baroviana",
+            "text": "propio: ¿El cura? ¿Con agua bendita? ¡Me voy, me voy!"
+          },
+          "failure": {
+            "who": "Bruja Baroviana",
+            "text": "propio: Ese cura no sale de su iglesia desde hace semanas."
+          }
+        },
+        "no": [
+          "entregarse"
+        ]
+      }
+    },
+    {
+      "id": "mansion_burgomaestre",
+      "map": [
+        "####################",
+        "#...#..........#...#",
+        "#.k.D...CC.....D.T.#",
+        "#...#..........#...#",
+        "#####....c.....#####",
+        "#...=..........=...#",
+        "#...######o#####...#",
+        "#..b...............#",
+        "#.b.....~~.....b...#",
+        "#.......~~........b#",
+        "#..bb.........b....#",
+        "####################"
+      ],
+      "partyStart": [
+        {
+          "x": 7,
+          "y": 3
+        },
+        {
+          "x": 8,
+          "y": 3
+        },
+        {
+          "x": 11,
+          "y": 3
+        },
+        {
+          "x": 12,
+          "y": 3
+        }
+      ],
+      "enemies": [
+        {
+          "name": "Zombi de Strahd",
+          "x": 2,
+          "y": 8
+        },
+        {
+          "name": "Zombi de Strahd",
+          "x": 10,
+          "y": 9
+        },
+        {
+          "name": "Zombi de Strahd",
+          "x": 17,
+          "y": 7
+        }
+      ],
+      "ward": {
+        "name": "Ireena Kolyana",
+        "x": 10,
+        "y": 2,
+        "gender": "Mujer"
+      },
+      "waves": [
+        {
+          "round": 2,
+          "names": [
+            "Zombi de Strahd",
+            "Zombi de Strahd"
+          ],
+          "x": 10,
+          "y": 9,
+          "tell": "propio: Golpes en la verja del jardín: llegan más muertos."
+        },
+        {
+          "round": 4,
+          "names": [
+            "Zombi de Strahd",
+            "Zombi de Strahd"
+          ],
+          "x": 2,
+          "y": 9,
+          "tell": "propio: Arañazos en el muro del oeste: otros dos van a saltarlo."
+        }
+      ],
+      "avoid": [
+        {
+          "kind": "esconderse",
+          "text": "propio: Atrancar puertas y ventanas y apagar las velas: que pasen de largo",
+          "dc": 12,
+          "success": {
+            "who": "Ireena Kolyana",
+            "text": "propio: Ya clarea… Se vuelven a la niebla. No he pegado ojo, pero estamos vivos.",
+            "effects": [
+              "time",
+              "time"
+            ]
+          },
+          "failure": {
+            "who": "Ireena Kolyana",
+            "text": "propio: ¡Esa ventana cede! ¡Las manos! ¡Ya entran!"
+          }
+        },
+        {
+          "kind": "huir",
+          "text": "propio: Salir por la puerta de atrás mientras rodean la casa",
+          "dc": 11
+        }
+      ]
+    },
+    {
+      "id": "sotano_iglesia",
+      "map": [
+        "##############",
+        "#....#.......#",
+        "#.k..#..c....#",
+        "#....D.......#",
+        "######...C...#",
+        "#....#.......#",
+        "#....L.......#",
+        "#....#...P...#",
+        "#....#.......#",
+        "##############"
+      ],
+      "partyStart": [
+        {
+          "x": 11,
+          "y": 1
+        },
+        {
+          "x": 12,
+          "y": 1
+        },
+        {
+          "x": 11,
+          "y": 2
+        },
+        {
+          "x": 12,
+          "y": 2
+        }
+      ],
+      "enemies": [
+        {
+          "name": "Engendro hambriento",
+          "x": 2,
+          "y": 6
+        }
+      ],
+      "avoid": [
+        {
+          "kind": "hablar",
+          "text": "propio: Hablarle de su padre, que reza por él cada noche ahí arriba",
+          "skill": "persuasion",
+          "dc": 15,
+          "success": {
+            "who": "{companero}",
+            "text": "propio: Mira: se le apaga el hambre en los ojos. Se encoge en el rincón… Salgamos despacio, sin dejar de mirarle."
+          },
+          "failure": {
+            "who": "{companero}",
+            "text": "propio: No te oye. Solo oye el latido de nuestros cuellos."
+          }
+        },
+        {
+          "kind": "huir",
+          "text": "propio: Subir las escaleras y cerrar la trampilla",
+          "dc": 10
+        }
+      ],
+      "parley": {
+        "convencer": {
+          "text": "propio: Recordarle el nombre de su padre y la luz de la iglesia",
+          "dc": 15,
+          "success": {
+            "who": "{companero}",
+            "text": "propio: Se tapa la cara con las manos y retrocede al fondo de la celda. Ya no ataca."
+          },
+          "partial": {
+            "who": "{companero}",
+            "text": "propio: Duda, con la boca abierta… Esta vez no ataca."
+          }
+        },
+        "no": [
+          "sobornar",
+          "entregarse"
+        ]
+      },
+      "traps": [
+        {
+          "name": "propio: Escalón podrido",
+          "x": 10,
+          "y": 3,
+          "tell": "propio: El último peldaño de la escalera está negro de humedad, y la madera se ve blanda.",
+          "damage": "1d6",
+          "spotDC": 11,
+          "disarmDC": 10,
+          "once": true
+        }
+      ]
+    },
+    {
+      "id": "entrada_ravenloft",
+      "map": [
+        "##################",
+        "#^......x......^.#",
+        "#.^...C....C...^.#",
+        "#................#",
+        "#...T........T...#",
+        "#vvvvvvv..vvvvvvv#",
+        "#vvvvvvv..vvvvvvv#",
+        "#vvvvvvv..vvvvvvv#",
+        "#................#",
+        "#..b..c.....c..b.#",
+        "#bb............bb#",
+        "##################"
+      ],
+      "partyStart": [
+        {
+          "x": 8,
+          "y": 9
+        },
+        {
+          "x": 9,
+          "y": 9
+        },
+        {
+          "x": 7,
+          "y": 8
+        },
+        {
+          "x": 10,
+          "y": 8
+        }
+      ],
+      "enemies": [
+        {
+          "name": "Gárgola",
+          "x": 2,
+          "y": 2
+        },
+        {
+          "name": "Gárgola",
+          "x": 15,
+          "y": 2
+        }
+      ],
+      "avoid": [
+        {
+          "kind": "esconderse",
+          "text": "propio: Cruzar el puente pegados a la sombra de la muralla, sin mirar arriba",
+          "dc": 15,
+          "success": {
+            "who": "{companero}",
+            "text": "propio: Las gárgolas siguen quietas. Ya estamos dentro… y la puerta se ha cerrado sola a nuestra espalda."
+          }
+        },
+        {
+          "kind": "huir",
+          "text": "propio: Volver al camino antes de que bajen",
+          "dc": 12
+        }
+      ]
+    },
+    {
+      "id": "comedor_ravenloft",
+      "map": [
+        "##################",
+        "#k...T......T...k#",
+        "#................#",
+        "#...cccccccccc...#",
+        "#...cccccccccc...#",
+        "#................#",
+        "#.H............H.#",
+        "#................#",
+        "#...c........c...#",
+        "##################"
+      ],
+      "partyStart": [
+        {
+          "x": 7,
+          "y": 7
+        },
+        {
+          "x": 8,
+          "y": 7
+        },
+        {
+          "x": 9,
+          "y": 7
+        },
+        {
+          "x": 10,
+          "y": 7
+        }
+      ],
+      "enemies": [
+        {
+          "name": "Engendro Vampírico",
+          "x": 2,
+          "y": 2
+        },
+        {
+          "name": "Engendro Vampírico",
+          "x": 15,
+          "y": 2
+        }
+      ],
+      "avoid": [
+        {
+          "kind": "hablar",
+          "text": "propio: Brindar en voz alta por el conde, como si fuerais sus invitados",
+          "skill": "deception",
+          "dc": 16,
+          "success": {
+            "who": "Engendro Vampírico",
+            "text": "propio: …Invitados del conde. Nadie toca a los invitados del conde. A las sombras."
+          },
+          "failure": {
+            "who": "Engendro Vampírico",
+            "text": "propio: El conde no invita a nadie."
+          }
+        },
+        {
+          "kind": "huir",
+          "text": "propio: Salir por la puerta de servicio antes de que se cierre",
+          "dc": 13
+        }
+      ],
+      "parley": {
+        "leader": "Engendro Vampírico",
+        "engañar": {
+          "text": "propio: Levantar la copa y brindar por el conde, como sus invitados",
+          "dc": 16,
+          "success": {
+            "who": "Engendro Vampírico",
+            "text": "propio: …Invitados del conde. Nadie toca a los invitados del conde. A las sombras."
+          },
+          "failure": {
+            "who": "Engendro Vampírico",
+            "text": "propio: El conde no tiene invitados. Tiene cena."
+          }
+        },
+        "no": [
+          "entregarse",
+          "sobornar",
+          "convencer"
+        ]
+      },
+      "traps": [
+        {
+          "name": "propio: La lámpara de hierro",
+          "x": 8,
+          "y": 5,
+          "tell": "propio: La cadena de la lámpara grande está gastada, y la lámpara cuelga justo encima.",
+          "damage": "2d10",
+          "condition": "prone",
+          "spotDC": 13,
+          "disarmDC": 14,
+          "once": true
+        }
+      ]
+    },
+    {
+      "id": "cripta_strahd",
+      "name": "La Cripta de Strahd",
+      "locationName": "Castillo Ravenloft",
+      "map": [
+        "##################",
+        "#.......^^.......#",
+        "#..C...^^^^...C..#",
+        "#......^^^^......#",
+        "#..#..........#..#",
+        "#................#",
+        "#..C..#....#..C..#",
+        "#................#",
+        "#..#..........#..#",
+        "#.......~~.......#",
+        "#..c..........c..#",
+        "##################"
+      ],
+      "partyStart": [
+        {
+          "x": 7,
+          "y": 10
+        },
+        {
+          "x": 8,
+          "y": 10
+        },
+        {
+          "x": 9,
+          "y": 10
+        },
+        {
+          "x": 10,
+          "y": 10
+        }
+      ],
+      "enemies": [
+        {
+          "name": "Strahd von Zarovich",
+          "x": 8,
+          "y": 2
+        },
+        {
+          "name": "Engendro Vampírico",
+          "x": 3,
+          "y": 5
+        }
+      ],
+      "avoid": [
+        {
+          "kind": "huir",
+          "text": "propio: Correr escaleras arriba antes de que se cierre la cripta",
+          "dc": 16,
+          "failure": {
+            "who": "Strahd von Zarovich",
+            "text": "propio: ¿Ya os vais? La reja baja sola. Quedaos un poco más."
+          }
+        }
+      ],
+      "parley": {
+        "leader": "Strahd von Zarovich",
+        "no": [
+          "entregarse",
+          "sobornar",
+          "convencer",
+          "engañar"
+        ]
+      },
+      "traps": [
+        {
+          "name": "propio: Losa del murciélago",
+          "x": 8,
+          "y": 7,
+          "tell": "propio: En el pasillo central hay una losa con un murciélago grabado, y sin polvo encima.",
+          "damage": "2d10",
+          "condition": "prone",
+          "spotDC": 15,
+          "disarmDC": 15
+        },
+        {
+          "name": "propio: Dardos en la pared",
+          "x": 1,
+          "y": 7,
+          "tell": "propio: Agujeros pequeños en la pared, a la altura del cuello.",
+          "damage": "2d8",
+          "condition": "poisoned",
+          "spotDC": 15,
+          "disarmDC": 14,
+          "once": true
+        }
+      ]
+    }
+  ],
+  "quests": [
+    {
+      "id": "q_asedio_mansion",
+      "description": "propio: Los no-muertos de Strahd asedian la mansión del burgomaestre y llegan más por el jardín. Hay que aguantar cinco rondas con Ireena viva: ella no sabe pelear.",
+      "objectives": [
+        {
+          "type": "survive_rounds",
+          "label": "propio: Aguantar el asalto cinco rondas",
+          "rounds": 5
+        },
+        {
+          "type": "protect",
+          "label": "propio: Que Ireena sobreviva al asalto",
+          "ally": "Ireena Kolyana"
+        },
+        {
+          "type": "eliminate_all",
+          "label": "propio: Acabar con todos los asediadores",
+          "optional": true
+        }
+      ]
+    },
+    {
+      "id": "q_taberna",
+      "description": "Una Bruja Baroviana está acechando a los clientes de la taberna Sangre de la Enredadera. Es hora de demostrar de qué estáis {hechos|hechas}."
+    },
+    {
+      "id": "q_sotano_iglesia",
+      "objectives": [
+        {
+          "type": "eliminate",
+          "label": "Destruir al engendro",
+          "target": "Engendro hambriento"
+        }
+      ]
+    },
+    {
+      "id": "q_cripta",
+      "name": "El Señor de Barovia",
+      "act": 5,
+      "levels": [
+        6,
+        7
+      ],
+      "boardId": "cripta_strahd",
+      "description": "propio: Bajo el castillo, en su cripta, Strahd os espera junto a su ataúd. O cae él, o caéis {vosotros|vosotras}.",
+      "objectives": [
+        {
+          "type": "eliminate",
+          "label": "Derrotar a Strahd",
+          "target": "Strahd von Zarovich"
+        }
+      ]
+    }
+  ],
+  "npcs": [
+    {
+      "id": "donavich",
+      "name": "Donavich",
+      "trade": "Cura de la aldea",
+      "where": "Aldea de Barovia",
+      "wants": "Que alguien le diga cómo salvar a su hijo sin tener que matarlo.",
+      "knows": "Que Ireena no es hija de sangre del burgomaestre: Kolyan la encontró de niña al borde del bosque, sin recuerdos.",
+      "secret": "Su hijo Doru volvió del castillo convertido en vampiro, y lo tiene encerrado bajo el suelo de la iglesia sin darle de comer.",
+      "voice": "Ronco de tanto rezar. Se queda callado a media frase cuando oye el grito de abajo.",
+      "service": "templo",
+      "aspecto": "propio: Hombre de unos cincuenta, cansado y ojeroso, con entradas y una barba negra espesa. Sotana negra con capucha y una cruz dorada colgada al pecho."
+    },
+    {
+      "id": "bildrath-cantemir",
+      "name": "Bildrath Cantemir",
+      "trade": "Tendero",
+      "where": "Aldea de Barovia",
+      "wants": "Vender caro: diez veces lo que vale fuera. «Si lo quieres de verdad, lo pagarás.»",
+      "knows": "Cuándo pasan las carretas de los vistani y qué traen.",
+      "secret": "Le da miedo que su sobrino Parriwimple se vaya con los forasteros y le deje solo con la tienda.",
+      "voice": "Seco y de números. Nunca regatea.",
+      "service": "tienda",
+      "aspecto": "propio: Hombre de unos sesenta, calvo, con un bigote gris retorcido, barba gris larga y puntiaguda y el ceño fruncido. Chaleco de cuero marrón con botones dorados sobre camisa clara."
+    },
+    {
+      "id": "parriwimple",
+      "name": "Parriwimple",
+      "trade": "Mozo de la tienda",
+      "where": "Aldea de Barovia",
+      "wants": "Ser útil a alguien que no sea su tío, aunque sea una vez.",
+      "knows": "Que Ireena es la chica más guapa del pueblo y que el conde también lo sabe.",
+      "secret": "Es mucho más fuerte de lo que parece: levanta un barril lleno con una mano.",
+      "voice": "Lento y amable. Repite la última palabra de lo que le dices.",
+      "service": "",
+      "aspecto": "propio: Hombre de unos veinticinco, alto y fuerte, con el pelo rubio revuelto. Camisa beige remangada y mandil marrón oscuro; brazos cruzados y sonrisa tranquila."
+    },
+    {
+      "id": "maria-la-loca",
+      "name": "María la Loca",
+      "trade": "Vecina",
+      "where": "Aldea de Barovia",
+      "wants": "Que alguien le devuelva a su hija Gertruda.",
+      "knows": "Que Gertruda se escapó hace una semana mirando hacia el castillo.",
+      "secret": "Tuvo a su hija encerrada en casa toda la vida para que el conde no la viera.",
+      "voice": "Solloza. Solo habla si le hablas muy despacio y con cariño.",
+      "service": "",
+      "aspecto": "propio: Mujer de unos cuarenta, con el pelo gris oscuro largo bajo un manto negro con capucha. Los ojos rojos de llorar y lágrimas de sangre por las mejillas; se aprieta el pecho con la mano."
+    },
+    {
+      "id": "arik-lorensk",
+      "name": "Arik Lorensk",
+      "trade": "Tabernero de la Sangre de la Enredadera",
+      "where": "Aldea de Barovia",
+      "wants": "Que le pagues: un cobre la copa, un plata la jarra.",
+      "knows": "Que las tres vistani de la mesa de la puerta son las dueñas de la taberna.",
+      "secret": "No tiene alma: nunca ha llorado ni se ha reído.",
+      "voice": "Hueca. Limpia vasos sin parar, aunque estén limpios.",
+      "service": "posada",
+      "aspecto": "propio: Hombre de unos treinta y cinco, delgado, con el pelo negro hasta la barbilla y la cara sin expresión. Camisa negra y mandil gris; un trapo en una mano y una copa de cerveza en la otra."
+    },
+    {
+      "id": "alenka",
+      "name": "Alenka",
+      "trade": "Vistana, dueña de la taberna",
+      "where": "Aldea de Barovia",
+      "wants": "Que todo el mundo pague su cuenta antes de irse.",
+      "knows": "Que Madam Eva sabía que ibais a venir y os espera en el campamento del estanque.",
+      "secret": "Ella y sus dos hermanas le cuentan al conde quién entra en la aldea.",
+      "voice": "Sonríe con todos los dientes. Os mira las bolsas antes que la cara.",
+      "service": "",
+      "aspecto": "propio: Mujer de unos treinta, con el pelo negro largo bajo un pañuelo rojo bordado, grandes aros de oro y una sonrisa con todos los dientes. Corpiño verde oscuro con flores bordadas y un collar de monedas de oro."
+    },
+    {
+      "id": "rahadin",
+      "name": "Rahadin",
+      "trade": "Chambelán del castillo",
+      "where": "Castillo Ravenloft",
+      "wants": "Servir al conde. Nada más.",
+      "knows": "Cada pasillo del castillo y dónde espera el amo esta noche.",
+      "secret": "Quien se le acerca oye en la cabeza los gritos de los miles que ha matado.",
+      "voice": "Tranquila y sin prisa. «El amo os espera.»",
+      "service": "",
+      "aspecto": "propio: Elfo de piel gris violácea, con el pelo negro largo, orejas puntiagudas y ojos rojos. Traje morado oscuro de cuello alto con ribetes dorados; el puño de una espada asoma tras el hombro."
+    },
+    {
+      "id": "cyrus-belview",
+      "name": "Cyrus Belview",
+      "trade": "Criado del castillo",
+      "where": "Castillo Ravenloft",
+      "wants": "Llevar a los invitados a «su habitación de la torre».",
+      "knows": "Dónde está la llave del cofre de la corona, que lleva al cuello.",
+      "secret": "La habitación de la torre se alcanza por un ascensor que llena la cabina de gas de dormir.",
+      "voice": "Se ríe solo. Cuenta chistes malos en el peor momento.",
+      "service": "",
+      "aspecto": "propio: Hombre de unos cincuenta, flaco y encorvado, con el pelo negro engominado, orejas puntiagudas, una sonrisa enorme de dientes torcidos y un ojo verde de cristal. Chaqueta negra y una llave grande de hierro colgada al cuello."
+    }
+  ],
+  "rumors": [
+    {
+      "id": "r-el-conde-y-la-hija",
+      "by": "Alenka",
+      "where": "Aldea de Barovia",
+      "text": "Al conde le gusta la hija del burgomaestre. Ya ha entrado dos veces en esa casa.",
+      "truth": "si",
+      "leadsTo": ""
+    },
+    {
+      "id": "r-el-burgomaestre-muerto",
+      "by": "Parriwimple",
+      "where": "Aldea de Barovia",
+      "text": "El burgomaestre murió hace tres días: el corazón no le aguantó tantas noches de lobos arañando la puerta. Desde que está muerto, no han vuelto.",
+      "truth": "si",
+      "leadsTo": ""
+    },
+    {
+      "id": "r-el-grito-de-la-iglesia",
+      "by": "Bildrath Cantemir",
+      "where": "Aldea de Barovia",
+      "text": "Debajo del suelo de la iglesia hay algo encerrado que grita de hambre. El cura dice que es su hijo.",
+      "truth": "si",
+      "leadsTo": ""
+    },
+    {
+      "id": "r-la-marcha-de-los-muertos",
+      "by": "cualquiera",
+      "where": "Aldea de Barovia",
+      "text": "A medianoche, del cementerio salen fantasmas con espadas y suben al castillo. Todas las noches. No te pongas en medio.",
+      "truth": "si",
+      "leadsTo": ""
+    },
+    {
+      "id": "r-la-adivina",
+      "by": "Alenka",
+      "where": "Aldea de Barovia",
+      "text": "Madam Eva, en el campamento del estanque, sabe quiénes sois antes de que abráis la boca. Os está esperando.",
+      "truth": "si",
+      "leadsTo": "Campamento del Estanque Tser"
+    },
+    {
+      "id": "r-no-invitar",
+      "by": "Donavich",
+      "where": "Aldea de Barovia",
+      "text": "Un vampiro no puede entrar en una casa si nadie le invita. Por eso aquí nadie abre la puerta de noche, ni a su madre.",
+      "truth": "si",
+      "leadsTo": ""
+    },
+    {
+      "id": "r-el-precio-justo",
+      "by": "Bildrath Cantemir",
+      "where": "Aldea de Barovia",
+      "text": "Lo que yo vendo cuesta diez veces más que fuera. Pero fuera no hay nada, así que es buen precio.",
+      "truth": "medias",
+      "leadsTo": ""
+    },
+    {
+      "id": "r-el-corazon-de-cristal",
+      "by": "Cyrus Belview",
+      "where": "Castillo Ravenloft",
+      "text": "En la torre alta late un corazón de cristal. Mientras late, al amo no le entra ninguna herida.",
+      "truth": "si",
+      "leadsTo": ""
+    },
+    {
+      "id": "r-la-cena",
+      "by": "Rahadin",
+      "where": "Castillo Ravenloft",
+      "text": "El amo os espera a cenar. Sois sus {invitados|invitadas}, y nadie se levanta de la mesa antes de tiempo.",
+      "truth": "si",
+      "leadsTo": ""
+    }
+  ]
+}

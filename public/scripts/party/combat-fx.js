@@ -267,3 +267,33 @@ export function stageFloat(tokenId, text, kind) {
     });
     return true;
 }
+
+/**
+ * Fase 3 (MG1): onda mágica de área en el tablero.
+ *
+ * @param {{cells: Array<{x: number, y: number}>, center?: {x: number, y: number}, element?: string, damageType?: string, gridWidth?: number, gridHeight?: number}} input
+ */
+export function stageAoe({ cells, center, element = '', damageType = '', gridWidth = 20, gridHeight = 15 }) {
+    if (!fxOn() || !Array.isArray(cells) || cells.length === 0) return;
+    pushFx({ kind: 'aoe', cells, center: center ?? cells[0], element, damageType, gridWidth, gridHeight });
+}
+
+/**
+ * Fase 3 (MG1): destello y rótulo de combo elemental sobre un objetivo.
+ *
+ * @param {{target: any, title?: string, text?: string, element?: string}} input
+ */
+export function stageCombo({ target, title = '', text = '', element = '' }) {
+    if (!fxOn() || !target) return;
+    pushFx({ kind: 'combo', tokenId: tokenIdOf(target), title, text, element });
+}
+
+/**
+ * Fase 3 (MG1): anillo y rótulo cuando un jefe dispara una acción legendaria.
+ *
+ * @param {{boss: any, actionName: string, text?: string}} input
+ */
+export function stageLegendary({ boss, actionName, text = '' }) {
+    if (!fxOn() || !boss) return;
+    pushFx({ kind: 'legendary', tokenId: tokenIdOf(boss), name: String(boss.name ?? ''), actionName, text });
+}

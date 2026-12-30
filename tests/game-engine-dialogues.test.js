@@ -518,7 +518,10 @@ describe('las charlas escritas: Brunilda, Giles e Ismark', () => {
         const world = { open: ['el-gremio'], done: [] };
         const view = dialogueView(startDialogue(d, { hero: dwarf, world }), dwarf, world);
         expect(view.line).toMatch(/Bueno, el nuevo\./);
-        expect(ids(view.options)).toEqual(expect.arrayContaining(['quiero-entrar', 'enano', 'clerigo']));
+        expect(ids(view.options)).toEqual(expect.arrayContaining(['quiero-entrar', 'clerigo']));
+        expect(ids(view.options)).not.toContain('enano');
+        const withTrial = { open: ['el-gremio', 'la-prueba'], done: [] };
+        expect(ids(dialogueView(startDialogue(d, { hero: dwarf, world: withTrial }), dwarf, withTrial).options)).toContain('enano');
         const result = choose(startDialogue(d, { hero: dwarf, world }), 'quiero-entrar', { hero: dwarf, world });
         expect(result.effects).toEqual([{ kind: 'milestone', id: 'el-gremio' }]);
         expect(result.view?.line).toMatch(/subes entero/);

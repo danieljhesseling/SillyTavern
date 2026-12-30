@@ -719,7 +719,7 @@ export function townPeople() {
  * J3.11: la localización de aquí y su gente, para la pantalla del pueblo, sin que lea el mundo
  * cada quince segundos (así las muertes se ven al momento). Y J14.4: quién de tu gente está dónde.
  *
- * @returns {{location: any, npcs: any[], people: TownPerson[], hall?: import('../game-engine/campaign/guild-hall.js').HallData|null,
+ * @returns {{location: any, npcs: any[], people: TownPerson[], purse?: number, party?: any[], hall?: import('../game-engine/campaign/guild-hall.js').HallData|null,
  *   hubChips?: Array<{id: string, label: string, icon: string, command: string}>, greet?: (place: any, slot?: string) => {text: string, mood: string, remembered?: boolean}}|null}
  */
 export function townNow() {

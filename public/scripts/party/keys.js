@@ -76,6 +76,8 @@ export const AWAY_DAYS_KEY = 'upkeepAwayDays';
 export const GUILD_KEY = 'guild';
 export const BOARD_KEY = 'contractBoard';
 export const TAKEN_KEY = 'contractTaken';
+/** E9.4: cadena de 3–5 pasos del encargo activo (`campaign/contract-chains.js`). */
+export const CONTRACT_CHAIN_KEY = 'contractChain';
 
 /** A quien se ha conocido ya en una posada: el paso antes de pedirle que venga. */
 export const RECRUITS_MET_KEY = 'recruitsMet';
@@ -108,6 +110,29 @@ export const WEEK_TABLE_AUTO_KEY = 'weekTableAuto';
 
 /** Donde se apunta el clima del sitio donde estais. */
 export const CLIMATE_KEY = 'climate';
+
+/** S2.4: cuántas peleas de camino seguidas han salido (para respetar MAX_FIGHT_STREAK). */
+export const TRAVEL_STREAK_KEY = 'travelStreak';
+/** S3: estado mutable activo de cada localización (`world/location-states.js`). */
+export const LOCATION_STATES_KEY = 'locationStates';
+/** S6: resultado del sorteo del mundo / Tarokka (`world/world-draws.js`). */
+export const WORLD_DRAWS_KEY = 'worldDraws';
+/** S7: presión y avistamientos del enemigo cazador (`world/hunter.js`). */
+export const HUNTER_STATE_KEY = 'hunterState';
+/** S5: memoria persistente de plantas de mazmorra (`board/multi-floor.js`). */
+export const DUNGEON_MEMORY_KEY = 'dungeonMemory';
+/** Supervivencia y crafteo estilo Ark/Palworld (`party/survival.js`). */
+export const SURVIVAL_STATE_KEY = 'survivalState';
+/** SK1: mapa overworld explorable paso a paso (`party/world-map.js`). */
+export const OVERWORLD_STATE_KEY = 'overworldState';
+/** SK3: membresía, rangos, cadenas y encargos radiantes de las 4 Órdenes (`party/hub.js`). */
+export const GUILD_ORDERS_KEY = 'guildOrders';
+/** G1: progresión de rangos F → S, puntuación, exámenes de ascenso y encargo activo (`party/hub.js`). */
+export const GUILD_PROGRESSION_KEY = 'guildProgression';
+/** SK5: hogar Hearthfire, salas, trofeos, maniquíes y alquimia/desencantamiento (`party/hub.js`). */
+export const HOMESTEAD_KEY = 'homestead';
+/** SK5.1: maestría por uso en armas, magia, sigilo, persuasión y cerraduras (`party/survival.js`). */
+export const SKILL_MASTERY_KEY = 'skillMastery';
 
 /** Donde se apunta lo que se debe, y a quien. */
 export const DEBT_KEY = 'debt';

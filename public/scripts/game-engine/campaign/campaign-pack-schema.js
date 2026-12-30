@@ -30,6 +30,11 @@ import { DEFAULT_SPOT_DC } from '../board/hazards.js';
 import { ROMANCE_WITH } from './romance.js';
 import { STEP_KINDS } from './companion-quests.js';
 import { ROMANCE_KINDS } from './companion-stories.js';
+import {
+    WORLD_MODE_PROPERTY, WORLD_MAP_PROPERTY, WORLD_REGIONS_PROPERTY, ROUTE_EXTRA_PROPERTIES,
+    SUCESO_WORLD_EXTRA_WHEN, LOCATION_STATES_PROPERTY, WORLD_DRAWS_PROPERTY, WORLD_HUNTER_PROPERTY,
+    BOARD_FLOORS_PROPERTY, BOARD_RULES_PROPERTY,
+} from './schema-mundo.js';
 
 /** Schema version, so a pack can say which contract it was written against. */
 export const CAMPAIGN_PACK_VERSION = 1;
@@ -397,6 +402,11 @@ function buildSectionSchemas() {
             genre: { type: 'string' },
             synopsis: { type: 'string', description: 'Un párrafo sobre el mundo.' },
             season: { type: 'string', description: 'La estación en la que empieza: primavera, verano, otono o invierno. Cada una dura 56 días. Sin nada, otoño.' },
+            mode: WORLD_MODE_PROPERTY,
+            map: WORLD_MAP_PROPERTY,
+            regions: WORLD_REGIONS_PROPERTY,
+            draws: WORLD_DRAWS_PROPERTY,
+            hunter: WORLD_HUNTER_PROPERTY,
             // J5.2: lo que los paquetes ya traen y el Gem no sabía: para qué nivel es y a
             // cuántos días queda del gremio. Salen en la tarjeta del tablón.
             levels: {
@@ -651,6 +661,8 @@ function buildSectionSchemas() {
                         },
                     },
                 },
+                floors: BOARD_FLOORS_PROPERTY,
+                rules: BOARD_RULES_PROPERTY,
             },
         },
     };
@@ -690,9 +702,11 @@ function buildSectionSchemas() {
                                 items: { type: 'object' },
                             },
                             gateNote: { type: 'string', description: 'Lo que se ve mientras está cerrado: «Los de la Cofradía no dejan pasar a forasteros».' },
+                            ...ROUTE_EXTRA_PROPERTIES,
                         },
                     },
                 },
+                states: LOCATION_STATES_PROPERTY,
                 places: {
                     type: 'array',
                     description: 'Opcional, para pueblos y ciudades: los sitios de dentro (la herrería, la posada, '
@@ -1386,7 +1400,29 @@ function buildSectionSchemas() {
         },
     };
 
-    return { world, locations, boards, bestiary, quests, confidants, npcs, items, heroes, dialogues, plot };
+    const sucesos = {
+        type: 'array',
+        description: 'Sucesos propios de la campaña con disparadores de facción, reputación, región o franja horaria (S2.2, D-J42).',
+        items: {
+            type: 'object',
+            required: ['id', 'text'],
+            properties: {
+                id: { type: 'string' },
+                name: { type: 'string' },
+                text: { type: 'string' },
+                when: {
+                    type: 'object',
+                    properties: {
+                        faction: { type: 'string', description: 'Id de facción.' },
+                        standing: { type: 'integer', description: 'Reputación mínima o exacta.' },
+                        ...SUCESO_WORLD_EXTRA_WHEN,
+                    },
+                },
+            },
+        },
+    };
+
+    return { world, locations, boards, bestiary, quests, confidants, npcs, items, heroes, sucesos, dialogues, plot };
 }
 
 /** The order the sections are best generated in, and what each one needs first. */

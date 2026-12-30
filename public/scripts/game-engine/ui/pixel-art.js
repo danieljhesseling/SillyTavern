@@ -113,6 +113,7 @@ const TILE_STAND_INS = {
     // E1.4 y E1.5.
     'columna': ['cobertura-tres-cuartos'],
     'palanca-doble': ['palanca'],
+    'estatua-gema': ['estatua'],
     'dificil-pantano': ['barro', 'dificil-exterior'],
     'dificil-playa': ['dificil-exterior'],
     'cobertura-media-playa': ['cobertura-media-exterior'],
@@ -148,7 +149,7 @@ export function boardBiome({ biome = '', name = '', type = '' } = {}) {
  * El dibujo de una casilla del tablero (sin `.png`), o vacío si es suelo: el suelo va debajo
  * de todo. `edge` es para lo alto: la última fila de una zona alta lleva el borde.
  *
- * @param {{type?: string, open?: boolean, locked?: boolean, broken?: boolean}|null|undefined} cell
+ * @param {{type?: string, open?: boolean, locked?: boolean, broken?: boolean, on?: boolean}|null|undefined} cell
  * @param {{biome?: string, edge?: boolean}} [input]
  * @returns {string}
  */
@@ -157,6 +158,7 @@ export function terrainTile(cell, { biome = 'mazmorra', edge = false } = {}) {
     if (type === 'wall') return `muro-${biome}`;
     if (type === 'door') return cell?.broken ? 'puerta-rota' : cell?.open ? 'puerta-abierta' : cell?.locked ? 'puerta-cerrojo' : 'puerta-cerrada';
     if (type === 'high') return edge ? 'alto-borde' : 'alto';
+    if (type === 'statue') return cell?.on ? 'estatua-gema' : 'estatua';
     const file = /** @type {Record<string, string>} */ (TILE_FILES)[type] ?? '';
     // Tanda 12: fuera de la mazmorra, el del bioma (`artFor` vuelve al de siempre si falta).
     if (file && BIOME_TILES.includes(type) && biome !== 'mazmorra' && BOARD_BIOMES.includes(biome)) return `${file}-${biome}`;
@@ -326,6 +328,8 @@ export function cliffFace(edge) {
  * @property {string} [domain]    La batería del compendio (`armas`, `razas`…).
  * @property {boolean} [night]    Si es de noche: los escenarios tienen su versión.
  * @property {string} [mood]      El gesto de un retrato (`alegre`, `enfadado`, `triste`), si lo hay.
+ * @property {string} [trade]     El oficio de un PNJ, para elegir retrato procedural sin silueta (`MG2`).
+ * @property {boolean} [fallback] Si es true y no existe retrato propio, cae a `proceduralPortrait`.
  */
 
 /** @param {any} value @returns {string} */
@@ -640,7 +644,69 @@ export function artFor(kind, query = {}, manifest = loaded) {
             break;
     }
 
-    return [...new Set(paths)].filter(path => files.has(path)).map(path => `${PIXEL_BASE}${path}`);
+    const resolved = [...new Set(paths)].filter(path => files.has(path)).map(path => `${PIXEL_BASE}${path}`);
+    if (resolved.length === 0 && kind === 'portrait' && query.fallback === true) {
+        const fb = proceduralPortrait({ name: query.name, trade: query.trade, gender: query.gender }, manifest);
+        if (fb) return [fb];
+    }
+    return resolved;
+}
+
+/**
+ * MG2 / G1.5: mapeo de palabras de oficio a clases para elegir un retrato existente en
+ * `retratos/heroes/` cuando un PNJ generado no tiene retrato propio.
+ */
+const TRADE_CLASS_HINTS = [
+    { match: /herrer|forjad|guardi|soldad|alguacil|capitan|centinel|escud/i, classes: ['guerrero', 'barbaro', 'paladin'] },
+    { match: /posader|taberner|mercad|comerci|tender|contraband|ladron|rata|espia/i, classes: ['picaro', 'bardo'] },
+    { match: /curand|sanad|cura|padre|hermana|ac[oó]lit|monje|herbolar|botic/i, classes: ['clerigo', 'druida', 'monje'] },
+    { match: /escrib|erudit|alquim|adivin|astr[oó]log|mago|hechicer/i, classes: ['mago', 'hechicero', 'brujo'] },
+    { match: /cazad|pastor|le[ñn]ad|gu[ií]a|pescad|explor|montar/i, classes: ['explorador', 'druida'] },
+];
+
+/**
+ * Hash FNV-1a estable para elegir siempre el mismo retrato para un nombre+oficio.
+ *
+ * @param {string} value
+ * @returns {number}
+ */
+function stableHash(value) {
+    let hash = 2166136261;
+    for (let i = 0; i < value.length; i++) {
+        hash ^= value.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+    }
+    return hash >>> 0;
+}
+
+/**
+ * MG2 / G1.5: retrato determinista sin silueta para un PNJ generado o sin retrato propio.
+ * Elige siempre un PNG real existente dentro de `retratos/heroes/` (sin gestos `--`).
+ *
+ * @param {{name?: string, trade?: string, gender?: string}} [query]
+ * @param {PixelManifest|null} [manifest]
+ * @returns {string} URL relativa (`img/game-engine/pixel/...`), o vacío si no hay retratos base.
+ */
+export function proceduralPortrait({ name = '', trade = '', gender = '' } = {}, manifest = loaded) {
+    if (!manifest?.files) return '';
+    const pool = [...manifest.files]
+        .filter(f => f.startsWith('retratos/heroes/') && f.endsWith('.png') && !f.includes('--'))
+        .sort();
+    if (pool.length === 0) return '';
+
+    const key = `${text(name)}|${text(trade)}`;
+    const hash = stableHash(slugify(key) || 'pnj');
+    const inferredGender = genderFileOf(gender, `${text(name)} ${text(trade)}`);
+    const tradeLow = text(trade);
+    const hint = TRADE_CLASS_HINTS.find(h => h.match.test(tradeLow));
+
+    const byGender = pool.filter(f => f.endsWith(`-${inferredGender}.png`));
+    const genderPool = byGender.length > 0 ? byGender : pool;
+    const byClass = hint
+        ? genderPool.filter(f => hint.classes.some(cls => f.includes(`-${cls}-`) || f.endsWith(`/${cls}-${inferredGender}.png`)))
+        : [];
+    const chosenPool = byClass.length > 0 ? byClass : genderPool;
+    return `${PIXEL_BASE}${chosenPool[hash % chosenPool.length]}`;
 }
 
 /**

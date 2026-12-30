@@ -40,7 +40,7 @@ describe('J13.8: volver al principio de una charla no es volver otro día', () =
 
     test('sin respuesta escrita, lo que el nudo dice para seguir (`more`), cada vez una', () => {
         const me = hero({ race: 'Enano' });
-        const world = { open: ['el-gremio'], done: [] };
+        const world = { open: ['el-gremio', 'la-prueba'], done: [] };
         let state = startDialogue(brunilda(), { hero: me, world });
         state = choose(state, 'enano', { hero: me, world }).state;
         const first = choose(state, 'enano-sigue', { hero: me, world });

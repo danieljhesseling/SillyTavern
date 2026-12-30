@@ -42,6 +42,7 @@ import { checkCampaignSucesos } from './suceso-triggers.js';
 import { gateWarnings } from '../world/route-gates.js';
 import { checkIntroductions } from './known-people.js';
 import { checkCompanionStories } from './companion-stories.js';
+import { isValidWorldMode, normalizeWorldMode, WORLD_MODES } from './world-mode.js';
 
 /**
  * @typedef {Object} Issue
@@ -124,6 +125,8 @@ export function normalizePack(raw) {
             map: list(board.map).map(row => String(row)),
             partyStart: list(board.partyStart),
             enemies: list(board.enemies),
+            ...(Array.isArray(board.floors) && board.floors.length > 0 ? { floors: list(board.floors) } : {}),
+            ...(Array.isArray(board.rules) && board.rules.length > 0 ? { rules: list(board.rules) } : {}),
         };
     });
 
@@ -177,7 +180,13 @@ export function normalizePack(raw) {
     return {
         pack: {
             version: Number(source.version) || CAMPAIGN_PACK_VERSION,
-            world: { ...world, name: text(world.name), factions: list(world.factions), loreEntries: list(world.loreEntries) },
+            world: {
+                ...world,
+                name: text(world.name),
+                ...(text(world.mode) && isValidWorldMode(world.mode) ? { mode: normalizeWorldMode(world.mode) } : {}),
+                factions: list(world.factions),
+                loreEntries: list(world.loreEntries),
+            },
             confidants: list(source.confidants),
             bestiary: list(source.bestiary),
             items: list(source.items),
@@ -544,6 +553,12 @@ export function validatePack(raw) {
     }
 
     if (!pack.world.name) errors.push({ path: 'world.name', message: 'El mundo necesita un nombre.' });
+    if (text(pack.world.mode) && !isValidWorldMode(pack.world.mode)) {
+        errors.push({
+            path: 'world.mode',
+            message: `"${text(pack.world.mode)}" no es un modo de campaña válido. Valen: ${WORLD_MODES.join(', ')}.`,
+        });
+    }
     if (pack.boards.length === 0) errors.push({ path: 'boards', message: 'Un paquete sin tableros no se puede jugar.' });
 
     // The Lorebook indexes entries by name: a second "Cuervo grande" would overwrite the

@@ -4,198 +4,573 @@
   "about": "Lo que alguien sabe hacer, y cuánto se gasta. Los cuatro campos que mandan son vocabularios CERRADOS del motor: cost (action, bonus, free), resource (at_will, short_rest, long_rest), target (enemy, ally, self) y resolution (auto, attack, save). Escribir otro valor no da error: degrada en silencio —'per_long_rest' se convierte en 'at_will'— y entonces una habilidad de una vez al día se usa cada turno. Por eso el validador los comprueba. 'usesPerRest' solo tiene sentido si no es 'at_will'. 'sorceryCost' (la Metamagia del hechicero) es lo que cuesta en puntos de hechicería: entonces no gasta usos suyos, sino puntos, que son su nivel desde el 2 y vuelven con el descanso largo. Cada habilidad dice de qué clase es, para que elegir clase signifique algo desde el nivel 1.",
   "rows": [
     {
-      "id": "hab-embate", "name": "Embate", "kind": "habilidad", "weight": 10,
-      "when": { "class": ["guerrero", "barbaro"] }, "level": 1,
-      "cost": "action", "resource": "at_will", "target": "enemy", "resolution": "attack",
-      "rangeFeet": 5, "damage": "1d8", "damageType": "Slashing",
+      "id": "hab-embate",
+      "name": "Embate",
+      "kind": "habilidad",
+      "weight": 10,
+      "when": {
+        "class": [
+          "guerrero",
+          "barbaro"
+        ]
+      },
+      "level": 1,
+      "cost": "action",
+      "resource": "at_will",
+      "target": "enemy",
+      "resolution": "attack",
+      "rangeFeet": 5,
+      "damage": "1d8",
+      "damageType": "Slashing",
       "note": "Un golpe de los de siempre, dado por quien sabe darlo."
     },
     {
-      "id": "hab-segundo-aliento", "name": "Segundo aliento", "kind": "habilidad", "weight": 10,
-      "when": { "class": ["guerrero"] }, "level": 1,
-      "cost": "bonus", "resource": "short_rest", "usesPerRest": 1,
-      "target": "self", "resolution": "auto", "healing": "1d10+2",
+      "id": "hab-segundo-aliento",
+      "name": "Segundo aliento",
+      "kind": "habilidad",
+      "weight": 10,
+      "when": {
+        "class": [
+          "guerrero"
+        ]
+      },
+      "level": 1,
+      "cost": "bonus",
+      "resource": "short_rest",
+      "usesPerRest": 1,
+      "target": "self",
+      "resolution": "auto",
+      "healing": "1d10+2",
       "note": "Un segundo de respiro en mitad de la pelea. Se aprende a base de necesitarlo."
     },
     {
-      "id": "hab-furia", "name": "Furia", "kind": "habilidad", "weight": 9,
-      "when": { "class": ["barbaro"] }, "level": 1,
-      "cost": "bonus", "resource": "long_rest", "usesPerRest": 2,
-      "target": "self", "resolution": "auto",
+      "id": "hab-furia",
+      "name": "Furia",
+      "kind": "habilidad",
+      "weight": 9,
+      "when": {
+        "class": [
+          "barbaro"
+        ]
+      },
+      "level": 1,
+      "cost": "bonus",
+      "resource": "long_rest",
+      "usesPerRest": 2,
+      "target": "self",
+      "resolution": "auto",
       "note": "Dejar de pensar, que a veces es lo que hace falta. Después se paga."
     },
     {
-      "id": "hab-empujon", "name": "Empujón", "kind": "habilidad", "weight": 9,
-      "when": { "class": ["guerrero", "barbaro", "picaro"] }, "level": 1,
-      "cost": "bonus", "resource": "short_rest", "usesPerRest": 2,
-      "target": "enemy", "resolution": "attack", "rangeFeet": 5,
+      "id": "hab-empujon",
+      "name": "Empujón",
+      "kind": "habilidad",
+      "weight": 9,
+      "when": {
+        "class": [
+          "guerrero",
+          "barbaro",
+          "picaro"
+        ]
+      },
+      "level": 1,
+      "cost": "bonus",
+      "resource": "short_rest",
+      "usesPerRest": 2,
+      "target": "enemy",
+      "resolution": "attack",
+      "rangeFeet": 5,
       "note": "Apartarlo de donde está, que a veces vale más que hacerle daño."
     },
     {
-      "id": "hab-ataque-furtivo", "name": "Ataque furtivo", "kind": "habilidad", "weight": 10,
-      "when": { "class": ["picaro"] }, "level": 1,
-      "cost": "action", "resource": "at_will", "target": "enemy", "resolution": "attack",
-      "rangeFeet": 5, "damage": "2d6", "damageType": "Piercing",
+      "id": "hab-ataque-furtivo",
+      "name": "Ataque furtivo",
+      "kind": "habilidad",
+      "weight": 10,
+      "when": {
+        "class": [
+          "picaro"
+        ]
+      },
+      "level": 1,
+      "cost": "action",
+      "resource": "at_will",
+      "target": "enemy",
+      "resolution": "attack",
+      "rangeFeet": 5,
+      "damage": "2d6",
+      "damageType": "Piercing",
       "note": "Donde más duele, y solo cuando nadie está mirando."
     },
     {
-      "id": "hab-esfumarse", "name": "Esfumarse", "kind": "habilidad", "weight": 9,
-      "when": { "class": ["picaro"] }, "level": 2,
-      "cost": "bonus", "resource": "short_rest", "usesPerRest": 2,
-      "target": "self", "resolution": "auto",
+      "id": "hab-esfumarse",
+      "name": "Esfumarse",
+      "kind": "habilidad",
+      "weight": 9,
+      "when": {
+        "class": [
+          "picaro"
+        ]
+      },
+      "level": 2,
+      "cost": "bonus",
+      "resource": "short_rest",
+      "usesPerRest": 2,
+      "target": "self",
+      "resolution": "auto",
       "note": "Salir de la vista sin que nadie sepa por dónde. Dura lo que dura."
     },
     {
-      "id": "hab-ganzua", "name": "Mano de ganzúa", "kind": "habilidad", "weight": 8,
-      "when": { "class": ["picaro"] }, "level": 1,
-      "cost": "action", "resource": "at_will", "target": "self", "resolution": "auto",
+      "id": "hab-ganzua",
+      "name": "Mano de ganzúa",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "picaro"
+        ]
+      },
+      "level": 1,
+      "cost": "action",
+      "resource": "at_will",
+      "target": "self",
+      "resolution": "auto",
       "note": "Abrir lo que esté cerrado, si hay tiempo y nadie viene."
     },
     {
-      "id": "hab-burla", "name": "Burla que escuece", "kind": "habilidad", "weight": 9,
-      "when": { "class": ["bardo"] }, "level": 1,
-      "cost": "bonus", "resource": "at_will", "target": "enemy", "resolution": "save",
-      "saveDc": 12, "saveAbility": "wisdom", "condition": "Frightened", "conditionRounds": 2,
+      "id": "hab-burla",
+      "name": "Burla que escuece",
+      "kind": "habilidad",
+      "weight": 9,
+      "when": {
+        "class": [
+          "bardo"
+        ]
+      },
+      "level": 1,
+      "cost": "bonus",
+      "resource": "at_will",
+      "target": "enemy",
+      "resolution": "save",
+      "saveDc": 12,
+      "saveAbility": "wisdom",
+      "condition": "Frightened",
+      "conditionRounds": 2,
       "rangeFeet": 60,
       "note": "Le dice lo justo para que falle lo siguiente que haga."
     },
     {
-      "id": "hab-animo", "name": "Palabra de ánimo", "kind": "habilidad", "weight": 9,
-      "when": { "class": ["bardo"] }, "level": 1,
-      "cost": "bonus", "resource": "short_rest", "usesPerRest": 3,
-      "target": "ally", "resolution": "auto", "rangeFeet": 60, "healing": "1d6",
+      "id": "hab-animo",
+      "name": "Palabra de ánimo",
+      "kind": "habilidad",
+      "weight": 9,
+      "when": {
+        "class": [
+          "bardo"
+        ]
+      },
+      "level": 1,
+      "cost": "bonus",
+      "resource": "short_rest",
+      "usesPerRest": 3,
+      "target": "ally",
+      "resolution": "auto",
+      "rangeFeet": 60,
+      "healing": "1d6",
       "note": "Una frase en el momento justo, que es la mitad de lo que hace un bardo."
     },
     {
-      "id": "hab-marca-cazador", "name": "Marca del cazador", "kind": "habilidad", "weight": 9,
-      "when": { "class": ["explorador"] }, "level": 1,
-      "cost": "bonus", "resource": "long_rest", "usesPerRest": 2,
-      "target": "enemy", "resolution": "auto", "rangeFeet": 90,
+      "id": "hab-marca-cazador",
+      "name": "Marca del cazador",
+      "kind": "habilidad",
+      "weight": 9,
+      "when": {
+        "class": [
+          "explorador"
+        ]
+      },
+      "level": 1,
+      "cost": "bonus",
+      "resource": "long_rest",
+      "usesPerRest": 2,
+      "target": "enemy",
+      "resolution": "auto",
+      "rangeFeet": 90,
       "note": "Lo señala, y a partir de ahí no lo pierde de vista."
     },
     {
-      "id": "hab-disparo-certero", "name": "Disparo certero", "kind": "habilidad", "weight": 10,
-      "when": { "class": ["explorador"] }, "level": 1,
-      "cost": "action", "resource": "at_will", "target": "enemy", "resolution": "attack",
-      "rangeFeet": 150, "damage": "1d8", "damageType": "Piercing",
+      "id": "hab-disparo-certero",
+      "name": "Disparo certero",
+      "kind": "habilidad",
+      "weight": 10,
+      "when": {
+        "class": [
+          "explorador"
+        ]
+      },
+      "level": 1,
+      "cost": "action",
+      "resource": "at_will",
+      "target": "enemy",
+      "resolution": "attack",
+      "rangeFeet": 150,
+      "damage": "1d8",
+      "damageType": "Piercing",
       "note": "A esa distancia, quien sabe, acierta."
     },
     {
-      "id": "hab-rastrear", "name": "Leer el rastro", "kind": "habilidad", "weight": 8,
-      "when": { "class": ["explorador", "druida"] }, "level": 1,
-      "cost": "action", "resource": "at_will", "target": "self", "resolution": "auto",
+      "id": "hab-rastrear",
+      "name": "Leer el rastro",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "explorador",
+          "druida"
+        ]
+      },
+      "level": 1,
+      "cost": "action",
+      "resource": "at_will",
+      "target": "self",
+      "resolution": "auto",
       "note": "Qué pasó aquí, cuántos eran y hacia dónde fueron."
     },
     {
-      "id": "hab-imposicion-manos", "name": "Imposición de manos", "kind": "habilidad", "weight": 10,
-      "when": { "class": ["paladin"] }, "level": 1,
-      "cost": "bonus", "resource": "long_rest", "usesPerRest": 2,
-      "target": "ally", "resolution": "auto", "rangeFeet": 5, "healing": "1d6+2",
-      "note": "Pone las manos sobre la herida y la cierra. Dos veces entre descansos largos."
+      "id": "hab-imposicion-manos",
+      "name": "Imposición de manos",
+      "kind": "habilidad",
+      "weight": 10,
+      "when": {
+        "class": [
+          "paladin"
+        ]
+      },
+      "level": 1,
+      "cost": "bonus",
+      "resource": "long_rest",
+      "usesPerRest": 1,
+      "pool": "imposicion",
+      "poolCost": 5,
+      "target": "ally",
+      "resolution": "auto",
+      "rangeFeet": 5,
+      "healing": "5",
+      "note": "Pone las manos sobre la herida y cura 5 PG de su bolsa de Imposición de manos (5 × nivel por descanso largo)."
     },
     {
-      "id": "hab-castigo-paladin", "name": "Castigo del paladín", "kind": "habilidad", "weight": 10,
-      "when": { "class": ["paladin"] }, "level": 2,
-      "cost": "bonus", "resource": "long_rest", "usesPerRest": 1,
-      "target": "enemy", "resolution": "attack", "rangeFeet": 5, "damage": "2d8", "damageType": "Radiant",
+      "id": "hab-castigo-paladin",
+      "name": "Castigo del paladín",
+      "kind": "habilidad",
+      "weight": 10,
+      "when": {
+        "class": [
+          "paladin"
+        ]
+      },
+      "level": 2,
+      "cost": "bonus",
+      "resource": "long_rest",
+      "usesPerRest": 1,
+      "target": "enemy",
+      "resolution": "attack",
+      "rangeFeet": 5,
+      "damage": "2d8",
+      "damageType": "Radiant",
       "note": "El Castigo divino sin gastar un espacio de conjuro: un golpe que quema con luz. Una vez entre descansos largos."
     },
     {
-      "id": "hab-artes-marciales", "name": "Artes marciales", "kind": "habilidad", "weight": 10,
-      "when": { "class": ["monje"] }, "level": 1,
-      "cost": "bonus", "resource": "at_will", "target": "enemy", "resolution": "attack",
-      "rangeFeet": 5, "damage": "1d6", "damageType": "Bludgeoning",
+      "id": "hab-artes-marciales",
+      "name": "Artes marciales",
+      "kind": "habilidad",
+      "weight": 10,
+      "when": {
+        "class": [
+          "monje"
+        ]
+      },
+      "level": 1,
+      "cost": "bonus",
+      "resource": "at_will",
+      "target": "enemy",
+      "resolution": "attack",
+      "rangeFeet": 5,
+      "damage": "1d6",
+      "damageType": "Bludgeoning",
       "note": "Un golpe más con la mano o con el pie, después de atacar. Gratis, cada turno."
     },
     {
-      "id": "hab-rafaga-golpes", "name": "Ráfaga de golpes", "kind": "habilidad", "weight": 10,
-      "when": { "class": ["monje"] }, "level": 2,
-      "cost": "bonus", "resource": "short_rest", "usesPerRest": 2,
-      "target": "enemy", "resolution": "attack", "rangeFeet": 5, "damage": "2d6", "damageType": "Bludgeoning",
+      "id": "hab-rafaga-golpes",
+      "name": "Ráfaga de golpes",
+      "kind": "habilidad",
+      "weight": 10,
+      "when": {
+        "class": [
+          "monje"
+        ]
+      },
+      "level": 2,
+      "cost": "bonus",
+      "resource": "short_rest",
+      "usesPerRest": 2,
+      "pool": "ki",
+      "poolCost": 1,
+      "target": "enemy",
+      "resolution": "attack",
+      "rangeFeet": 5,
+      "damage": "2d6",
+      "damageType": "Bludgeoning",
       "note": "Dos golpes seguidos en vez de uno. Gasta concentración (ki), que vuelve con un descanso corto."
     },
     {
-      "id": "hab-defensa-paciente", "name": "Defensa paciente", "kind": "habilidad", "weight": 9,
-      "when": { "class": ["monje"] }, "level": 2,
-      "cost": "bonus", "resource": "short_rest", "usesPerRest": 1,
-      "target": "self", "resolution": "auto", "condition": "Esquivando", "conditionRounds": 1,
+      "id": "hab-defensa-paciente",
+      "name": "Defensa paciente",
+      "kind": "habilidad",
+      "weight": 9,
+      "when": {
+        "class": [
+          "monje"
+        ]
+      },
+      "level": 2,
+      "cost": "bonus",
+      "resource": "short_rest",
+      "usesPerRest": 1,
+      "pool": "ki",
+      "poolCost": 1,
+      "target": "self",
+      "resolution": "auto",
+      "condition": "Esquivando",
+      "conditionRounds": 1,
       "note": "Se pone a esquivar sin gastar la acción: hasta su turno, le pegan peor. Gasta concentración (ki)."
     },
     {
-      "id": "hab-paso-viento", "name": "Paso del viento", "kind": "habilidad", "weight": 9,
-      "when": { "class": ["monje"] }, "level": 2,
-      "cost": "bonus", "resource": "short_rest", "usesPerRest": 1,
-      "target": "self", "resolution": "auto", "condition": "A la carrera", "conditionRounds": 1,
+      "id": "hab-paso-viento",
+      "name": "Paso del viento",
+      "kind": "habilidad",
+      "weight": 9,
+      "when": {
+        "class": [
+          "monje"
+        ]
+      },
+      "level": 2,
+      "cost": "bonus",
+      "resource": "short_rest",
+      "usesPerRest": 1,
+      "pool": "ki",
+      "poolCost": 1,
+      "target": "self",
+      "resolution": "auto",
+      "condition": "A la carrera",
+      "conditionRounds": 1,
       "note": "Corre sin gastar la acción: este turno anda el doble. Gasta concentración (ki)."
     },
     {
-      "id": "tec-arma-sagrada", "name": "Arma sagrada", "kind": "habilidad", "weight": 8,
-      "when": { "class": ["paladin"], "tree": true }, "level": 3,
-      "cost": "free", "resource": "long_rest", "usesPerRest": 1,
-      "target": "self", "resolution": "auto", "condition": "Bendecido", "conditionRounds": 10,
+      "id": "tec-arma-sagrada",
+      "name": "Arma sagrada",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "paladin"
+        ],
+        "tree": true
+      },
+      "level": 3,
+      "cost": "free",
+      "resource": "long_rest",
+      "usesPerRest": 1,
+      "target": "self",
+      "resolution": "auto",
+      "condition": "Bendecido",
+      "conditionRounds": 10,
       "note": "Juramento de devoción: el arma brilla y acierta mejor durante la pelea. Una vez entre descansos largos."
     },
     {
-      "id": "tec-voto-enemistad", "name": "Voto de enemistad", "kind": "habilidad", "weight": 8,
-      "when": { "class": ["paladin"], "tree": true }, "level": 3,
-      "cost": "bonus", "resource": "long_rest", "usesPerRest": 1,
-      "target": "enemy", "resolution": "auto", "rangeFeet": 30, "condition": "Perfilado", "conditionRounds": 10,
+      "id": "tec-voto-enemistad",
+      "name": "Voto de enemistad",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "paladin"
+        ],
+        "tree": true
+      },
+      "level": 3,
+      "cost": "bonus",
+      "resource": "long_rest",
+      "usesPerRest": 1,
+      "target": "enemy",
+      "resolution": "auto",
+      "rangeFeet": 30,
+      "condition": "Perfilado",
+      "conditionRounds": 10,
       "note": "Juramento de venganza: señala a un enemigo y todos le aciertan mejor durante la pelea."
     },
     {
-      "id": "tec-golpe-inspirador", "name": "Golpe inspirador", "kind": "habilidad", "weight": 8,
-      "when": { "class": ["paladin"], "tree": true }, "level": 3,
-      "cost": "bonus", "resource": "long_rest", "usesPerRest": 1,
-      "target": "ally", "resolution": "auto", "area": { "shape": "radius", "size": 30 }, "healing": "2d8",
+      "id": "tec-golpe-inspirador",
+      "name": "Golpe inspirador",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "paladin"
+        ],
+        "tree": true
+      },
+      "level": 3,
+      "cost": "bonus",
+      "resource": "long_rest",
+      "usesPerRest": 1,
+      "target": "ally",
+      "resolution": "auto",
+      "area": {
+        "shape": "radius",
+        "size": 30
+      },
+      "healing": "2d8",
       "note": "Juramento de gloria: un grito después de un buen golpe, y los de alrededor recobran vida."
     },
     {
-      "id": "tec-mano-abierta", "name": "Técnica de la mano abierta", "kind": "habilidad", "weight": 8,
-      "when": { "class": ["monje"], "tree": true }, "level": 3,
-      "cost": "bonus", "resource": "short_rest", "usesPerRest": 2,
-      "target": "enemy", "resolution": "attack", "rangeFeet": 5, "damage": "1d6", "damageType": "Bludgeoning",
-      "condition": "Prone", "conditionRounds": 1,
+      "id": "tec-mano-abierta",
+      "name": "Técnica de la mano abierta",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "monje"
+        ],
+        "tree": true
+      },
+      "level": 3,
+      "cost": "bonus",
+      "resource": "short_rest",
+      "usesPerRest": 2,
+      "target": "enemy",
+      "resolution": "attack",
+      "rangeFeet": 5,
+      "damage": "1d6",
+      "damageType": "Bludgeoning",
+      "condition": "Prone",
+      "conditionRounds": 1,
       "note": "Guerrero de la mano abierta: un golpe que, si entra, tira al otro al suelo."
     },
     {
-      "id": "tec-paso-sombra", "name": "Paso de sombra", "kind": "habilidad", "weight": 8,
-      "when": { "class": ["monje"], "tree": true }, "level": 3,
-      "cost": "bonus", "resource": "short_rest", "usesPerRest": 1,
-      "target": "self", "resolution": "auto", "condition": "Invisible", "conditionRounds": 1,
+      "id": "tec-paso-sombra",
+      "name": "Paso de sombra",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "monje"
+        ],
+        "tree": true
+      },
+      "level": 3,
+      "cost": "bonus",
+      "resource": "short_rest",
+      "usesPerRest": 1,
+      "target": "self",
+      "resolution": "auto",
+      "condition": "Invisible",
+      "conditionRounds": 1,
       "note": "Guerrero de la sombra: se mete en la penumbra y no se le ve hasta su siguiente turno."
     },
     {
-      "id": "tec-mano-sana", "name": "Mano que sana", "kind": "habilidad", "weight": 8,
-      "when": { "class": ["monje"], "tree": true }, "level": 3,
-      "cost": "bonus", "resource": "short_rest", "usesPerRest": 2,
-      "target": "ally", "resolution": "auto", "rangeFeet": 5, "healing": "1d6+2",
+      "id": "tec-mano-sana",
+      "name": "Mano que sana",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "monje"
+        ],
+        "tree": true
+      },
+      "level": 3,
+      "cost": "bonus",
+      "resource": "short_rest",
+      "usesPerRest": 2,
+      "target": "ally",
+      "resolution": "auto",
+      "rangeFeet": 5,
+      "healing": "1d6+2",
       "note": "Guerrero de la misericordia: un toque en el sitio justo y la herida se cierra."
     },
     {
-      "id": "hab-primeros-auxilios", "name": "Primeros auxilios", "kind": "habilidad", "weight": 10,
-      "when": { "class": ["*"] }, "level": 1,
-      "cost": "action", "resource": "short_rest", "usesPerRest": 1,
-      "target": "ally", "resolution": "auto", "rangeFeet": 5, "healing": "1d4+1",
+      "id": "hab-primeros-auxilios",
+      "name": "Primeros auxilios",
+      "kind": "habilidad",
+      "weight": 10,
+      "when": {
+        "class": [
+          "*"
+        ]
+      },
+      "level": 1,
+      "cost": "action",
+      "resource": "short_rest",
+      "usesPerRest": 1,
+      "target": "ally",
+      "resolution": "auto",
+      "rangeFeet": 5,
+      "healing": "1d4+1",
       "note": "Apretar, vendar y que aguante hasta que haya quien sepa más."
     },
     {
-      "id": "hab-cubrirse", "name": "Cubrirse", "kind": "habilidad", "weight": 9,
-      "when": { "class": ["*"] }, "level": 1,
-      "cost": "action", "resource": "at_will", "target": "self", "resolution": "auto",
+      "id": "hab-cubrirse",
+      "name": "Cubrirse",
+      "kind": "habilidad",
+      "weight": 9,
+      "when": {
+        "class": [
+          "*"
+        ]
+      },
+      "level": 1,
+      "cost": "action",
+      "resource": "at_will",
+      "target": "self",
+      "resolution": "auto",
       "note": "Pegarse a lo que haya y hacerse pequeño. No es glorioso y funciona."
     },
     {
-      "id": "hab-gritar", "name": "Dar la voz", "kind": "habilidad", "weight": 8,
-      "when": { "class": ["*"] }, "level": 1,
-      "cost": "free", "resource": "short_rest", "usesPerRest": 2,
-      "target": "ally", "resolution": "auto", "rangeFeet": 60,
+      "id": "hab-gritar",
+      "name": "Dar la voz",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "*"
+        ]
+      },
+      "level": 1,
+      "cost": "free",
+      "resource": "short_rest",
+      "usesPerRest": 2,
+      "target": "ally",
+      "resolution": "auto",
+      "rangeFeet": 60,
       "note": "Avisar de lo que viene por detrás. Gratis, y salva más vidas que una espada."
     },
     {
-      "id": "hab-aguantar", "name": "Aguantar de pie", "kind": "habilidad", "weight": 7,
-      "when": { "class": ["*"] }, "level": 2,
-      "cost": "free", "resource": "long_rest", "usesPerRest": 1,
-      "target": "self", "resolution": "auto",
+      "id": "hab-aguantar",
+      "name": "Aguantar de pie",
+      "kind": "habilidad",
+      "weight": 7,
+      "when": {
+        "class": [
+          "*"
+        ]
+      },
+      "level": 2,
+      "cost": "free",
+      "resource": "long_rest",
+      "usesPerRest": 1,
+      "target": "self",
+      "resolution": "auto",
       "note": "No caerse esta vez. Una sola vez, y luego ya se verá."
     },
     {
@@ -556,7 +931,11 @@
       "name": "Magia innata",
       "kind": "habilidad",
       "weight": 9,
-      "when": { "class": ["hechicero"] },
+      "when": {
+        "class": [
+          "hechicero"
+        ]
+      },
       "level": 1,
       "cost": "bonus",
       "resource": "long_rest",
@@ -572,7 +951,11 @@
       "name": "Conjuro rápido",
       "kind": "habilidad",
       "weight": 9,
-      "when": { "class": ["hechicero"] },
+      "when": {
+        "class": [
+          "hechicero"
+        ]
+      },
       "level": 2,
       "cost": "free",
       "resource": "long_rest",
@@ -589,7 +972,11 @@
       "name": "Conjuro cuidadoso",
       "kind": "habilidad",
       "weight": 9,
-      "when": { "class": ["hechicero"] },
+      "when": {
+        "class": [
+          "hechicero"
+        ]
+      },
       "level": 2,
       "cost": "free",
       "resource": "long_rest",
@@ -606,7 +993,11 @@
       "name": "Luz sanadora",
       "kind": "habilidad",
       "weight": 9,
-      "when": { "class": ["brujo"] },
+      "when": {
+        "class": [
+          "brujo"
+        ]
+      },
       "level": 3,
       "cost": "bonus",
       "resource": "long_rest",
@@ -945,6 +1336,2085 @@
       "damageType": "Fire",
       "element": "fuego",
       "note": "Un cono de fuego de 30 pies. Quien se aparta a tiempo (Destreza), recibe la mitad."
+    },
+    {
+      "id": "hab-zarpazo-salvaje",
+      "name": "Zarpazo salvaje",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "druida"
+        ]
+      },
+      "level": 2,
+      "cost": "action",
+      "resource": "short_rest",
+      "usesPerRest": 2,
+      "target": "enemy",
+      "resolution": "attack",
+      "rangeFeet": 5,
+      "damage": "1d10",
+      "damageType": "Slashing",
+      "condition": "Prone",
+      "conditionRounds": 1,
+      "note": "Un golpe feroz que desgarra y derriba al rival."
+    },
+    {
+      "id": "hab-zarzas-vivas",
+      "name": "Zarzas vivas",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "druida"
+        ]
+      },
+      "level": 1,
+      "cost": "bonus",
+      "resource": "short_rest",
+      "usesPerRest": 2,
+      "target": "enemy",
+      "resolution": "save",
+      "rangeFeet": 30,
+      "saveDc": 13,
+      "saveAbility": "strength",
+      "condition": "Restrained",
+      "conditionRounds": 1,
+      "element": "naturaleza",
+      "note": "Raíces súbitas brotan del suelo e inmovilizan al enemigo."
+    },
+    {
+      "id": "hab-maldicion-patron",
+      "name": "Maldición del patrón",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "brujo"
+        ]
+      },
+      "level": 2,
+      "cost": "bonus",
+      "resource": "short_rest",
+      "usesPerRest": 2,
+      "target": "enemy",
+      "resolution": "save",
+      "rangeFeet": 60,
+      "saveDc": 13,
+      "saveAbility": "wisdom",
+      "damage": "1d6",
+      "damageType": "Necrotic",
+      "condition": "Frightened",
+      "conditionRounds": 1,
+      "note": "Un susurro ajeno al mundo que hiere el ánimo del objetivo."
+    },
+    {
+      "id": "hab-paso-sombrio",
+      "name": "Paso sombrío",
+      "kind": "habilidad",
+      "weight": 7,
+      "when": {
+        "class": [
+          "brujo"
+        ]
+      },
+      "level": 3,
+      "cost": "bonus",
+      "resource": "short_rest",
+      "usesPerRest": 2,
+      "target": "self",
+      "resolution": "auto",
+      "condition": "Escudado",
+      "conditionRounds": 1,
+      "note": "Un velo de penumbra te envuelve por un turno y dificulta golpearte."
+    },
+    {
+      "id": "hab-destello-solar",
+      "name": "Destello solar",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "clerigo"
+        ]
+      },
+      "level": 2,
+      "cost": "action",
+      "resource": "short_rest",
+      "usesPerRest": 2,
+      "target": "enemy",
+      "resolution": "save",
+      "rangeFeet": 30,
+      "saveDc": 13,
+      "saveAbility": "constitution",
+      "damage": "2d8",
+      "damageType": "Radiant",
+      "condition": "Blinded",
+      "conditionRounds": 1,
+      "element": "luz",
+      "note": "Una descarga cegadora de luz sagrada que castiga a las sombras."
+    },
+    {
+      "id": "hab-oracion-batalla",
+      "name": "Oración de batalla",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "clerigo"
+        ]
+      },
+      "level": 1,
+      "cost": "bonus",
+      "resource": "short_rest",
+      "usesPerRest": 2,
+      "target": "ally",
+      "resolution": "auto",
+      "rangeFeet": 30,
+      "healing": "1d8+2",
+      "note": "Un rezo rápido en mitad del combate que recompone a un aliado."
+    },
+    {
+      "id": "hab-pulso-arcano",
+      "name": "Pulso arcano",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "mago",
+          "hechicero"
+        ]
+      },
+      "level": 2,
+      "cost": "action",
+      "resource": "short_rest",
+      "usesPerRest": 2,
+      "target": "enemy",
+      "resolution": "save",
+      "rangeFeet": 30,
+      "saveDc": 13,
+      "saveAbility": "dexterity",
+      "damage": "2d6",
+      "damageType": "Force",
+      "condition": "Prone",
+      "conditionRounds": 1,
+      "note": "Una onda seca de fuerza pura que sacude y tumba al enemigo."
+    },
+    {
+      "id": "hab-barrera-runica",
+      "name": "Barrera rúnica",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "mago",
+          "hechicero"
+        ]
+      },
+      "level": 1,
+      "cost": "bonus",
+      "resource": "short_rest",
+      "usesPerRest": 2,
+      "target": "self",
+      "resolution": "auto",
+      "condition": "Escudado",
+      "conditionRounds": 1,
+      "note": "Runas fugaces giran a tu alrededor y desvían el próximo impacto."
+    },
+    {
+      "id": "hab-maniobra-desarme",
+      "name": "Maniobra de desarme",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "guerrero",
+          "soldado"
+        ]
+      },
+      "level": 3,
+      "cost": "action",
+      "resource": "short_rest",
+      "usesPerRest": 2,
+      "target": "enemy",
+      "resolution": "attack",
+      "pool": "superioridad",
+      "poolCost": 1,
+      "rangeFeet": 5,
+      "damage": "1d8",
+      "damageType": "Slashing",
+      "condition": "Sap",
+      "conditionRounds": 1,
+      "note": "Golpe preciso que afloja el arma y debilita al rival."
+    },
+    {
+      "id": "hab-estocada-precisa",
+      "name": "Estocada precisa",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "guerrero"
+        ]
+      },
+      "level": 10,
+      "cost": "action",
+      "resource": "short_rest",
+      "usesPerRest": 2,
+      "target": "enemy",
+      "resolution": "attack",
+      "pool": "superioridad",
+      "poolCost": 1,
+      "rangeFeet": 5,
+      "damage": "2d10",
+      "damageType": "Piercing",
+      "note": "Un ataque maestro dirigido a la junta de la armadura."
+    },
+    {
+      "id": "hab-golpe-campeon",
+      "name": "Golpe del campeón",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "guerrero"
+        ]
+      },
+      "level": 14,
+      "cost": "action",
+      "resource": "short_rest",
+      "usesPerRest": 1,
+      "target": "enemy",
+      "resolution": "attack",
+      "rangeFeet": 5,
+      "damage": "3d10",
+      "damageType": "Slashing",
+      "note": "Un tajo demoledor digno de leyenda."
+    },
+    {
+      "id": "hab-hoja-arcana",
+      "name": "Hoja arcana",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "guerrero"
+        ]
+      },
+      "level": 10,
+      "cost": "action",
+      "resource": "short_rest",
+      "usesPerRest": 2,
+      "target": "enemy",
+      "resolution": "attack",
+      "rangeFeet": 5,
+      "damage": "2d8",
+      "damageType": "Force",
+      "note": "Carga la espada con fuerza arcana pura."
+    },
+    {
+      "id": "hab-oleada-accion",
+      "name": "Oleada de acción",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "guerrero"
+        ]
+      },
+      "level": 5,
+      "cost": "bonus",
+      "resource": "short_rest",
+      "usesPerRest": 1,
+      "target": "self",
+      "resolution": "auto",
+      "condition": "Inspirado",
+      "conditionRounds": 1,
+      "note": "Un instante de adrenalina que impulsa el siguiente ataque."
+    },
+    {
+      "id": "hab-provocar-linea",
+      "name": "Desafío firme",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "guerrero",
+          "soldado"
+        ]
+      },
+      "level": 6,
+      "cost": "bonus",
+      "resource": "short_rest",
+      "usesPerRest": 2,
+      "target": "enemy",
+      "resolution": "save",
+      "rangeFeet": 30,
+      "saveDc": 14,
+      "saveAbility": "wisdom",
+      "condition": "Frightened",
+      "conditionRounds": 1,
+      "note": "Atrae la atención del enemigo e intimida su pulso."
+    },
+    {
+      "id": "hab-bastion-inmovil",
+      "name": "Bastión inmóvil",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "guerrero"
+        ]
+      },
+      "level": 8,
+      "cost": "bonus",
+      "resource": "long_rest",
+      "usesPerRest": 1,
+      "target": "self",
+      "resolution": "auto",
+      "healing": "2d10+4",
+      "condition": "Escudado",
+      "conditionRounds": 2,
+      "note": "Reúne todo su temple para sostener la primera línea."
+    },
+    {
+      "id": "hab-frenesi",
+      "name": "Frenesí",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "barbaro"
+        ]
+      },
+      "level": 3,
+      "cost": "action",
+      "resource": "short_rest",
+      "usesPerRest": 2,
+      "target": "enemy",
+      "resolution": "attack",
+      "pool": "furia",
+      "poolCost": 1,
+      "rangeFeet": 5,
+      "damage": "2d12",
+      "damageType": "Slashing",
+      "note": "Un embate brutal alimentado por la furia."
+    },
+    {
+      "id": "hab-rugido-furia",
+      "name": "Rugido de furia",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "barbaro"
+        ]
+      },
+      "level": 10,
+      "cost": "bonus",
+      "resource": "short_rest",
+      "usesPerRest": 1,
+      "target": "self",
+      "resolution": "save",
+      "area": {
+        "shape": "radius",
+        "size": 15
+      },
+      "saveDc": 15,
+      "saveAbility": "wisdom",
+      "condition": "Frightened",
+      "conditionRounds": 2,
+      "note": "Un bramido que hace temblar a todos los enemigos cercanos."
+    },
+    {
+      "id": "hab-espiritu-bestia",
+      "name": "Espíritu de la bestia",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "barbaro"
+        ]
+      },
+      "level": 10,
+      "cost": "bonus",
+      "resource": "long_rest",
+      "usesPerRest": 1,
+      "target": "self",
+      "resolution": "auto",
+      "healing": "2d8+4",
+      "condition": "Escudado",
+      "conditionRounds": 2,
+      "note": "El tótem endurece tu piel durante el asalto."
+    },
+    {
+      "id": "hab-furia-divina",
+      "name": "Furia divina",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "barbaro"
+        ]
+      },
+      "level": 3,
+      "cost": "action",
+      "resource": "short_rest",
+      "usesPerRest": 2,
+      "target": "enemy",
+      "resolution": "attack",
+      "pool": "furia",
+      "poolCost": 1,
+      "rangeFeet": 5,
+      "damage": "2d8",
+      "damageType": "Radiant",
+      "note": "Descarga un golpe envuelto en luz o sombra sagrada."
+    },
+    {
+      "id": "hab-salto-sismico",
+      "name": "Salto sísmico",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "barbaro"
+        ]
+      },
+      "level": 7,
+      "cost": "action",
+      "resource": "short_rest",
+      "usesPerRest": 1,
+      "target": "self",
+      "resolution": "save",
+      "area": {
+        "shape": "radius",
+        "size": 10
+      },
+      "saveDc": 14,
+      "saveAbility": "strength",
+      "damage": "2d8",
+      "damageType": "Bludgeoning",
+      "condition": "Prone",
+      "conditionRounds": 1,
+      "note": "Cae con todo su peso sacudiendo el suelo alrededor."
+    },
+    {
+      "id": "hab-golpe-brutal",
+      "name": "Golpe brutal",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "barbaro"
+        ]
+      },
+      "level": 9,
+      "cost": "action",
+      "resource": "short_rest",
+      "usesPerRest": 2,
+      "target": "enemy",
+      "resolution": "attack",
+      "rangeFeet": 5,
+      "damage": "3d8",
+      "damageType": "Bludgeoning",
+      "condition": "Prone",
+      "conditionRounds": 1,
+      "note": "Un mandoble que quiebra guardias y huesos."
+    },
+    {
+      "id": "hab-golpe-letal",
+      "name": "Golpe letal",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "picaro"
+        ]
+      },
+      "level": 3,
+      "cost": "action",
+      "resource": "short_rest",
+      "usesPerRest": 2,
+      "target": "enemy",
+      "resolution": "attack",
+      "rangeFeet": 5,
+      "damage": "3d6",
+      "damageType": "Piercing",
+      "note": "Estocada silenciosa directa a un punto vital."
+    },
+    {
+      "id": "hab-ejecucion-sombra",
+      "name": "Ejecución de sombra",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "picaro"
+        ]
+      },
+      "level": 14,
+      "cost": "action",
+      "resource": "long_rest",
+      "usesPerRest": 1,
+      "target": "enemy",
+      "resolution": "attack",
+      "rangeFeet": 5,
+      "damage": "6d6",
+      "damageType": "Piercing",
+      "condition": "Blinded",
+      "conditionRounds": 1,
+      "note": "El golpe definitivo del asesino desde la penumbra."
+    },
+    {
+      "id": "hab-paso-bruma-picaro",
+      "name": "Paso de bruma",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "picaro"
+        ]
+      },
+      "level": 10,
+      "cost": "bonus",
+      "resource": "short_rest",
+      "usesPerRest": 2,
+      "target": "self",
+      "resolution": "auto",
+      "condition": "Invisible",
+      "conditionRounds": 1,
+      "note": "Un truco ilusorio te borra de la vista al instante."
+    },
+    {
+      "id": "hab-estocada-elegante",
+      "name": "Estocada elegante",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "picaro"
+        ]
+      },
+      "level": 6,
+      "cost": "action",
+      "resource": "short_rest",
+      "usesPerRest": 2,
+      "target": "enemy",
+      "resolution": "attack",
+      "rangeFeet": 5,
+      "damage": "2d8",
+      "damageType": "Piercing",
+      "condition": "Sap",
+      "conditionRounds": 1,
+      "note": "Duelo limpio que deja descolocado al adversario."
+    },
+    {
+      "id": "hab-cunning-derribo",
+      "name": "Golpe astuto: derribo",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "picaro"
+        ]
+      },
+      "level": 5,
+      "cost": "action",
+      "resource": "at_will",
+      "target": "enemy",
+      "resolution": "save",
+      "rangeFeet": 5,
+      "saveDc": 14,
+      "saveAbility": "dexterity",
+      "damage": "1d6",
+      "damageType": "Bludgeoning",
+      "condition": "Prone",
+      "conditionRounds": 1,
+      "note": "Sacrifica precisión letal para barrer las piernas del rival."
+    },
+    {
+      "id": "hab-cunning-veneno",
+      "name": "Golpe astuto: veneno",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "picaro"
+        ]
+      },
+      "level": 5,
+      "cost": "action",
+      "resource": "at_will",
+      "target": "enemy",
+      "resolution": "save",
+      "rangeFeet": 5,
+      "saveDc": 14,
+      "saveAbility": "constitution",
+      "damage": "1d6",
+      "damageType": "Poison",
+      "condition": "Poisoned",
+      "conditionRounds": 2,
+      "note": "Unta veneno rápido en la hoja al golpear."
+    },
+    {
+      "id": "hab-daga-gemela",
+      "name": "Abanico de dagas",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "picaro"
+        ]
+      },
+      "level": 9,
+      "cost": "action",
+      "resource": "short_rest",
+      "usesPerRest": 2,
+      "target": "enemy",
+      "resolution": "save",
+      "rangeFeet": 30,
+      "area": {
+        "shape": "cone",
+        "size": 15
+      },
+      "saveDc": 15,
+      "saveAbility": "dexterity",
+      "damage": "3d6",
+      "damageType": "Piercing",
+      "note": "Lanza un puñado de hojas en abanico."
+    },
+    {
+      "id": "hab-preservar-vida",
+      "name": "Preservar vida",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "clerigo"
+        ]
+      },
+      "level": 3,
+      "cost": "action",
+      "resource": "short_rest",
+      "usesPerRest": 1,
+      "target": "ally",
+      "resolution": "auto",
+      "pool": "canalizar",
+      "poolCost": 1,
+      "rangeFeet": 30,
+      "healing": "3d8+4",
+      "note": "Canaliza energía vital para cerrar heridas graves."
+    },
+    {
+      "id": "hab-plegaria-alivio",
+      "name": "Plegaria de alivio",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "clerigo"
+        ]
+      },
+      "level": 10,
+      "cost": "action",
+      "resource": "long_rest",
+      "usesPerRest": 1,
+      "target": "ally",
+      "resolution": "auto",
+      "rangeFeet": 30,
+      "healing": "4d8+6",
+      "note": "Un halo de gracia que levanta al borde de la muerte."
+    },
+    {
+      "id": "hab-ira-destructiva",
+      "name": "Ira destructiva",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "clerigo"
+        ]
+      },
+      "level": 3,
+      "cost": "action",
+      "resource": "short_rest",
+      "usesPerRest": 1,
+      "target": "enemy",
+      "resolution": "save",
+      "pool": "canalizar",
+      "poolCost": 1,
+      "rangeFeet": 30,
+      "saveDc": 14,
+      "saveAbility": "constitution",
+      "damage": "3d8",
+      "damageType": "Lightning",
+      "note": "Descarga toda la fuerza de la tormenta en un solo trueno."
+    },
+    {
+      "id": "hab-tormenta-divina",
+      "name": "Tormenta divina",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "clerigo"
+        ]
+      },
+      "level": 10,
+      "cost": "action",
+      "resource": "long_rest",
+      "usesPerRest": 1,
+      "target": "enemy",
+      "resolution": "save",
+      "rangeFeet": 60,
+      "area": {
+        "shape": "radius",
+        "size": 15
+      },
+      "saveDc": 16,
+      "saveAbility": "dexterity",
+      "damage": "5d8",
+      "damageType": "Lightning",
+      "note": "Convoca rayos furiosos sobre toda una zona."
+    },
+    {
+      "id": "hab-sendero-tumba",
+      "name": "Sendero a la tumba",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "clerigo"
+        ]
+      },
+      "level": 3,
+      "cost": "bonus",
+      "resource": "short_rest",
+      "usesPerRest": 1,
+      "target": "enemy",
+      "resolution": "save",
+      "pool": "canalizar",
+      "poolCost": 1,
+      "rangeFeet": 30,
+      "saveDc": 14,
+      "saveAbility": "wisdom",
+      "condition": "Sap",
+      "conditionRounds": 2,
+      "note": "Marca al enemigo con el sello de la sepultura."
+    },
+    {
+      "id": "hab-juicio-sepulcro",
+      "name": "Juicio del sepulcro",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "clerigo"
+        ]
+      },
+      "level": 14,
+      "cost": "action",
+      "resource": "long_rest",
+      "usesPerRest": 1,
+      "target": "enemy",
+      "resolution": "save",
+      "rangeFeet": 60,
+      "saveDc": 17,
+      "saveAbility": "constitution",
+      "damage": "6d8",
+      "damageType": "Necrotic",
+      "note": "Sentencia mortal para enemigos del ciclo natural."
+    },
+    {
+      "id": "hab-expulsar-muertos",
+      "name": "Expulsar no-muertos",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "clerigo"
+        ]
+      },
+      "level": 2,
+      "cost": "action",
+      "resource": "short_rest",
+      "usesPerRest": 1,
+      "target": "self",
+      "resolution": "save",
+      "pool": "canalizar",
+      "poolCost": 1,
+      "area": {
+        "shape": "radius",
+        "size": 30
+      },
+      "saveDc": 13,
+      "saveAbility": "wisdom",
+      "condition": "Frightened",
+      "conditionRounds": 3,
+      "note": "Alza el símbolo sagrado y ahuyenta a los muertos vivientes."
+    },
+    {
+      "id": "hab-forma-oso",
+      "name": "Forma salvaje: oso pardo",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "druida"
+        ]
+      },
+      "level": 3,
+      "cost": "bonus",
+      "resource": "short_rest",
+      "usesPerRest": 2,
+      "target": "self",
+      "resolution": "auto",
+      "pool": "forma_salvaje",
+      "poolCost": 1,
+      "healing": "2d8+6",
+      "condition": "Escudado",
+      "conditionRounds": 3,
+      "note": "Adopta vigor de oso para aguantar y golpear en vanguardia."
+    },
+    {
+      "id": "hab-forma-elemental",
+      "name": "Forma elemental",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "druida"
+        ]
+      },
+      "level": 10,
+      "cost": "bonus",
+      "resource": "long_rest",
+      "usesPerRest": 1,
+      "target": "self",
+      "resolution": "auto",
+      "pool": "forma_salvaje",
+      "poolCost": 2,
+      "healing": "4d8+8",
+      "condition": "Escudado",
+      "conditionRounds": 3,
+      "note": "Se funde con piedra, fuego o tormenta viva."
+    },
+    {
+      "id": "hab-raiz-ferrea",
+      "name": "Raíz férrea",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "druida"
+        ]
+      },
+      "level": 6,
+      "cost": "action",
+      "resource": "short_rest",
+      "usesPerRest": 2,
+      "target": "enemy",
+      "resolution": "save",
+      "rangeFeet": 60,
+      "saveDc": 14,
+      "saveAbility": "strength",
+      "damage": "2d8",
+      "damageType": "Bludgeoning",
+      "condition": "Restrained",
+      "conditionRounds": 2,
+      "note": "Troncos gruesos emergen y atrapan al objetivo."
+    },
+    {
+      "id": "hab-halo-esporas",
+      "name": "Halo de esporas",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "druida"
+        ]
+      },
+      "level": 3,
+      "cost": "bonus",
+      "resource": "short_rest",
+      "usesPerRest": 2,
+      "target": "enemy",
+      "resolution": "save",
+      "rangeFeet": 15,
+      "saveDc": 13,
+      "saveAbility": "constitution",
+      "damage": "2d6",
+      "damageType": "Poison",
+      "condition": "Poisoned",
+      "conditionRounds": 1,
+      "note": "Esporas necróticas asfixian al enemigo próximo."
+    },
+    {
+      "id": "hab-nube-micelios",
+      "name": "Nube de micelios",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "druida"
+        ]
+      },
+      "level": 10,
+      "cost": "action",
+      "resource": "long_rest",
+      "usesPerRest": 1,
+      "target": "enemy",
+      "resolution": "save",
+      "rangeFeet": 40,
+      "area": {
+        "shape": "radius",
+        "size": 15
+      },
+      "saveDc": 16,
+      "saveAbility": "constitution",
+      "damage": "4d8",
+      "damageType": "Poison",
+      "condition": "Poisoned",
+      "conditionRounds": 2,
+      "note": "Propaga una nube venenosa persistente en área."
+    },
+    {
+      "id": "hab-llama-lunar",
+      "name": "Llama lunar",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "druida"
+        ]
+      },
+      "level": 5,
+      "cost": "action",
+      "resource": "short_rest",
+      "usesPerRest": 2,
+      "target": "enemy",
+      "resolution": "save",
+      "rangeFeet": 60,
+      "saveDc": 14,
+      "saveAbility": "constitution",
+      "damage": "3d8",
+      "damageType": "Radiant",
+      "note": "Un pilar de luz plateada cae del firmamento."
+    },
+    {
+      "id": "hab-sobrecarga-arcana",
+      "name": "Sobrecarga arcana",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "mago"
+        ]
+      },
+      "level": 3,
+      "cost": "action",
+      "resource": "short_rest",
+      "usesPerRest": 2,
+      "target": "enemy",
+      "resolution": "save",
+      "rangeFeet": 60,
+      "saveDc": 14,
+      "saveAbility": "dexterity",
+      "damage": "3d6",
+      "damageType": "Fire",
+      "note": "Condensa energía elemental moldeada contra el blanco."
+    },
+    {
+      "id": "hab-estallido-evocador",
+      "name": "Estallido evocador",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "mago"
+        ]
+      },
+      "level": 14,
+      "cost": "action",
+      "resource": "long_rest",
+      "usesPerRest": 1,
+      "target": "enemy",
+      "resolution": "save",
+      "rangeFeet": 90,
+      "area": {
+        "shape": "radius",
+        "size": 20
+      },
+      "saveDc": 18,
+      "saveAbility": "dexterity",
+      "damage": "8d6",
+      "damageType": "Fire",
+      "note": "Detonación arcana a máxima potencia sin dañar aliados."
+    },
+    {
+      "id": "hab-egida-arcana",
+      "name": "Égida arcana",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "mago"
+        ]
+      },
+      "level": 3,
+      "cost": "bonus",
+      "resource": "short_rest",
+      "usesPerRest": 2,
+      "target": "self",
+      "resolution": "auto",
+      "healing": "2d6+4",
+      "condition": "Escudado",
+      "conditionRounds": 2,
+      "note": "Erige una barrera rúnica que absorbe impactos."
+    },
+    {
+      "id": "hab-cosecha-sombria",
+      "name": "Cosecha sombría",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "mago"
+        ]
+      },
+      "level": 3,
+      "cost": "action",
+      "resource": "short_rest",
+      "usesPerRest": 2,
+      "target": "enemy",
+      "resolution": "save",
+      "rangeFeet": 40,
+      "saveDc": 14,
+      "saveAbility": "constitution",
+      "damage": "2d8",
+      "damageType": "Necrotic",
+      "note": "Drena vitalidad del enemigo para reforzar el espíritu."
+    },
+    {
+      "id": "hab-decreto-osario",
+      "name": "Decreto del osario",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "mago"
+        ]
+      },
+      "level": 14,
+      "cost": "action",
+      "resource": "long_rest",
+      "usesPerRest": 1,
+      "target": "enemy",
+      "resolution": "save",
+      "rangeFeet": 60,
+      "saveDc": 17,
+      "saveAbility": "constitution",
+      "damage": "7d6",
+      "damageType": "Necrotic",
+      "condition": "Frightened",
+      "conditionRounds": 2,
+      "note": "Un mandato frío de la tumba que desgarra la carne."
+    },
+    {
+      "id": "hab-recuperar-flujo",
+      "name": "Recuperar flujo",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "mago",
+          "erudito"
+        ]
+      },
+      "level": 2,
+      "cost": "bonus",
+      "resource": "long_rest",
+      "usesPerRest": 1,
+      "target": "self",
+      "resolution": "auto",
+      "pool": "recuperacion",
+      "poolCost": 1,
+      "condition": "Inspirado",
+      "conditionRounds": 1,
+      "note": "Ordena la mente para recuperar enfoque arcano."
+    },
+    {
+      "id": "hab-lanza-eter",
+      "name": "Lanza de éter",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "mago"
+        ]
+      },
+      "level": 7,
+      "cost": "action",
+      "resource": "short_rest",
+      "usesPerRest": 2,
+      "target": "enemy",
+      "resolution": "attack",
+      "rangeFeet": 90,
+      "damage": "4d6",
+      "damageType": "Force",
+      "note": "Un proyectil de fuerza pura que atraviesa escudos."
+    },
+    {
+      "id": "hab-cancion-acero",
+      "name": "Canción de acero",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "bardo"
+        ]
+      },
+      "level": 6,
+      "cost": "bonus",
+      "resource": "short_rest",
+      "usesPerRest": 2,
+      "target": "ally",
+      "resolution": "auto",
+      "pool": "inspiracion",
+      "poolCost": 1,
+      "rangeFeet": 60,
+      "healing": "2d6+2",
+      "condition": "Inspirado",
+      "conditionRounds": 2,
+      "note": "Un compás heroico que anima a golpear más fuerte."
+    },
+    {
+      "id": "hab-palabras-cortantes",
+      "name": "Palabras cortantes",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "bardo"
+        ]
+      },
+      "level": 3,
+      "cost": "bonus",
+      "resource": "short_rest",
+      "usesPerRest": 2,
+      "target": "enemy",
+      "resolution": "save",
+      "pool": "inspiracion",
+      "poolCost": 1,
+      "rangeFeet": 60,
+      "saveDc": 14,
+      "saveAbility": "wisdom",
+      "damage": "2d6",
+      "damageType": "Psychic",
+      "condition": "Sap",
+      "conditionRounds": 1,
+      "note": "Desarma la concentración rival con una burla exacta."
+    },
+    {
+      "id": "hab-hoja-psiquica",
+      "name": "Hoja psíquica",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "bardo"
+        ]
+      },
+      "level": 3,
+      "cost": "action",
+      "resource": "short_rest",
+      "usesPerRest": 2,
+      "target": "enemy",
+      "resolution": "attack",
+      "pool": "inspiracion",
+      "poolCost": 1,
+      "rangeFeet": 5,
+      "damage": "2d6",
+      "damageType": "Psychic",
+      "condition": "Frightened",
+      "conditionRounds": 1,
+      "note": "Satura la mente del blanco con terror silencioso."
+    },
+    {
+      "id": "hab-balada-descanso",
+      "name": "Balada de vigor",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "bardo"
+        ]
+      },
+      "level": 5,
+      "cost": "action",
+      "resource": "short_rest",
+      "usesPerRest": 1,
+      "target": "ally",
+      "resolution": "auto",
+      "rangeFeet": 60,
+      "healing": "2d8+3",
+      "note": "Una melodía cálida que devuelve el aliento al grupo."
+    },
+    {
+      "id": "hab-crescendo-trueno",
+      "name": "Crescendo atronador",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "bardo"
+        ]
+      },
+      "level": 9,
+      "cost": "action",
+      "resource": "short_rest",
+      "usesPerRest": 1,
+      "target": "enemy",
+      "resolution": "save",
+      "rangeFeet": 40,
+      "area": {
+        "shape": "cone",
+        "size": 20
+      },
+      "saveDc": 15,
+      "saveAbility": "constitution",
+      "damage": "3d8",
+      "damageType": "Thunder",
+      "condition": "Prone",
+      "conditionRounds": 1,
+      "note": "Una nota brutal que tumba a los enemigos al frente."
+    },
+    {
+      "id": "hab-sinfonia-final",
+      "name": "Sinfonía del valor",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "bardo"
+        ]
+      },
+      "level": 13,
+      "cost": "bonus",
+      "resource": "long_rest",
+      "usesPerRest": 1,
+      "target": "ally",
+      "resolution": "auto",
+      "rangeFeet": 60,
+      "healing": "3d8+5",
+      "condition": "Inspirado",
+      "conditionRounds": 3,
+      "note": "El clímax de la canción convierte al grupo en imparable."
+    },
+    {
+      "id": "hab-asesino-colosos",
+      "name": "Asesino de colosos",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "explorador"
+        ]
+      },
+      "level": 3,
+      "cost": "action",
+      "resource": "short_rest",
+      "usesPerRest": 2,
+      "target": "enemy",
+      "resolution": "attack",
+      "pool": "presa",
+      "poolCost": 1,
+      "rangeFeet": 120,
+      "damage": "2d8",
+      "damageType": "Piercing",
+      "note": "Disparo o golpe preciso dirigido a una presa herida."
+    },
+    {
+      "id": "hab-descarga-cazador",
+      "name": "Descarga del cazador",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "explorador"
+        ]
+      },
+      "level": 10,
+      "cost": "action",
+      "resource": "short_rest",
+      "usesPerRest": 2,
+      "target": "enemy",
+      "resolution": "save",
+      "rangeFeet": 90,
+      "area": {
+        "shape": "radius",
+        "size": 15
+      },
+      "saveDc": 15,
+      "saveAbility": "dexterity",
+      "damage": "3d8",
+      "damageType": "Piercing",
+      "note": "Una lluvia de proyectiles que barre a un grupo entero."
+    },
+    {
+      "id": "hab-emboscada-oscura",
+      "name": "Emboscada oscura",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "explorador"
+        ]
+      },
+      "level": 6,
+      "cost": "action",
+      "resource": "short_rest",
+      "usesPerRest": 2,
+      "target": "enemy",
+      "resolution": "attack",
+      "rangeFeet": 90,
+      "damage": "3d6",
+      "damageType": "Piercing",
+      "condition": "Blinded",
+      "conditionRounds": 1,
+      "note": "Golpe surgido de la penumbra antes de que reaccionen."
+    },
+    {
+      "id": "hab-ataque-bestia",
+      "name": "Orden a la bestia",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "explorador"
+        ]
+      },
+      "level": 3,
+      "cost": "bonus",
+      "resource": "short_rest",
+      "usesPerRest": 2,
+      "target": "enemy",
+      "resolution": "attack",
+      "rangeFeet": 30,
+      "damage": "2d6",
+      "damageType": "Slashing",
+      "condition": "Prone",
+      "conditionRounds": 1,
+      "note": "Tu compañero animal se abalanza a tu señal."
+    },
+    {
+      "id": "hab-flecha-espinosa",
+      "name": "Flecha espinosa",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "explorador"
+        ]
+      },
+      "level": 5,
+      "cost": "action",
+      "resource": "short_rest",
+      "usesPerRest": 2,
+      "target": "enemy",
+      "resolution": "save",
+      "rangeFeet": 120,
+      "saveDc": 14,
+      "saveAbility": "strength",
+      "damage": "2d6",
+      "damageType": "Piercing",
+      "condition": "Restrained",
+      "conditionRounds": 1,
+      "note": "Inmoviliza al objetivo con zarzas brotadas de la flecha."
+    },
+    {
+      "id": "hab-ojo-halcon",
+      "name": "Ojo de halcón",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "explorador"
+        ]
+      },
+      "level": 8,
+      "cost": "bonus",
+      "resource": "long_rest",
+      "usesPerRest": 1,
+      "target": "self",
+      "resolution": "auto",
+      "condition": "Inspirado",
+      "conditionRounds": 2,
+      "note": "Agudiza la vista para encadenar disparos letales."
+    },
+    {
+      "id": "hab-consagrar-hoja",
+      "name": "Consagrar hoja",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "paladin"
+        ]
+      },
+      "level": 3,
+      "cost": "bonus",
+      "resource": "short_rest",
+      "usesPerRest": 1,
+      "target": "self",
+      "resolution": "auto",
+      "pool": "canalizar",
+      "poolCost": 1,
+      "condition": "Inspirado",
+      "conditionRounds": 2,
+      "note": "El arma arde con luz sagrada para todo el combate."
+    },
+    {
+      "id": "hab-halo-solar-paladin",
+      "name": "Halo solar",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "paladin"
+        ]
+      },
+      "level": 14,
+      "cost": "action",
+      "resource": "long_rest",
+      "usesPerRest": 1,
+      "target": "self",
+      "resolution": "save",
+      "area": {
+        "shape": "radius",
+        "size": 20
+      },
+      "saveDc": 17,
+      "saveAbility": "constitution",
+      "damage": "5d8",
+      "damageType": "Radiant",
+      "condition": "Blinded",
+      "conditionRounds": 1,
+      "note": "Desata una supernova de luz sagrada a tu alrededor."
+    },
+    {
+      "id": "hab-voto-castigo",
+      "name": "Voto de castigo",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "paladin"
+        ]
+      },
+      "level": 3,
+      "cost": "bonus",
+      "resource": "short_rest",
+      "usesPerRest": 1,
+      "target": "enemy",
+      "resolution": "save",
+      "pool": "canalizar",
+      "poolCost": 1,
+      "rangeFeet": 30,
+      "saveDc": 14,
+      "saveAbility": "wisdom",
+      "condition": "Frightened",
+      "conditionRounds": 2,
+      "note": "Señala a un malhechor y sella su destino."
+    },
+    {
+      "id": "hab-aspecto-pavoroso",
+      "name": "Aspecto pavoroso",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "paladin"
+        ]
+      },
+      "level": 3,
+      "cost": "action",
+      "resource": "short_rest",
+      "usesPerRest": 1,
+      "target": "self",
+      "resolution": "save",
+      "pool": "canalizar",
+      "poolCost": 1,
+      "area": {
+        "shape": "radius",
+        "size": 20
+      },
+      "saveDc": 14,
+      "saveAbility": "wisdom",
+      "condition": "Frightened",
+      "conditionRounds": 2,
+      "note": "Proyecta una aura de terror que dispersa a los débiles."
+    },
+    {
+      "id": "hab-castigo-cegador",
+      "name": "Castigo cegador",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "paladin"
+        ]
+      },
+      "level": 7,
+      "cost": "action",
+      "resource": "long_rest",
+      "usesPerRest": 1,
+      "target": "enemy",
+      "resolution": "attack",
+      "rangeFeet": 5,
+      "damage": "3d8",
+      "damageType": "Radiant",
+      "condition": "Blinded",
+      "conditionRounds": 1,
+      "note": "Golpe radiante que ciega a quien ose mirarte."
+    },
+    {
+      "id": "hab-egida-fe",
+      "name": "Égida de la fe",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "paladin"
+        ]
+      },
+      "level": 9,
+      "cost": "bonus",
+      "resource": "long_rest",
+      "usesPerRest": 1,
+      "target": "ally",
+      "resolution": "auto",
+      "rangeFeet": 30,
+      "healing": "2d8+4",
+      "condition": "Escudado",
+      "conditionRounds": 2,
+      "note": "Protege a un aliado con un manto dorado."
+    },
+    {
+      "id": "hab-palma-derribo",
+      "name": "Palma de derribo",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "monje"
+        ]
+      },
+      "level": 3,
+      "cost": "action",
+      "resource": "short_rest",
+      "usesPerRest": 2,
+      "target": "enemy",
+      "resolution": "attack",
+      "pool": "ki",
+      "poolCost": 1,
+      "rangeFeet": 5,
+      "damage": "2d6",
+      "damageType": "Bludgeoning",
+      "condition": "Prone",
+      "conditionRounds": 1,
+      "note": "Golpe seco al centro de gravedad que manda al suelo."
+    },
+    {
+      "id": "hab-plenitud-ki",
+      "name": "Plenitud corporal",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "monje"
+        ]
+      },
+      "level": 6,
+      "cost": "action",
+      "resource": "long_rest",
+      "usesPerRest": 1,
+      "target": "self",
+      "resolution": "auto",
+      "pool": "ki",
+      "poolCost": 2,
+      "healing": "3d8+4",
+      "note": "Usa el flujo del ki para cerrar tus propias heridas."
+    },
+    {
+      "id": "hab-golpe-sombra-ki",
+      "name": "Golpe desde la sombra",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "monje"
+        ]
+      },
+      "level": 3,
+      "cost": "bonus",
+      "resource": "short_rest",
+      "usesPerRest": 2,
+      "target": "self",
+      "resolution": "auto",
+      "pool": "ki",
+      "poolCost": 1,
+      "condition": "Invisible",
+      "conditionRounds": 1,
+      "note": "Desaparece entre sombras hasta su siguiente ataque."
+    },
+    {
+      "id": "hab-puno-ignea",
+      "name": "Puño ígneo",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "monje"
+        ]
+      },
+      "level": 3,
+      "cost": "action",
+      "resource": "short_rest",
+      "usesPerRest": 2,
+      "target": "enemy",
+      "resolution": "attack",
+      "pool": "ki",
+      "poolCost": 1,
+      "rangeFeet": 15,
+      "damage": "2d8",
+      "damageType": "Fire",
+      "note": "Un golpe que estalla en llama controlada."
+    },
+    {
+      "id": "hab-ola-elemental-ki",
+      "name": "Ola elemental",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "monje"
+        ]
+      },
+      "level": 14,
+      "cost": "action",
+      "resource": "long_rest",
+      "usesPerRest": 1,
+      "target": "self",
+      "resolution": "save",
+      "pool": "ki",
+      "poolCost": 3,
+      "area": {
+        "shape": "radius",
+        "size": 20
+      },
+      "saveDc": 17,
+      "saveAbility": "dexterity",
+      "damage": "6d8",
+      "damageType": "Thunder",
+      "condition": "Prone",
+      "conditionRounds": 1,
+      "note": "Libera los cuatro elementos en una sacudida circular."
+    },
+    {
+      "id": "hab-golpe-aturdidor",
+      "name": "Golpe aturdidor",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "monje"
+        ]
+      },
+      "level": 5,
+      "cost": "action",
+      "resource": "short_rest",
+      "usesPerRest": 2,
+      "target": "enemy",
+      "resolution": "save",
+      "pool": "ki",
+      "poolCost": 1,
+      "rangeFeet": 5,
+      "saveDc": 14,
+      "saveAbility": "constitution",
+      "damage": "1d8",
+      "damageType": "Bludgeoning",
+      "condition": "Stunned",
+      "conditionRounds": 1,
+      "note": "Interrumpe el ki vital del rival y lo deja paralizado."
+    },
+    {
+      "id": "hab-llama-infernal",
+      "name": "Llama infernal",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "brujo"
+        ]
+      },
+      "level": 3,
+      "cost": "action",
+      "resource": "short_rest",
+      "usesPerRest": 2,
+      "target": "enemy",
+      "resolution": "save",
+      "pool": "pacto",
+      "poolCost": 1,
+      "rangeFeet": 60,
+      "saveDc": 14,
+      "saveAbility": "dexterity",
+      "damage": "3d6",
+      "damageType": "Fire",
+      "note": "Llamas del averno que queman la voluntad."
+    },
+    {
+      "id": "hab-abismo-pacto",
+      "name": "Arrojar al averno",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "brujo"
+        ]
+      },
+      "level": 14,
+      "cost": "action",
+      "resource": "long_rest",
+      "usesPerRest": 1,
+      "target": "enemy",
+      "resolution": "save",
+      "rangeFeet": 60,
+      "saveDc": 17,
+      "saveAbility": "wisdom",
+      "damage": "8d6",
+      "damageType": "Fire",
+      "condition": "Frightened",
+      "conditionRounds": 2,
+      "note": "Abre por un segundo las puertas del infierno bajo el blanco."
+    },
+    {
+      "id": "hab-maldicion-hex",
+      "name": "Maldición del filo hex",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "brujo"
+        ]
+      },
+      "level": 3,
+      "cost": "bonus",
+      "resource": "short_rest",
+      "usesPerRest": 1,
+      "target": "enemy",
+      "resolution": "save",
+      "pool": "pacto",
+      "poolCost": 1,
+      "rangeFeet": 30,
+      "saveDc": 14,
+      "saveAbility": "wisdom",
+      "damage": "1d8",
+      "damageType": "Necrotic",
+      "condition": "Sap",
+      "conditionRounds": 2,
+      "note": "Condena al blanco a sufrir golpes críticos con más facilidad."
+    },
+    {
+      "id": "hab-susurro-vacio",
+      "name": "Susurro del vacío",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "brujo"
+        ]
+      },
+      "level": 3,
+      "cost": "action",
+      "resource": "short_rest",
+      "usesPerRest": 2,
+      "target": "enemy",
+      "resolution": "save",
+      "pool": "pacto",
+      "poolCost": 1,
+      "rangeFeet": 60,
+      "saveDc": 14,
+      "saveAbility": "intelligence",
+      "damage": "2d8",
+      "damageType": "Psychic",
+      "condition": "Frightened",
+      "conditionRounds": 1,
+      "note": "Un eco estelar que quiebra la cordura."
+    },
+    {
+      "id": "hab-cadenas-sombra",
+      "name": "Cadenas de sombra",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "brujo"
+        ]
+      },
+      "level": 7,
+      "cost": "action",
+      "resource": "short_rest",
+      "usesPerRest": 1,
+      "target": "enemy",
+      "resolution": "save",
+      "rangeFeet": 60,
+      "saveDc": 15,
+      "saveAbility": "strength",
+      "damage": "3d6",
+      "damageType": "Necrotic",
+      "condition": "Restrained",
+      "conditionRounds": 2,
+      "note": "Zarcillos oscuros sujetan al objetivo en su sitio."
+    },
+    {
+      "id": "hab-aliento-draconico-hech",
+      "name": "Aliento dracónico",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "hechicero"
+        ]
+      },
+      "level": 6,
+      "cost": "action",
+      "resource": "short_rest",
+      "usesPerRest": 2,
+      "target": "enemy",
+      "resolution": "save",
+      "rangeFeet": 30,
+      "area": {
+        "shape": "cone",
+        "size": 20
+      },
+      "saveDc": 15,
+      "saveAbility": "dexterity",
+      "damage": "4d6",
+      "damageType": "Fire",
+      "note": "Desata la sangre antigua en un cono ardiente."
+    },
+    {
+      "id": "hab-oleada-caos",
+      "name": "Oleada de caos",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "hechicero"
+        ]
+      },
+      "level": 3,
+      "cost": "action",
+      "resource": "short_rest",
+      "usesPerRest": 2,
+      "target": "enemy",
+      "resolution": "attack",
+      "rangeFeet": 60,
+      "damage": "3d6",
+      "damageType": "Force",
+      "note": "Magia salvaje pura con impacto impredecible."
+    },
+    {
+      "id": "hab-descarga-penumbra",
+      "name": "Descarga de penumbra",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "hechicero"
+        ]
+      },
+      "level": 6,
+      "cost": "action",
+      "resource": "short_rest",
+      "usesPerRest": 2,
+      "target": "enemy",
+      "resolution": "save",
+      "rangeFeet": 60,
+      "saveDc": 15,
+      "saveAbility": "constitution",
+      "damage": "3d8",
+      "damageType": "Necrotic",
+      "condition": "Blinded",
+      "conditionRounds": 1,
+      "note": "Una lanza de oscuridad helada que apaga la vista."
+    },
+    {
+      "id": "hab-pulso-metamagia",
+      "name": "Pulso de energía",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "hechicero"
+        ]
+      },
+      "level": 10,
+      "cost": "action",
+      "resource": "long_rest",
+      "usesPerRest": 1,
+      "target": "enemy",
+      "resolution": "save",
+      "rangeFeet": 60,
+      "area": {
+        "shape": "radius",
+        "size": 15
+      },
+      "saveDc": 16,
+      "saveAbility": "dexterity",
+      "damage": "5d8",
+      "damageType": "Lightning",
+      "note": "Sobrecarga tu sangre mágica en una explosión eléctrica."
+    },
+    {
+      "id": "hab-muro-picas",
+      "name": "Muro de picas",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "soldado"
+        ]
+      },
+      "level": 3,
+      "cost": "action",
+      "resource": "short_rest",
+      "usesPerRest": 2,
+      "target": "enemy",
+      "resolution": "attack",
+      "pool": "superioridad",
+      "poolCost": 1,
+      "rangeFeet": 10,
+      "damage": "2d8",
+      "damageType": "Piercing",
+      "condition": "Slowed",
+      "conditionRounds": 1,
+      "note": "Frena en seco cualquier avance con la formación."
+    },
+    {
+      "id": "hab-golpe-brecha",
+      "name": "Golpe de brecha",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "soldado"
+        ]
+      },
+      "level": 3,
+      "cost": "action",
+      "resource": "short_rest",
+      "usesPerRest": 2,
+      "target": "enemy",
+      "resolution": "attack",
+      "pool": "superioridad",
+      "poolCost": 1,
+      "rangeFeet": 5,
+      "damage": "2d10",
+      "damageType": "Bludgeoning",
+      "condition": "Prone",
+      "conditionRounds": 1,
+      "note": "Impacto de asedio capaz de derribar puertas y guerreros."
+    },
+    {
+      "id": "hab-orden-formacion",
+      "name": "Orden de formación",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "soldado"
+        ]
+      },
+      "level": 7,
+      "cost": "bonus",
+      "resource": "short_rest",
+      "usesPerRest": 1,
+      "target": "ally",
+      "resolution": "auto",
+      "rangeFeet": 30,
+      "healing": "1d10+3",
+      "condition": "Escudado",
+      "conditionRounds": 2,
+      "note": "Cierra filas y refuerza la moral de tu compañero."
+    },
+    {
+      "id": "hab-analisis-debilidad",
+      "name": "Análisis de debilidad",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "erudito"
+        ]
+      },
+      "level": 6,
+      "cost": "bonus",
+      "resource": "short_rest",
+      "usesPerRest": 2,
+      "target": "enemy",
+      "resolution": "save",
+      "rangeFeet": 60,
+      "saveDc": 14,
+      "saveAbility": "intelligence",
+      "condition": "Sap",
+      "conditionRounds": 2,
+      "note": "Detecta el punto débil de la criatura y alerta al grupo."
+    },
+    {
+      "id": "hab-matraz-acido",
+      "name": "Matraz ácido",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "erudito"
+        ]
+      },
+      "level": 3,
+      "cost": "action",
+      "resource": "short_rest",
+      "usesPerRest": 2,
+      "target": "enemy",
+      "resolution": "save",
+      "rangeFeet": 30,
+      "saveDc": 13,
+      "saveAbility": "dexterity",
+      "damage": "2d6",
+      "damageType": "Acid",
+      "note": "Lanza un frasco alquímico que corroe armaduras."
+    },
+    {
+      "id": "hab-tonico-campo",
+      "name": "Tónico de campo",
+      "kind": "habilidad",
+      "weight": 8,
+      "when": {
+        "class": [
+          "erudito"
+        ]
+      },
+      "level": 6,
+      "cost": "bonus",
+      "resource": "short_rest",
+      "usesPerRest": 2,
+      "target": "ally",
+      "resolution": "auto",
+      "rangeFeet": 15,
+      "healing": "2d8+3",
+      "note": "Un preparado rápido que devuelve vigor al instante."
     }
   ]
 }

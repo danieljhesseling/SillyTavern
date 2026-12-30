@@ -117,7 +117,7 @@ export function countBy(rows, field) {
 export async function openCompendiumPanel({ compendium, errors = [], sample = null, Popup, POPUP_TYPE }) {
     // Los dibujos en pixel de las baterías que los tienen (armas, clases, bestiario…).
     await loadPixelManifest();
-    const root = $('<div class="cx-root"></div>');
+    const root = $('<div class="cx-root gs-panel"></div>');
 
     const loaded = DOMAINS.filter(domain => compendium?.has?.(domain));
     const total = loaded.reduce((sum, domain) => sum + compendium.count(domain), 0);

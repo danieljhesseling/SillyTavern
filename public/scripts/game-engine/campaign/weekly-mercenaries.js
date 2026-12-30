@@ -96,7 +96,7 @@ const SPECIES = [
     { name: 'Semiorco', masc: 'semiorco', fem: 'semiorca', culture: 'norte', weight: 1 },
     { name: 'Gnomo', masc: 'gnomo', fem: 'gnoma', culture: 'bosque', weight: 1 },
     { name: 'Tiflin', masc: 'tiflin', fem: 'tiflin', culture: 'arena', weight: 1 },
-    { name: 'Media elfa', masc: 'medio elfo', fem: 'media elfa', culture: 'bosque', weight: 1 },
+    { name: 'Medio elfo', masc: 'medio elfo', fem: 'media elfa', culture: 'bosque', weight: 1 },
 ];
 
 /** Nombres de relleno, por si falta la batería de nombres. */

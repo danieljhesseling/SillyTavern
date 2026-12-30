@@ -25,9 +25,10 @@ import { PLACE_TYPES } from '../campaign/director.js';
  * @returns {Promise<string>}
  */
 export async function openWorkshopMenu({ Popup, POPUP_TYPE }) {
-    const body = $('<div class="ww-root"></div>');
+    const body = $('<div class="ww-root gs-panel"></div>');
     body.append($('<h3></h3>').text('Taller del mundo'));
     const options = [
+        ['world', 'fa-globe', 'Configurar mundo (modo, regiones, cazador)'],
         ['preview', 'fa-map', 'Ver el mundo'],
         ['plot', 'fa-diagram-project', 'Editar el hilo'],
         ['director', 'fa-user-plus', 'Añadir alguien o un sitio'],
@@ -63,7 +64,7 @@ export async function openWorkshopMenu({ Popup, POPUP_TYPE }) {
  * @returns {Promise<void>}
  */
 export async function openWorldPreview({ lines, subjects, canIllustrate, onIllustrate, Popup, POPUP_TYPE }) {
-    const body = $('<div class="ww-root ww-preview"></div>');
+    const body = $('<div class="ww-root ww-preview gs-panel"></div>');
     body.append($('<h3></h3>').text('El mundo'));
     for (const line of lines) body.append($('<div class="ww-line"></div>').text(line));
     if (subjects.length > 0) {
@@ -96,7 +97,7 @@ export async function openWorldPreview({ lines, subjects, canIllustrate, onIllus
  */
 export async function openPlotEditor({ plot, onSave, Popup, POPUP_TYPE }) {
     let draft = JSON.parse(JSON.stringify(plot ?? { milestones: [] }));
-    const body = $('<div class="ww-root pe-root"></div>');
+    const body = $('<div class="ww-root pe-root gs-panel"></div>');
     const note = $('<div class="pe-note"></div>');
     const draw = () => {
         body.find('.pe-board').remove();

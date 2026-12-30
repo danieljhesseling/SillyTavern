@@ -15,6 +15,7 @@
  */
 
 import { describeReach } from '../world/map-layout.js';
+import { dangerLabel } from '../world/regions.js';
 import { NOTE_MAX } from '../campaign/text-map.js';
 import { firstArt, loadPixelManifest } from './pixel-art.js';
 
@@ -85,6 +86,7 @@ function openedBy(by) {
  * @property {string} [selected] El sitio que sale elegido al abrir; sin él, donde estáis.
  * @property {(place: string) => boolean} [canTravel] D-J62, el modo guiado: a qué sitios se puede viajar desde
  *   el mapa (los que pide la historia o el encargo). Sin él, a todos los vecinos.
+ * @property {() => void} [onOpenOverworld] SK1: botón opcional para abrir el Overworld paso a paso.
  */
 
 /**
@@ -93,7 +95,7 @@ function openedBy(by) {
  * @param {CampaignMapInput} input
  * @returns {HTMLElement}
  */
-export function buildCampaignMap({ model, title = 'El mapa', pack = '', night = false, onNote = () => {}, onTravel, selected = '', canTravel }) {
+export function buildCampaignMap({ model, title = 'El mapa', pack = '', night = false, onNote = () => {}, onTravel, selected = '', canTravel, onOpenOverworld }) {
     const root = el('div', 'cm-root');
     const head = el('div', 'cm-head');
     const heading = el('h3', 'cm-title');
@@ -101,25 +103,56 @@ export function buildCampaignMap({ model, title = 'El mapa', pack = '', night = 
     head.appendChild(heading);
     const hint = el('p', 'cm-hint', 'Pulsa un sitio para ver cómo se llega, sus caminos y tu nota.');
     head.appendChild(hint);
+    if (typeof onOpenOverworld === 'function') {
+        const owBtn = /** @type {HTMLButtonElement} */ (el('button', 'menu_button'));
+        owBtn.type = 'button';
+        owBtn.append(icon('fa-compass'), document.createTextNode(' Explorar Overworld'));
+        owBtn.addEventListener('click', () => onOpenOverworld());
+        head.appendChild(owBtn);
+    }
     root.appendChild(head);
 
     const body = el('div', 'cm-body');
     const board = el('div', 'cm-board');
     board.setAttribute('role', 'group');
     board.setAttribute('aria-label', 'Los sitios de la campaña');
+    const viewport = el('div', 'cm-viewport');
+    board.appendChild(viewport);
+    if (model.mapImage) {
+        board.classList.add('cm-board-image');
+        const bg = /** @type {HTMLImageElement} */ (el('img', 'cm-bg'));
+        bg.src = model.mapImage;
+        bg.alt = '';
+        bg.draggable = false;
+        bg.addEventListener('error', () => {
+            bg.remove();
+            board.classList.remove('cm-board-image');
+        });
+        viewport.appendChild(bg);
+    }
     const side = el('aside', 'cm-side');
     side.setAttribute('aria-live', 'polite');
     body.append(board, side);
     root.appendChild(body);
 
-    // --- Los caminos: una capa de líneas y, encima, sus días o su candado.
+    // --- Etiquetas de región (S1.1 / S1.4).
+    for (const reg of model.regionLabels ?? []) {
+        const tag = el('div', 'cm-region-label');
+        tag.style.left = `${reg.x}%`;
+        tag.style.top = `${reg.y}%`;
+        tag.appendChild(el('span', 'cm-region-name', reg.name));
+        if (reg.levels) tag.appendChild(el('span', 'cm-region-lvl', `Nv. ${reg.levels[0]}–${reg.levels[1]}`));
+        viewport.appendChild(tag);
+    }
+
+    // --- Los caminos: una capa de líneas y, encima, sus días/franjas o su candado.
     const svgNs = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(svgNs, 'svg');
     svg.setAttribute('class', 'cm-roads');
     svg.setAttribute('viewBox', '0 0 100 100');
     svg.setAttribute('preserveAspectRatio', 'none');
     svg.setAttribute('aria-hidden', 'true');
-    board.appendChild(svg);
+    viewport.appendChild(svg);
     const where = new Map(model.places.map(place => [place.name, place]));
     for (const road of model.roads) {
         const a = where.get(road.a);
@@ -145,9 +178,13 @@ export function buildCampaignMap({ model, title = 'El mapa', pack = '', night = 
             mark.classList.add(road.gate.open ? 'cm-gate-open' : 'cm-gate-shut');
         }
         if (road.closed) mark.appendChild(icon('fa-lock'));
-        mark.appendChild(el('span', 'cm-days', `${road.days} d`));
-        mark.title = road.closed ? `Cerrado: ${road.note}` : road.gate?.open ? openedBy(road.gate.by) : `${road.days} ${road.days === 1 ? 'día' : 'días'} de camino`;
-        board.appendChild(mark);
+        const roadLabel = road.franjas && road.franjas > 0 ? `${road.franjas} fr` : `${road.days} d`;
+        const roadTitle = road.franjas && road.franjas > 0
+            ? `${road.franjas} ${road.franjas === 1 ? 'franja' : 'franjas'} de camino`
+            : `${road.days} ${road.days === 1 ? 'día' : 'días'} de camino`;
+        mark.appendChild(el('span', 'cm-days', roadLabel));
+        mark.title = road.closed ? `Cerrado: ${road.note}` : road.gate?.open ? openedBy(road.gate.by) : roadTitle;
+        viewport.appendChild(mark);
     }
 
     // --- Los sitios.
@@ -188,11 +225,60 @@ export function buildCampaignMap({ model, title = 'El mapa', pack = '', night = 
         if (place.state === 'aqui') token.appendChild(el('span', 'cm-here', 'Aquí'));
         token.appendChild(el('span', 'cm-name', place.name));
         token.addEventListener('click', () => select(place.name));
-        board.appendChild(token);
+        viewport.appendChild(token);
         tokens.set(place.name, token);
     }
     // Una rosa de los vientos, de adorno.
     board.appendChild(icon('fa-compass', 'cm-compass'));
+
+    // --- Zoom y arrastre (ratón y táctil, S1.4).
+    let scale = 1;
+    let panX = 0;
+    let panY = 0;
+    /** @type {{x: number, y: number, ox: number, oy: number}|null} */
+    let drag = null;
+    const applyTransform = () => {
+        if (scale <= 1) {
+            panX = 0;
+            panY = 0;
+        } else {
+            const limit = (scale - 1) * 45;
+            panX = Math.max(-limit, Math.min(limit, panX));
+            panY = Math.max(-limit, Math.min(limit, panY));
+        }
+        viewport.style.transform = `translate(${panX}%, ${panY}%) scale(${scale})`;
+        board.classList.toggle('cm-zoomed', scale > 1);
+    };
+    const zoomBar = el('div', 'cm-zoom-bar');
+    const zoomBtn = (/** @type {string} */ label, /** @type {string} */ title, /** @type {() => void} */ onClick) => {
+        const b = /** @type {HTMLButtonElement} */ (el('button', 'cm-zoom-btn', label));
+        b.type = 'button';
+        b.title = title;
+        b.addEventListener('click', onClick);
+        return b;
+    };
+    zoomBar.append(
+        zoomBtn('+', 'Acercar', () => { scale = Math.min(2.6, Math.round((scale + 0.4) * 10) / 10); applyTransform(); }),
+        zoomBtn('−', 'Alejar', () => { scale = Math.max(1, Math.round((scale - 0.4) * 10) / 10); applyTransform(); }),
+        zoomBtn('1:1', 'Vista completa', () => { scale = 1; applyTransform(); }),
+    );
+    board.appendChild(zoomBar);
+    board.addEventListener('pointerdown', (event) => {
+        if (scale <= 1 || (/** @type {HTMLElement} */ (event.target))?.closest('button')) return;
+        drag = { x: event.clientX, y: event.clientY, ox: panX, oy: panY };
+        board.setPointerCapture?.(event.pointerId);
+    });
+    board.addEventListener('pointermove', (event) => {
+        if (!drag) return;
+        const rect = board.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        panX = drag.ox + ((event.clientX - drag.x) / rect.width) * 100;
+        panY = drag.oy + ((event.clientY - drag.y) / rect.height) * 100;
+        applyTransform();
+    });
+    const endDrag = () => { drag = null; };
+    board.addEventListener('pointerup', endDrag);
+    board.addEventListener('pointercancel', endDrag);
 
     // --- La leyenda.
     const legend = el('div', 'cm-legend');
@@ -229,6 +315,12 @@ export function buildCampaignMap({ model, title = 'El mapa', pack = '', night = 
         side.appendChild(el('h4', 'cm-side-name', place.name));
         const facts = [STATE_LABELS[place.state], PLACE_TYPE_LABELS[/** @type {keyof typeof PLACE_TYPE_LABELS} */ (place.type)]].filter(Boolean).join(' · ');
         side.appendChild(el('div', 'cm-side-state', facts));
+        if (place.region) {
+            const regParts = [place.region];
+            if (place.regionLevels) regParts.push(`nivel ${place.regionLevels[0]}–${place.regionLevels[1]}`);
+            if (place.regionDanger !== null && place.regionDanger !== undefined) regParts.push(dangerLabel(place.regionDanger));
+            side.appendChild(el('div', 'cm-side-region', regParts.join(' · ')));
+        }
         side.appendChild(el('p', `cm-side-reach cm-reach-${place.reach}`, describeReach(place)));
         side.appendChild(el('p', 'cm-side-desc', place.state === 'sin-visitar' ? 'Todavía no habéis estado aquí.' : place.description));
 
@@ -286,7 +378,10 @@ export function buildCampaignMap({ model, title = 'El mapa', pack = '', night = 
         if (onTravel && place.reach === 'near' && (!canTravel || canTravel(place.name))) {
             const go = /** @type {HTMLButtonElement} */ (el('button', 'menu_button cm-travel'));
             go.type = 'button';
-            go.append(icon('fa-person-hiking'), document.createTextNode(` Viajar aquí (${place.days} ${place.days === 1 ? 'día' : 'días'})`));
+            const costText = place.franjas && place.franjas > 0
+                ? `${place.franjas} ${place.franjas === 1 ? 'franja' : 'franjas'}`
+                : `${place.days} ${place.days === 1 ? 'día' : 'días'}`;
+            go.append(icon('fa-person-hiking'), document.createTextNode(` Viajar aquí (${costText})`));
             go.addEventListener('click', () => onTravel(place.name));
             side.appendChild(go);
         }
@@ -300,7 +395,7 @@ export function buildCampaignMap({ model, title = 'El mapa', pack = '', night = 
  * Abrir el mapa en su ventana. Se cierra con «Cerrar», con Escape o eligiendo viajar.
  *
  * @param {CampaignMapInput & {mount?: HTMLElement|null}} input
- * @returns {Promise<{travelTo: string}>} A dónde se eligió viajar, o vacío.
+ * @returns {Promise<{travelTo: string, openOverworld?: boolean}>} A dónde se eligió viajar, o vacío.
  */
 export async function openCampaignMap(input) {
     await loadPixelManifest().catch(() => null);
@@ -309,14 +404,18 @@ export async function openCampaignMap(input) {
     (input.mount ?? document.querySelector('.gs-root') ?? document.body).appendChild(dialog);
     return new Promise(resolve => {
         let done = false;
-        const finish = (/** @type {string} */ travelTo) => {
+        const finish = (/** @type {string} */ travelTo, openOverworld = false) => {
             if (done) return;
             done = true;
             if (dialog.open) dialog.close();
             dialog.remove();
-            resolve({ travelTo });
+            resolve(openOverworld ? { travelTo: '', openOverworld: true } : { travelTo });
         };
-        const map = buildCampaignMap({ ...input, onTravel: (place) => finish(place) });
+        const map = buildCampaignMap({
+            ...input,
+            onTravel: (place) => finish(place),
+            ...(input.onOpenOverworld ? { onOpenOverworld: () => finish('', true) } : {}),
+        });
         const close = /** @type {HTMLButtonElement} */ (el('button', 'menu_button cm-close'));
         close.type = 'button';
         close.setAttribute('aria-label', 'Cerrar el mapa');

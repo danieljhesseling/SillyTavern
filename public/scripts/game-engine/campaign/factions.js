@@ -65,13 +65,16 @@ export const STANDING = 5;
  */
 export const FACTION_WORLD = { on: false };
 
+import { modeAllowsFactions } from './world-mode.js';
+
 /**
- * Si las facciones tienen vida propia (D-J58).
+ * Si las facciones tienen vida propia (D-J58, o activadas por el modo de campaña).
  *
+ * @param {any} [mode]
  * @returns {boolean}
  */
-export function factionWorldOn() {
-    return FACTION_WORLD.on === true;
+export function factionWorldOn(mode) {
+    return FACTION_WORLD.on === true || modeAllowsFactions(mode);
 }
 
 /**
@@ -840,4 +843,48 @@ export function describeFaction(faction, names = {}) {
         + (clock.days > 0 ? ` · ${clock.days} días` : '')
         // El motivo va detras porque es lo que hace que te importe quien gana.
         + (read.note ? ` — ${read.note}` : '');
+}
+
+/** G3.1: máximo de relojes de facción visibles y activos a la vez para evitar ruido. */
+export const MAX_ACTIVE_CLOCKS = 3;
+
+/**
+ * G3.1: devuelve hasta `max` facciones con meta en marcha, priorizando las más avanzadas.
+ *
+ * @param {any[]} factions
+ * @param {number} [max]
+ * @returns {Array<{id: string, name: string, goalKind: string, target: string, at: number, of: number, pct: number, done: boolean}>}
+ */
+export function activeFactionClocks(factions, max = MAX_ACTIVE_CLOCKS) {
+    return readFactions(factions)
+        .filter(f => f.goal.kind && !f.goal.done)
+        .map(f => ({
+            id: f.id,
+            name: f.name,
+            goalKind: f.goal.kind,
+            target: f.goal.target,
+            at: f.goal.at,
+            of: f.goal.of,
+            pct: f.goal.of > 0 ? Math.round((f.goal.at / f.goal.of) * 100) : 0,
+            done: Boolean(f.goal.done),
+        }))
+        .sort((a, b) => b.pct - a.pct || a.name.localeCompare(b.name))
+        .slice(0, Math.max(0, Math.floor(Number(max) || MAX_ACTIVE_CLOCKS)));
+}
+
+/**
+ * G3.1: convierte un suceso de reloj en una noticia contada en voz directa por un personaje.
+ *
+ * @param {{kind?: string, note?: string, faction?: string}|null} event
+ * @param {string} [speaker]
+ * @returns {string}
+ */
+export function spokenFactionNews(event, speaker = 'Un vecino en la posada') {
+    const note = text(event?.note);
+    if (!note) return '';
+    const clean = note.replace(/\.$/, '');
+    const who = text(speaker) || 'Alguien en la taberna';
+    return event?.kind === 'cumple'
+        ? `${who} baja la voz: «¿Os habéis enterado? ${clean}.»`
+        : `${who} comenta de pasada: «Dicen por ahí que ${clean.charAt(0).toLocaleLowerCase('es')}${clean.slice(1)}.»`;
 }

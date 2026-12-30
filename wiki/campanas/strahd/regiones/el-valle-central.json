@@ -1,0 +1,964 @@
+{
+  "locations": [
+    {
+      "name": "El Nido de la Pluma",
+      "type": "ruins",
+      "hidden": true,
+      "region": "El Valle Central",
+      "biome": "bosque",
+      "description": "propio: Un campanario solo en mitad del bosque, lo único que queda de una aldea que ya no existe. Arriba anidan cientos de cuervos, y de vez en cuando se oye hablar a alguien.",
+      "sights": [
+        {
+          "verbo": "mirar",
+          "text": "propio: los cuervos del campanario",
+          "skill": "perception",
+          "found": "propio: No graznan cuando entras: te miran. Uno baja a la barandilla, como si esperara que dijeras algo."
+        },
+        {
+          "verbo": "examinar",
+          "text": "propio: la campana rajada",
+          "skill": "investigation",
+          "found": "propio: Por dentro tiene grabados nombres de familias de Vallaki y de Krezk, con una pluma al lado de cada uno."
+        }
+      ],
+      "routes": [
+        {
+          "to": "Ciudad de Vallaki",
+          "days": 1,
+          "kind": "sendero"
+        }
+      ],
+      "map": {
+        "x": 52,
+        "y": 28
+      }
+    },
+    {
+      "name": "Ciudad de Vallaki",
+      "sights": [
+        {
+          "verbo": "leer",
+          "text": "propio: el cartel de la fiesta de esta semana",
+          "skill": "investigation",
+          "found": "propio: El barón anuncia otra fiesta obligatoria. Abajo, en letra pequeña: «Quien no esté contento será castigado»."
+        },
+        {
+          "verbo": "mirar",
+          "text": "propio: el desván de la casa del barón",
+          "skill": "perception",
+          "found": "propio: De noche sale por la ventana una luz morada, y a veces pasa por delante una sombra con capa."
+        },
+        {
+          "verbo": "examinar",
+          "text": "propio: la puerta del taller del ataudero",
+          "skill": "investigation",
+          "found": "propio: Está cerrada por dentro, pero hay tierra fresca en el umbral. Alguien mete y saca cajas pesadas de noche."
+        }
+      ],
+      "biome": "urbano",
+      "services": [
+        "posada",
+        "tienda",
+        "templo",
+        "herreria",
+        "tablon"
+      ],
+      "places": [
+        {
+          "kind": "posada",
+          "name": "El Agua Azul",
+          "keeper": "urwin-martikov"
+        },
+        {
+          "kind": "tienda",
+          "name": "El almacén de Arasek",
+          "keeper": "gunther-arasek"
+        },
+        {
+          "kind": "herreria",
+          "keeper": "bogdan-rusu"
+        },
+        {
+          "kind": "templo",
+          "name": "La iglesia de San Andral",
+          "keeper": "lucian-petrovich"
+        },
+        {
+          "kind": "tablon",
+          "name": "El tablón de la plaza"
+        }
+      ],
+      "routes": [
+        {
+          "to": "Viejo Mascahuesos",
+          "days": 1,
+          "kind": "sendero"
+        },
+        {
+          "to": "Argynvostholt",
+          "days": 1,
+          "closedUntil": "panico-en-el-festival",
+          "kind": "sendero"
+        },
+        {
+          "to": "Bodega El Mago de los Vinos",
+          "days": 2,
+          "closedUntil": "panico-en-el-festival",
+          "kind": "camino"
+        }
+      ],
+      "map": {
+        "x": 48,
+        "y": 44
+      }
+    },
+    {
+      "name": "Viejo Mascahuesos",
+      "sights": [
+        {
+          "verbo": "examinar",
+          "text": "propio: la harina del molino",
+          "skill": "investigation",
+          "found": "propio: No es harina de trigo: es gris y tiene trocitos duros. Mejor no preguntar de qué está hecha."
+        },
+        {
+          "verbo": "mirar",
+          "text": "propio: las aspas del molino",
+          "skill": "perception",
+          "found": "propio: Giran aunque no sople el viento. En el piso de arriba llora un niño."
+        }
+      ],
+      "biome": "bosque",
+      "services": [],
+      "map": {
+        "x": 60,
+        "y": 66
+      }
+    },
+    {
+      "name": "Argynvostholt",
+      "sights": [
+        {
+          "verbo": "examinar",
+          "text": "propio: la estatua del dragón del patio",
+          "skill": "investigation",
+          "found": "propio: Es un dragón de plata con una grieta en el pecho. A sus pies hay flores secas que alguien dejó no hace mucho."
+        },
+        {
+          "verbo": "mirar",
+          "text": "propio: el faro de lo alto de la torre",
+          "skill": "perception",
+          "found": "propio: Está apagado, con la leña preparada y sin encender, como si esperara algo."
+        }
+      ],
+      "biome": "montaña",
+      "services": [],
+      "routes": [
+        {
+          "to": "Aldea de Krezk",
+          "days": 1,
+          "kind": "sendero"
+        },
+        {
+          "to": "Torre de Van Richten",
+          "days": 1,
+          "opensWith": [
+            {
+              "key": "La barca de Nikolai",
+              "label": "la barca de Nikolai"
+            }
+          ],
+          "gateNote": "propio: La torre está en un islote del lago, y solo se llega en barca",
+          "kind": "sendero"
+        }
+      ],
+      "map": {
+        "x": 42,
+        "y": 64
+      }
+    }
+  ],
+  "boards": [
+    {
+      "id": "taller_ataudero",
+      "name": "El taller del ataudero",
+      "locationName": "Ciudad de Vallaki",
+      "map": [
+        "################",
+        "#k..#.........c#",
+        "#...D..c.......#",
+        "#...#......c...#",
+        "######.........#",
+        "#.....cc.......#",
+        "#..T...........#",
+        "#.......c.....x#",
+        "################"
+      ],
+      "partyStart": [
+        {
+          "x": 1,
+          "y": 5
+        },
+        {
+          "x": 2,
+          "y": 5
+        },
+        {
+          "x": 1,
+          "y": 6
+        },
+        {
+          "x": 1,
+          "y": 7
+        }
+      ],
+      "enemies": [
+        {
+          "name": "Engendro hambriento",
+          "x": 12,
+          "y": 1,
+          "asleep": true
+        },
+        {
+          "name": "Engendro hambriento",
+          "x": 13,
+          "y": 6,
+          "asleep": true
+        }
+      ],
+      "avoid": [
+        {
+          "kind": "esconderse",
+          "text": "propio: Pasar de puntillas entre las cajas hasta el cuarto del fondo",
+          "dc": 13,
+          "success": {
+            "who": "{companero}",
+            "text": "propio: Nada se mueve dentro de las cajas. Ya tenemos los huesos del santo, envueltos en la manta. Vámonos."
+          }
+        },
+        {
+          "kind": "huir",
+          "text": "propio: Salir a la calle antes de que se abran las tapas",
+          "dc": 10
+        }
+      ]
+    },
+    {
+      "id": "molino_viejo_mascahuesos",
+      "map": [
+        "################",
+        "#####......#####",
+        "###...c..T...###",
+        "##............##",
+        "#...C......k...#",
+        "#.....~~.......#",
+        "#.....~~...C...#",
+        "#..............#",
+        "#..T.......c...#",
+        "##............##",
+        "###..........###",
+        "#####......#####",
+        "################"
+      ],
+      "partyStart": [
+        {
+          "x": 6,
+          "y": 10
+        },
+        {
+          "x": 7,
+          "y": 10
+        },
+        {
+          "x": 8,
+          "y": 10
+        },
+        {
+          "x": 9,
+          "y": 10
+        }
+      ],
+      "enemies": [
+        {
+          "name": "Saga Nocturna",
+          "x": 7,
+          "y": 2
+        },
+        {
+          "name": "Bruja Baroviana",
+          "x": 3,
+          "y": 4
+        }
+      ],
+      "avoid": [
+        {
+          "kind": "hablar",
+          "text": "propio: Hacerte pasar por cliente y pedirle una docena de pasteles",
+          "skill": "deception",
+          "dc": 16,
+          "success": {
+            "who": "Saga Nocturna",
+            "text": "propio: ¿Una docena? Ji, ji… Ahora mismo te los saco del horno. No toques nada.",
+            "effects": [
+              {
+                "fame": 1
+              }
+            ]
+          },
+          "failure": {
+            "who": "Saga Nocturna",
+            "text": "propio: Huelo el miedo debajo de esa sonrisa. Tú no vienes a comprar."
+          }
+        },
+        {
+          "kind": "huir",
+          "text": "propio: Bajar la escalera del molino antes de que cierre la puerta",
+          "dc": 12
+        }
+      ],
+      "parley": {
+        "leader": "Saga Nocturna",
+        "sobornar": {
+          "text": "propio: Ofrecerle oro a cambio de los niños",
+          "gold": 25,
+          "success": {
+            "who": "Saga Nocturna",
+            "text": "propio: Oro bonito… Llevaos a los críos. Ya encontraré otros."
+          },
+          "failure": {
+            "who": "Saga Nocturna",
+            "text": "propio: El oro no se come."
+          }
+        },
+        "convencer": {
+          "text": "propio: Decirle que el pueblo entero sabe ya lo de los pasteles y vendrá con antorchas",
+          "dc": 16,
+          "success": {
+            "who": "Saga Nocturna",
+            "text": "propio: ¿Con antorchas? Malditos aldeanos… Me llevo mi saco. Quedaos con los críos de la trampilla.",
+            "effects": [
+              {
+                "fame": 1
+              }
+            ]
+          },
+          "partial": {
+            "who": "Saga Nocturna",
+            "text": "propio: ¿Qué es ese ruido de fuera? Chist…"
+          },
+          "failure": {
+            "who": "Saga Nocturna",
+            "text": "propio: Que vengan. Haré más pasteles."
+          }
+        },
+        "engañar": {
+          "text": "propio: Hacerte pasar por cliente: pedirle una docena de pasteles y pagar después",
+          "dc": 16,
+          "success": {
+            "who": "Saga Nocturna",
+            "text": "propio: ¿Y pagas después? Ji… Bueno, ahora te los saco del horno."
+          },
+          "failure": {
+            "who": "Saga Nocturna",
+            "text": "propio: A mí no se me engaña dentro de mi casa."
+          }
+        },
+        "no": [
+          "entregarse"
+        ]
+      },
+      "traps": [
+        {
+          "name": "propio: Trampilla suelta",
+          "x": 8,
+          "y": 7,
+          "tell": "propio: Una trampilla sin cerrojo cruje bajo el polvo de harina.",
+          "damage": "2d6",
+          "condition": "prone",
+          "spotDC": 12,
+          "disarmDC": 11
+        }
+      ]
+    },
+    {
+      "id": "plaza_vallaki",
+      "map": [
+        "######################",
+        "#....T.........T.....#",
+        "#..CC....c..c....CC..#",
+        "#.........ww.........#",
+        "#...c.....ww.....c...#",
+        "#....................#",
+        "#..T....^^^^^^....T..#",
+        "#.......^^^^^^.......#",
+        "#..CC............CC..#",
+        "#....c..........c....#",
+        "#....................#",
+        "#..b..............b..#",
+        "######################"
+      ],
+      "partyStart": [
+        {
+          "x": 9,
+          "y": 8
+        },
+        {
+          "x": 10,
+          "y": 8
+        },
+        {
+          "x": 11,
+          "y": 8
+        },
+        {
+          "x": 12,
+          "y": 8
+        }
+      ],
+      "enemies": [
+        {
+          "name": "Lobo Terrible",
+          "x": 2,
+          "y": 1
+        },
+        {
+          "name": "Lobo gris",
+          "x": 19,
+          "y": 1
+        },
+        {
+          "name": "Lobo gris",
+          "x": 10,
+          "y": 11
+        }
+      ],
+      "avoid": [
+        {
+          "kind": "hablar",
+          "text": "propio: Prender la hoguera del festival y espantarlos con antorchas",
+          "skill": "intimidation",
+          "dc": 14,
+          "success": {
+            "who": "{companero}",
+            "text": "propio: ¡Huyen entre los puestos! El grande se queda solo… y se va con ellos. ¡Mira, la gente aplaude desde las ventanas!",
+            "effects": [
+              {
+                "fame": 1
+              }
+            ]
+          },
+          "failure": {
+            "who": "{companero}",
+            "text": "propio: ¡El grande no le teme al fuego! ¡Salta por encima de la hoguera!"
+          }
+        },
+        {
+          "kind": "esconderse",
+          "text": "propio: Meter a la gente en las casas y atrancar las puertas",
+          "dc": 12,
+          "success": {
+            "who": "{companero}",
+            "text": "propio: Rondan la plaza vacía… y con el amanecer se van. Todos a salvo dentro de las casas.",
+            "effects": [
+              "time"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "patio_argynvostholt",
+      "name": "Patio de Argynvostholt",
+      "locationName": "Argynvostholt",
+      "map": [
+        "##################",
+        "#k..##......##..g#",
+        "#.~..#..C...#..~.#",
+        "#....#......#....#",
+        "##L##......~.....#",
+        "#.c....^^^^....c.#",
+        "#......^^^^......#",
+        "#~..S........S..~#",
+        "#........~.......#",
+        "#g.c..........c..#",
+        "##################"
+      ],
+      "partyStart": [
+        {
+          "x": 7,
+          "y": 9
+        },
+        {
+          "x": 8,
+          "y": 9
+        },
+        {
+          "x": 9,
+          "y": 9
+        },
+        {
+          "x": 10,
+          "y": 9
+        }
+      ],
+      "enemies": [
+        {
+          "name": "Revenant",
+          "x": 9,
+          "y": 2
+        }
+      ],
+      "avoid": [
+        {
+          "kind": "hablar",
+          "text": "propio: Decirle al caballero que venís a acabar con el vampiro, como su orden",
+          "skill": "persuasion",
+          "dc": 14,
+          "success": {
+            "who": "Revenant",
+            "text": "propio: Entonces id. Y no volváis hasta que esté hecho.",
+            "effects": [
+              {
+                "standing": "La Orden del Dragón de Plata",
+                "amount": 1
+              }
+            ]
+          },
+          "failure": {
+            "who": "Revenant",
+            "text": "propio: Eso dijeron los últimos."
+          }
+        },
+        {
+          "kind": "huir",
+          "text": "propio: Salir del patio antes de que os alcance",
+          "dc": 12
+        }
+      ],
+      "parley": {
+        "leader": "Revenant",
+        "convencer": {
+          "text": "propio: Decirle al caballero que venís a acabar con el vampiro, como su orden",
+          "dc": 15,
+          "success": {
+            "who": "Revenant",
+            "text": "propio: Como mi orden… Entonces id. Y no volváis hasta que esté hecho.",
+            "effects": [
+              {
+                "standing": "La Orden del Dragón de Plata",
+                "amount": 1
+              }
+            ]
+          },
+          "partial": {
+            "who": "Revenant",
+            "text": "propio: …Habla. Te escucho."
+          },
+          "failure": {
+            "who": "Revenant",
+            "text": "propio: Eso dijeron los últimos."
+          }
+        },
+        "no": [
+          "entregarse",
+          "sobornar",
+          "engañar"
+        ]
+      },
+      "chests": [
+        {
+          "x": 1,
+          "y": 1,
+          "items": [
+            "Poción de curación mayor"
+          ]
+        }
+      ]
+    }
+  ],
+  "quests": [
+    {
+      "id": "q-enc-taller-ataudero",
+      "name": "El taller del ataudero",
+      "act": 2,
+      "boardId": "taller_ataudero",
+      "description": "propio: Arriba del taller hay cajas llenas de tierra, y dentro duerme lo que el conde mandó a Vallaki. Los huesos del santo están en el cuarto del fondo. Si se pasa sin hacer ruido, no se despiertan.",
+      "objectives": [
+        {
+          "type": "loot",
+          "label": "propio: Recuperar los huesos de San Andral",
+          "treasures": [
+            "Huesos de San Andral"
+          ]
+        },
+        {
+          "type": "reach_cell",
+          "label": "propio: Salir con los huesos por la puerta del callejón",
+          "cell": {
+            "x": 14,
+            "y": 7
+          }
+        },
+        {
+          "type": "unseen",
+          "label": "propio: Sin despertar a los que duermen en las cajas",
+          "optional": true
+        }
+      ]
+    },
+    {
+      "id": "q_argynvostholt",
+      "name": "El Caballero sin Descanso",
+      "act": 3,
+      "boardId": "patio_argynvostholt",
+      "description": "propio: En el patio de Argynvostholt vaga un caballero no-muerto de la Orden del Dragón de Plata. No distingue entre los siervos del vampiro y quien entra sin permiso.",
+      "objectives": [
+        {
+          "type": "eliminate",
+          "label": "Derrotar al Revenant",
+          "target": "Revenant"
+        }
+      ]
+    }
+  ],
+  "npcs": [
+    {
+      "id": "baron-vargas-vallakovich",
+      "name": "Barón Vargas Vallakovich",
+      "trade": "Burgomaestre de Vallaki",
+      "where": "Ciudad de Vallaki",
+      "wants": "Que todo el pueblo esté contento. Cree que así el conde no podrá tocar Vallaki.",
+      "knows": "Que dos criados de su casa han desaparecido esta semana.",
+      "secret": "Tiene encadenado en un armario a Udo, el zapatero, por decir que habría que echarle a los lobos.",
+      "voice": "Grita «¡Todo irá bien!» al final de cada frase. No aguanta que le lleven la contraria.",
+      "service": "",
+      "aspecto": "propio: Hombre de unos cincuenta, con el pelo negro engominado, un bigote negro enorme y rizado y una sonrisa forzada. Casaca azul marino de cuello alto con botones dorados, chaleco rojo y chorrera blanca."
+    },
+    {
+      "id": "izek-strazni",
+      "name": "Izek Strazni",
+      "trade": "propio: Jefe de la guardia del barón",
+      "where": "Ciudad de Vallaki",
+      "wants": "Encontrar a la chica que ve en sueños.",
+      "knows": "Todo lo que pasa en las calles: él es quien arresta a los que no están contentos.",
+      "secret": "Tiene un brazo de demonio que lanza fuego, y la chica de sus sueños es Ireena. Es su hermana y no lo sabe.",
+      "voice": "Pocas palabras y muy cerca de la cara. Huele a vino.",
+      "service": "",
+      "aspecto": "propio: Hombre de unos treinta y cinco, fornido, con el pelo negro rapado a los lados y barba de varios días. Abrigo largo negro sobre camisa morada; el brazo derecho es rojo, enorme y deforme, y le arde la mano."
+    },
+    {
+      "id": "fiona-wachter",
+      "name": "Lady Fiona Wachter",
+      "trade": "Noble de Vallaki",
+      "where": "Ciudad de Vallaki",
+      "wants": "Echar al barón y mandar ella en Vallaki.",
+      "knows": "Que su familia lleva siglos siendo leal al conde, y que el conde recuerda a quien le es leal.",
+      "secret": "Dirige un culto al diablo en el sótano y duerme cada noche junto al cadáver de su marido.",
+      "voice": "Educada y fría. Dice «prefiero servir al diablo que a un loco» como quien comenta el tiempo.",
+      "service": "",
+      "aspecto": "propio: Mujer de unos cincuenta y cinco, delgada y pálida, con el pelo gris recogido hacia atrás y la mirada fría. Vestido negro de cuello alto y rígido y un colgante rojo de tres puntas."
+    },
+    {
+      "id": "urwin-martikov",
+      "name": "Urwin Martikov",
+      "trade": "Posadero de El Agua Azul",
+      "where": "Ciudad de Vallaki",
+      "wants": "Que llegue de una vez el vino de la bodega, que ya va con retraso.",
+      "knows": "Quién duerme en su posada y qué cuenta cada uno cuando bebe.",
+      "secret": "Es un hombre cuervo de los Guardianes de la Pluma. Su padre es el dueño de la bodega y no se hablan.",
+      "voice": "Cálido y cansado. Se ofende si le dices que el vino es malo.",
+      "service": "posada",
+      "aspecto": "propio: Hombre de unos cuarenta y cinco, con el pelo negro largo y ondulado, barba negra espesa y cara cansada y amable. Camisa blanca, chaleco azul oscuro de punto y una correa de cuero cruzada."
+    },
+    {
+      "id": "lucian-petrovich",
+      "name": "Padre Lucian Petrovich",
+      "trade": "Cura de San Andral",
+      "where": "Ciudad de Vallaki",
+      "wants": "Recuperar los huesos del santo, que le robaron de debajo del altar hace unas noches.",
+      "knows": "Que solo se lo contó a un monaguillo, y que el monaguillo se lo contó a alguien.",
+      "secret": "Sospecha del sepulturero, Milivoj, pero le da miedo preguntarle.",
+      "voice": "Suave y preocupado. Siempre ofrece algo de comer.",
+      "service": "templo",
+      "aspecto": "propio: Hombre de unos treinta, delgado, con el pelo castaño revuelto y cara de preocupación. Túnica blanca con estola dorada y un sol pintado en el pecho; una hogaza de pan en la mano."
+    },
+    {
+      "id": "milivoj",
+      "name": "Milivoj",
+      "trade": "Sepulturero",
+      "where": "Ciudad de Vallaki",
+      "wants": "Dar de comer a sus hermanos pequeños.",
+      "knows": "Dónde están enterrados todos los del pueblo, y quién no está donde dice su lápida.",
+      "secret": "Robó los huesos del santo y se los vendió al ataudero.",
+      "voice": "Brusco. Siempre lleva la pala y la apoya en el suelo para hablar.",
+      "service": "",
+      "aspecto": "propio: Chico de unos veinte, flaco, con el pelo negro despeinado y tierra en la cara. Camisa gris remangada con tirantes; una pala al hombro."
+    },
+    {
+      "id": "henrik-van-der-voort",
+      "name": "Henrik van der Voort",
+      "trade": "Ataudero",
+      "where": "Ciudad de Vallaki",
+      "wants": "Que le dejen en paz. No abre la puerta a nadie.",
+      "knows": "Que un noble llamado Vasili von Holtz le prometió mucho trabajo a cambio de un favor.",
+      "secret": "En el piso de arriba de su taller duermen seis engendros vampíricos, dentro de cajas llenas de tierra.",
+      "voice": "Grita «¡Está cerrado!» desde detrás de la puerta. Si le pillan, suplica.",
+      "service": "",
+      "aspecto": "propio: Hombre de unos sesenta y cinco, calvo con pelo blanco a los lados, gafas y cara de susto. Camisa clara y mandil de cuero oscuro; un mazo de madera en la mano."
+    },
+    {
+      "id": "gadof-blinsky",
+      "name": "Gadof Blinsky",
+      "trade": "Juguetero",
+      "where": "Ciudad de Vallaki",
+      "wants": "Que alguien compre sus juguetes y se ría con ellos.",
+      "knows": "Que un gran juguetero hizo un hombre de engranajes que acabó en el castillo del conde.",
+      "secret": "Izek le obliga a fabricarle muñecas con la cara de una chica de pelo castaño, una al mes.",
+      "voice": "Acento cerrado. «¡Si no es divertido, no es Blinsky!»",
+      "service": "",
+      "aspecto": "propio: Hombre de unos cincuenta, gordo y risueño, con nariz roja de payaso y un bigote negro enorme. Sombrero granate de ala ancha con cinta amarilla y chaleco a rayas rojas y naranjas; un muñeco de madera en la mano."
+    },
+    {
+      "id": "victor-vallakovich",
+      "name": "Victor Vallakovich",
+      "trade": "Hijo del barón",
+      "where": "Ciudad de Vallaki",
+      "wants": "Irse de Barovia y dejar a sus padres atrás.",
+      "knows": "Magia sacada de un libro viejo de la biblioteca de su padre.",
+      "secret": "Probó su círculo para salir del valle con dos criados, y los dos acabaron hechos pedazos.",
+      "voice": "Rara y sin mirar a los ojos. Habla con sus muñecos.",
+      "service": "",
+      "aspecto": "propio: Chico de unos dieciséis, flaco y pálido, con el pelo negro revuelto y la mirada hacia otro lado. Bata morada con capucha sobre ropa negra; un muñeco de trapo en la mano."
+    },
+    {
+      "id": "szoldar-szoldarovich",
+      "name": "Szoldar Szoldarovich",
+      "trade": "Cazador de lobos",
+      "where": "Ciudad de Vallaki",
+      "wants": "Cobrar: por cinco de oro al día os guía por el bosque, de día.",
+      "knows": "Los caminos del valle y dónde caza cada manada.",
+      "secret": "Tiene una muesca en el arco por cada lobo muerto, y ya no le caben más.",
+      "voice": "Seco. Si no tiene nada que decir, no dice nada.",
+      "service": "",
+      "aspecto": "propio: Hombre de unos cuarenta y cinco, curtido y con barba negra. Capucha negra con orejas de lobo, pieles grises en los hombros y una correa de cuero cruzada con hebilla redonda; flechas a la espalda."
+    },
+    {
+      "id": "gunther-arasek",
+      "name": "Gunther Arasek",
+      "trade": "Dueño del almacén",
+      "where": "Ciudad de Vallaki",
+      "wants": "Que nadie le pregunte por el carro de feria que guarda en su corral.",
+      "knows": "Que el dueño del carro le da de comer a lo que hay dentro dos veces al día, por un agujero del techo.",
+      "secret": "Le pagaron bien por no decir nada.",
+      "voice": "Rápido y nervioso, de tendero. Cambia de tema en cuanto puede.",
+      "service": "tienda",
+      "aspecto": "propio: Hombre de unos treinta, con el pelo naranja de punta y una sonrisa nerviosa. Camisa gris remangada, chaleco de cuero marrón con llaves colgadas y cinturón de hebilla grande; las manos en la cintura."
+    },
+    {
+      "id": "bogdan-rusu",
+      "name": "Bogdan Rusu",
+      "trade": "propio: Herrero de Vallaki",
+      "where": "Ciudad de Vallaki",
+      "wants": "propio: Que el barón deje de encargarle picas para sus fiestas y le deje forjar rejas para las ventanas.",
+      "knows": "propio: Quién le ha encargado estacas con punta de hierro este mes, aunque le pagaron para que no lo contara.",
+      "secret": "propio: Guarda un juego de herraduras de plata que nadie le ha pagado, por si algún día hacen falta contra lo que anda de noche.",
+      "voice": "propio: Habla poco y mira las manos de la gente, no la cara.",
+      "service": "herreria",
+      "aspecto": "propio: Hombre de unos cuarenta y cinco, corpulento, con el pelo negro peinado hacia atrás, barba negra con canas y el ceño fruncido. Camisa negra remangada y mandil de cuero marrón."
+    },
+    {
+      "id": "morgantha",
+      "name": "Morgantha",
+      "trade": "Vieja de los pasteles",
+      "where": "Viejo Mascahuesos",
+      "wants": "Vender sus pasteles de los sueños: un oro cada uno, o lo que tengas.",
+      "knows": "Que el conde manda en el tiempo y que los vistani son sus espías.",
+      "secret": "Es una saga nocturna, y con sus hijas hace los pasteles con huesos de niños molidos.",
+      "voice": "Dulce de abuela. Llama a todo el mundo «cielito».",
+      "service": "",
+      "aspecto": "propio: Anciana de unos setenta, regordeta, con el pelo blanco en un moño alto, mejillas sonrosadas y ojos amarillos. Capa marrón con capucha; una cesta de pasteles dorados en los brazos."
+    },
+    {
+      "id": "vladimir-horngaard",
+      "name": "Vladimir Horngaard",
+      "trade": "Jefe de la Orden del Dragón de Plata",
+      "where": "Argynvostholt",
+      "wants": "Que el conde sufra para siempre. No quiere que muera: muerto, descansaría.",
+      "knows": "Que el cráneo del dragón Argynvost está en el castillo del conde, como un trofeo.",
+      "secret": "Amaba a Sir Godfrey, y el odio le ha hecho olvidarlo.",
+      "voice": "Frío y lento, desde su trono. No se levanta.",
+      "service": "",
+      "aspecto": "propio: Hombre sin edad, de piel gris verdosa de muerto, con el pelo blanco largo y liso y los ojos azules brillantes. Armadura gris de cuello alto y capa de pieles negras."
+    },
+    {
+      "id": "godfrey-gwilym",
+      "name": "Sir Godfrey Gwilym",
+      "trade": "Caballero de la Orden",
+      "where": "Argynvostholt",
+      "wants": "Devolver el honor a la Orden antes de que no quede nada de ella.",
+      "knows": "Toda la historia de la Orden y de su fundador, el dragón que vivía disfrazado de noble.",
+      "secret": "Si alguien le convence de que la Orden puede recuperar su honor, se irá con él a pelear contra el conde.",
+      "voice": "Voz rasposa de muerto. Muy educado.",
+      "service": "",
+      "aspecto": "propio: Caballero muerto, de piel gris plateada, calvo, con la cara hundida y los ojos pálidos. Armadura de placas plateada con sobreveste azul y un dragón dorado bordado; un yelmo bajo el brazo."
+    },
+    {
+      "id": "dragomir-nido",
+      "name": "Dragomir",
+      "trade": "propio: Guardián del nido de los cuervos",
+      "where": "El Nido de la Pluma",
+      "wants": "propio: Que alguien lleve noticias del castillo a la bodega sin que le sigan los murciélagos.",
+      "knows": "propio: Qué caminos vigilan los murciélagos del conde y a qué horas.",
+      "secret": "propio: La primera gema de la bodega la perdió él: se la cambió a la vieja del molino por un pastel que le hizo soñar con su mujer muerta.",
+      "voice": "propio: Habla poco y con la cabeza ladeada, como un pájaro.",
+      "service": "",
+      "aspecto": "propio: Hombre de unos sesenta, con el pelo gris corto y barba gris corta. Capa negra larga y ropa oscura; un cuervo negro posado en el hombro."
+    }
+  ],
+  "contracts": [
+    {
+      "id": "e-el-taller-del-ataudero",
+      "title": "El taller del ataudero",
+      "verb": "recuperar",
+      "chain": {
+        "id": "c-san-andral",
+        "part": 2,
+        "of": 2
+      },
+      "patron": "Padre Lucian Petrovich",
+      "faction": {
+        "id": "la-corte-de-strahd",
+        "against": true
+      },
+      "where": "Ciudad de Vallaki",
+      "act": 2,
+      "noFight": false,
+      "reward": 30,
+      "rewardText": "30 de oro y agua bendita de la iglesia",
+      "twist": "En el piso de arriba hay cajas llenas de tierra. No están vacías.",
+      "boardId": "taller_ataudero"
+    }
+  ],
+  "rumors": [
+    {
+      "id": "r-los-festivales",
+      "by": "Urwin Martikov",
+      "where": "Ciudad de Vallaki",
+      "text": "El barón hace una fiesta cada semana. Dice que si todos estamos contentos, el conde no puede tocarnos. Nadie está contento.",
+      "truth": "si",
+      "leadsTo": ""
+    },
+    {
+      "id": "r-luces-moradas",
+      "by": "Gunther Arasek",
+      "where": "Ciudad de Vallaki",
+      "text": "De noche salen luces moradas por la ventana del desván del barón.",
+      "truth": "si",
+      "leadsTo": ""
+    },
+    {
+      "id": "r-la-senora-wachter",
+      "by": "Urwin Martikov",
+      "where": "Ciudad de Vallaki",
+      "text": "La señora Wachter dice en voz alta que prefiere servir al diablo que a un loco. Y el barón no le dice nada.",
+      "truth": "si",
+      "leadsTo": ""
+    },
+    {
+      "id": "r-el-forastero-del-carro",
+      "by": "Urwin Martikov",
+      "where": "Ciudad de Vallaki",
+      "text": "En mi posada duerme un forastero de orejas picudas que llegó en un carro de feria. Cuenta historias que no se cree nadie.",
+      "truth": "medias",
+      "leadsTo": ""
+    },
+    {
+      "id": "r-las-munecas-de-izek",
+      "by": "Gadof Blinsky",
+      "where": "Ciudad de Vallaki",
+      "text": "Izek me hace fabricarle muñecas, siempre con la misma cara: una chica de pelo castaño. Dice que la sueña.",
+      "truth": "si",
+      "leadsTo": ""
+    },
+    {
+      "id": "r-la-mansion-del-dragon",
+      "by": "Szoldar Szoldarovich",
+      "where": "Ciudad de Vallaki",
+      "text": "Al oeste hay una mansión en ruinas donde murió un dragón. De noche se ven caballeros con armadura por el patio.",
+      "truth": "si",
+      "leadsTo": "Argynvostholt"
+    },
+    {
+      "id": "r-el-pueblo-ahogado",
+      "by": "Szoldar Szoldarovich",
+      "where": "Ciudad de Vallaki",
+      "text": "Al sur, junto al río, hay un pueblo que se ahogó hace años. Allí vive una vieja que no es una vieja.",
+      "truth": "si",
+      "leadsTo": "Ruinas de Berez"
+    },
+    {
+      "id": "r-la-torre-del-lago",
+      "by": "Gunther Arasek",
+      "where": "Ciudad de Vallaki",
+      "text": "En el lago Baratok hay una torre con un camino de tierra hasta la orilla. El forastero del carro iba y venía de allí.",
+      "truth": "si",
+      "leadsTo": "Torre de Van Richten"
+    },
+    {
+      "id": "r-los-huesos-del-santo",
+      "by": "Padre Lucian Petrovich",
+      "where": "Ciudad de Vallaki",
+      "text": "Mientras los huesos de San Andral estén bajo el altar, ningún vampiro puede entrar en esta iglesia.",
+      "truth": "medias",
+      "leadsTo": ""
+    },
+    {
+      "id": "r-el-ataudero",
+      "by": "Gunther Arasek",
+      "where": "Ciudad de Vallaki",
+      "text": "El ataudero lleva semanas sin abrir, pero de noche se oyen martillos. ¿Quién compra tanto ataúd?",
+      "truth": "si",
+      "leadsTo": ""
+    },
+    {
+      "id": "r-sin-vistani",
+      "by": "cualquiera",
+      "where": "Ciudad de Vallaki",
+      "text": "A los vistani no se les deja entrar en Vallaki. Tienen su campamento fuera, en el bosque.",
+      "truth": "si",
+      "leadsTo": ""
+    },
+    {
+      "id": "r-los-pasteles",
+      "by": "Morgantha",
+      "where": "Viejo Mascahuesos",
+      "text": "Mis pasteles te hacen soñar con sitios bonitos, lejos de aquí. Un oro cada uno. Y si no tienes oro, algo tendrás en casa.",
+      "truth": "si",
+      "leadsTo": ""
+    },
+    {
+      "id": "r-el-craneo-del-dragon",
+      "by": "Sir Godfrey Gwilym",
+      "where": "Argynvostholt",
+      "text": "El cráneo de Argynvost cuelga en el castillo del conde como un trofeo. Mientras no vuelva a su tumba, ninguno de nosotros descansará.",
+      "truth": "si",
+      "leadsTo": "Castillo Ravenloft"
+    },
+    {
+      "id": "r-el-conde-sufre",
+      "by": "Vladimir Horngaard",
+      "where": "Argynvostholt",
+      "text": "El conde ya murió una vez. Si lo matáis, le hacéis un favor: aquí sufre, y quiero que siga sufriendo.",
+      "truth": "medias",
+      "leadsTo": ""
+    },
+    {
+      "id": "r-el-viento-del-norte",
+      "by": "Dragomir",
+      "where": "El Nido de la Pluma",
+      "text": "propio: Los murciélagos del conde no vuelan con viento del norte. Si tenéis que cruzar el valle de noche, que sea con viento del norte.",
+      "truth": "si",
+      "leadsTo": ""
+    }
+  ]
+}

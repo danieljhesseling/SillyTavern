@@ -273,6 +273,24 @@ function workshopTile(onClick) {
         .on('click', onClick);
 }
 
+/**
+ * G4: la tarjeta para generar un mundo abierto nuevo dentro del propio modo de un jugador
+ * (tablón del gremio, 100 % sin IA).
+ *
+ * @param {() => void} onClick
+ * @returns {JQuery}
+ */
+function openWorldTile(onClick) {
+    return $('<button type="button" class="vt-card vt-new hb-card hb-open-world"></button>')
+        .attr('data-campaign-open-world', 'true')
+        .attr('aria-label', 'Mundo abierto nuevo: genera un mundo sandbox completo sin IA (regiones, facciones, cazador, supervivencia y romances) y lo añade a este tablón para jugarlo con tu grupo.')
+        .append(div('vt-face').append('<i class="fa-solid fa-compass"></i>'))
+        .append(div('vt-name').text('Mundo abierto nuevo'))
+        .append(div('vt-about').text('Genera un mundo abierto o semiabierto con regiones, facciones, cazador, mazmorras y romances. Entra en este tablón para jugarlo con tu grupo, sin IA.'))
+        .append(div('vt-go').append('<i class="fa-solid fa-compass"></i>').append($('<span></span>').text('Generar mundo')))
+        .on('click', onClick);
+}
+
 /** J5.6: cuántas cosas se enseñan de cada parte del informe; las demás, contadas. */
 const CHECK_SHOWN = 12;
 
@@ -592,6 +610,31 @@ export async function openHubBoard({ Popup, POPUP_TYPE, cards, heroes = [], onIm
         });
     }));
 
+    // G4: generar un mundo abierto nuevo y añadirlo directamente a este tablón (100 % sin IA).
+    grid.append(openWorldTile(async () => {
+        const [{ openOpenWorldCreator }, { generateOpenWorld }, { getCompendium }] = await Promise.all([
+            import('./open-world-creator.js'),
+            import('../world-builder/open-world-generator.js'),
+            import('../compendio/browser.js'),
+        ]);
+        const choice = await openOpenWorldCreator({
+            Popup,
+            POPUP_TYPE,
+            existingWorldNames: cards.map(c => c.name),
+        });
+        if (!choice) return;
+        const { compendium } = await getCompendium().catch(() => ({ compendium: null }));
+        const { pack, summary } = generateOpenWorld({
+            name: choice.name,
+            archetype: choice.archetype,
+            size: choice.size,
+            seed: choice.seed,
+            hero: choice.heroBackground ? { name: 'Viajero', background: choice.heroBackground } : null,
+            compendium,
+        });
+        await add(() => onImport(JSON.stringify(pack)), `«${summary.name}»`);
+    }));
+
     // D-J35: pegar el texto, para quien lo tiene copiado del chat de su Gem.
     const pasteText = $('<textarea class="text_pole hb-paste-text" rows="7"></textarea>')
         .attr('placeholder', 'Pega aquí la campaña tal cual te la da tu Gem: el JSON entero, desde la primera llave hasta la última.');
@@ -638,7 +681,7 @@ export async function openHubBoard({ Popup, POPUP_TYPE, cards, heroes = [], onIm
  * @param {any} input.POPUP_TYPE
  * @param {ReturnType<typeof import('../campaign/hub.js').hireOffers>} input.offers
  * @param {number} input.purse Lo que lleva el grupo.
- * @returns {Promise<{action: 'hire'|'fire', name: string}|null>}
+ * @returns {Promise<{action: 'hire'|'fire'|'custom', name: string}|null>}
  */
 export async function openHirePanel({ Popup, POPUP_TYPE, offers, purse }) {
     await loadPixelManifest();
@@ -689,13 +732,11 @@ export async function openHirePanel({ Popup, POPUP_TYPE, offers, purse }) {
         tile.append(div('vt-what').text(weekly
             ? `${recruitLine(/** @type {any} */ (offer))} · Fuerza ${offer.strength} · Destreza ${offer.dexterity}`
             : `${offer.className} · Fuerza ${offer.strength} · Destreza ${offer.dexterity}`));
-        // E8.4: el de paso se presenta él, con su rasgo.
-        if (weekly) {
-            const said = /** @type {any} */ (offer);
-            if (String(said.pitch ?? '').trim()) tile.append(div('hb-pitch').text(`«${String(said.pitch).trim()}»`));
-            if (String(said.trait?.label ?? '').trim()) {
-                tile.append(div('hb-trait').append('<i class="fa-solid fa-fw fa-feather"></i>').append($('<span></span>').text(`Rasgo: ${String(said.trait.label).trim()}`)));
-            }
+        // Presentación del candidato (fijo o de paso).
+        const said = /** @type {any} */ (offer);
+        if (String(said.pitch ?? '').trim()) tile.append(div('hb-pitch').text(`«${String(said.pitch).trim()}»`));
+        if (weekly && String(said.trait?.label ?? '').trim()) {
+            tile.append(div('hb-trait').append('<i class="fa-solid fa-fw fa-feather"></i>').append($('<span></span>').text(`Rasgo: ${String(said.trait.label).trim()}`)));
         }
         // E8.6: un veterano, con su apodo.
         const nick = String(/** @type {any} */ (offer).nickname ?? '').trim();

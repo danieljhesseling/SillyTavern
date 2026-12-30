@@ -1,0 +1,580 @@
+{
+  "locations": [
+    {
+      "name": "Bodega El Mago de los Vinos",
+      "sights": [
+        {
+          "verbo": "examinar",
+          "text": "propio: las cepas del viñedo",
+          "skill": "survival",
+          "found": "propio: Las viñas están enfermas: hojas negras y uvas secas. La tierra ya no da como antes."
+        },
+        {
+          "verbo": "mirar",
+          "text": "propio: los cuervos del tejado",
+          "skill": "perception",
+          "found": "propio: Hay muchos más de lo normal y no quitan ojo del camino. Cuando alguien se acerca, uno sale volando hacia Vallaki."
+        }
+      ],
+      "biome": "rural",
+      "services": [
+        "tienda"
+      ],
+      "routes": [
+        {
+          "to": "Aldea de Krezk",
+          "days": 1,
+          "kind": "camino"
+        }
+      ],
+      "map": {
+        "x": 24,
+        "y": 62
+      }
+    },
+    {
+      "name": "Aldea de Krezk",
+      "sights": [
+        {
+          "verbo": "mirar",
+          "text": "propio: la abadía desde la muralla",
+          "skill": "perception",
+          "found": "propio: Arriba, en la abadía, alguien grita y otro se ríe. La campana suena sin que sea hora de nada."
+        },
+        {
+          "verbo": "examinar",
+          "text": "propio: el estanque del santuario",
+          "skill": "investigation",
+          "found": "propio: El agua no se hiela aunque haga un frío que parte las piedras. Está tibia, como en una mañana de verano."
+        }
+      ],
+      "biome": "montaña",
+      "services": [
+        "posada",
+        "templo",
+        "tablon"
+      ],
+      "places": [
+        {
+          "kind": "posada",
+          "name": "La casa del burgomaestre",
+          "keeper": "dmitri-krezkov"
+        },
+        {
+          "kind": "templo",
+          "name": "La abadía de Santa Markovia",
+          "keeper": "el-abad"
+        },
+        {
+          "kind": "tablon",
+          "name": "propio: El tablón de la puerta de Krezk"
+        }
+      ],
+      "routes": [
+        {
+          "to": "Torre de Van Richten",
+          "days": 1,
+          "opensWith": [
+            {
+              "key": "La barca de Nikolai",
+              "label": "la barca de Nikolai"
+            },
+            {
+              "fame": 2,
+              "at": "Aldea de Krezk"
+            }
+          ],
+          "gateNote": "propio: La torre está en un islote del lago, y solo se llega en barca",
+          "kind": "sendero"
+        }
+      ],
+      "map": {
+        "x": 18,
+        "y": 40
+      }
+    }
+  ],
+  "boards": [
+    {
+      "id": "camino_vino",
+      "name": "El camino de la bodega",
+      "locationName": "Bodega El Mago de los Vinos",
+      "map": [
+        "######################",
+        "#bbbb.bbb..bbbb.bbbbb#",
+        "#b.....b......b....bb#",
+        "#.....~~...c.........#",
+        "#....................#",
+        "#.........c....~~....#",
+        "#b....bb......b.....b#",
+        "#bbbbb.bbbb.bbbbb.bbb#",
+        "######################"
+      ],
+      "partyStart": [
+        {
+          "x": 1,
+          "y": 3
+        },
+        {
+          "x": 1,
+          "y": 4
+        },
+        {
+          "x": 2,
+          "y": 4
+        },
+        {
+          "x": 1,
+          "y": 5
+        }
+      ],
+      "enemies": [
+        {
+          "name": "Lobo gris",
+          "x": 9,
+          "y": 2
+        },
+        {
+          "name": "Lobo gris",
+          "x": 12,
+          "y": 6
+        },
+        {
+          "name": "Plaga de agujas",
+          "x": 16,
+          "y": 2
+        },
+        {
+          "name": "Plaga de agujas",
+          "x": 18,
+          "y": 5
+        }
+      ],
+      "avoid": [
+        {
+          "kind": "esconderse",
+          "text": "propio: Tapar a los caballos con mantas y cruzar despacio, contra el viento",
+          "dc": 13,
+          "success": {
+            "who": "{companero}",
+            "text": "propio: Husmean hacia otro lado. El carro ya está al otro lado del camino, sin un rasguño."
+          }
+        },
+        {
+          "kind": "hablar",
+          "text": "propio: Tirarles la carne del carro lejos del camino",
+          "skill": "survival",
+          "dc": 13,
+          "success": {
+            "who": "{companero}",
+            "text": "propio: ¡Van a por la carne! Y las figuras de ramas se quedan quietas, sin nadie a quien seguir."
+          },
+          "failure": {
+            "who": "{companero}",
+            "text": "propio: ¡Prefieren los caballos!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "vinedo_bodega",
+      "name": "Viñedo de la Bodega",
+      "locationName": "Bodega El Mago de los Vinos",
+      "map": [
+        "####################",
+        "#..........#TT..T..#",
+        "#.bbbbbbb..#.......#",
+        "#..........D...k...#",
+        "#.bbbbbbb..#.......#",
+        "#..........#########",
+        "#.bbbbbbb..........#",
+        "#..................#",
+        "#.bbbbbbb....c.....#",
+        "#............T.....#",
+        "#.bbbbbbb..........#",
+        "####################"
+      ],
+      "partyStart": [
+        {
+          "x": 15,
+          "y": 8
+        },
+        {
+          "x": 16,
+          "y": 8
+        },
+        {
+          "x": 15,
+          "y": 9
+        },
+        {
+          "x": 16,
+          "y": 9
+        }
+      ],
+      "enemies": [
+        {
+          "name": "Bruja Baroviana",
+          "x": 2,
+          "y": 1
+        },
+        {
+          "name": "Lobo gris",
+          "x": 5,
+          "y": 3
+        },
+        {
+          "name": "Lobo gris",
+          "x": 9,
+          "y": 7
+        },
+        {
+          "name": "Lobo gris",
+          "x": 4,
+          "y": 9
+        }
+      ],
+      "avoid": [
+        {
+          "kind": "hablar",
+          "text": "propio: Plantarle cara a la bruja: sin ella, los lobos no se quedan",
+          "skill": "intimidation",
+          "dc": 14,
+          "success": {
+            "who": "Bruja Baroviana",
+            "text": "propio: Maldito seas… Me voy. ¡Lobos, conmigo!"
+          },
+          "failure": {
+            "who": "Bruja Baroviana",
+            "text": "propio: ¡Ji! ¡Lobos, salid de las cepas!"
+          }
+        },
+        {
+          "kind": "huir",
+          "text": "propio: Volver a la bodega y atrancar la puerta",
+          "dc": 11
+        }
+      ],
+      "parley": {
+        "leader": "Bruja Baroviana",
+        "sobornar": {
+          "text": "propio: Ofrecerle a la bruja monedas y una botella para que se lleve a sus lobos",
+          "gold": 8,
+          "success": {
+            "who": "Bruja Baroviana",
+            "text": "propio: Monedas y una botella… Me voy. ¡Lobos, aquí!"
+          },
+          "failure": {
+            "who": "Bruja Baroviana",
+            "text": "propio: El conde me dará la bodega entera."
+          }
+        },
+        "convencer": {
+          "text": "propio: Plantarle cara a la bruja: sin ella, los lobos no se quedan",
+          "skill": "intimidation",
+          "dc": 14,
+          "success": {
+            "who": "Bruja Baroviana",
+            "text": "propio: Maldito seas… Está bien, me voy. ¡Lobos, conmigo!"
+          },
+          "partial": {
+            "who": "Bruja Baroviana",
+            "text": "propio: Atrás, lobos… Atrás, he dicho."
+          },
+          "failure": {
+            "who": "Bruja Baroviana",
+            "text": "propio: ¡Ji, ji! ¡A por {él|ella}, lobos!"
+          }
+        },
+        "engañar": {
+          "text": "propio: Gritar que los de la bodega sueltan a sus perros",
+          "dc": 13,
+          "success": {
+            "who": "Bruja Baroviana",
+            "text": "propio: ¿Perros de la bodega? No me arriesgo. ¡Lobos, nos vamos!"
+          },
+          "failure": {
+            "who": "Bruja Baroviana",
+            "text": "propio: En esa bodega no queda ni un perro."
+          }
+        },
+        "no": [
+          "entregarse"
+        ]
+      }
+    },
+    {
+      "id": "puertas_krezk",
+      "name": "Puertas de Krezk",
+      "locationName": "Aldea de Krezk",
+      "map": [
+        "##################",
+        "#^^^^^^....^^^^^^#",
+        "#......c..c......#",
+        "#................#",
+        "#..b..........b..#",
+        "#.bb....~~....bb.#",
+        "#bbb....~~....bbb#",
+        "#bb............bb#",
+        "#b....C....C....b#",
+        "#bb............bb#",
+        "##################"
+      ],
+      "partyStart": [
+        {
+          "x": 8,
+          "y": 2
+        },
+        {
+          "x": 9,
+          "y": 2
+        },
+        {
+          "x": 8,
+          "y": 3
+        },
+        {
+          "x": 9,
+          "y": 3
+        }
+      ],
+      "enemies": [
+        {
+          "name": "Hombre Lobo",
+          "x": 8,
+          "y": 8
+        },
+        {
+          "name": "Lobo gris",
+          "x": 3,
+          "y": 7
+        },
+        {
+          "name": "Lobo gris",
+          "x": 14,
+          "y": 7
+        }
+      ],
+      "avoid": [
+        {
+          "kind": "hablar",
+          "text": "propio: Hacer sonar la campana de la puerta y encender antorchas en la muralla",
+          "skill": "intimidation",
+          "dc": 16,
+          "success": {
+            "who": "Hombre Lobo",
+            "text": "propio: Grrr… Fuego y campanas. ¡A la niebla, manada!"
+          },
+          "failure": {
+            "who": "Hombre Lobo",
+            "text": "propio: ¿Una campana? Ja, ja… Me reiré mientras toca."
+          }
+        },
+        {
+          "kind": "huir",
+          "text": "propio: Retirarse al bosque hasta que se vayan",
+          "dc": 13
+        }
+      ],
+      "parley": {
+        "leader": "Hombre Lobo",
+        "convencer": {
+          "text": "propio: Hacer sonar la campana de la puerta y pedir antorchas en la muralla",
+          "skill": "intimidation",
+          "dc": 16,
+          "success": {
+            "who": "Hombre Lobo",
+            "text": "propio: Grrr… Demasiadas antorchas. ¡A la niebla, manada!"
+          },
+          "partial": {
+            "who": "Hombre Lobo",
+            "text": "propio: Grrr… Fuego. Atrás, atrás."
+          },
+          "failure": {
+            "who": "Hombre Lobo",
+            "text": "propio: Cuatro antorchas no asustan a un hombre lobo."
+          }
+        },
+        "engañar": {
+          "text": "propio: Gritar a la muralla que tiren ya la plata",
+          "dc": 15,
+          "success": {
+            "who": "Hombre Lobo",
+            "text": "propio: ¿Plata? ¡A la niebla, manada! ¡Ya!"
+          },
+          "failure": {
+            "who": "Hombre Lobo",
+            "text": "propio: De la muralla no cae nada. Ja, ja…"
+          }
+        },
+        "no": [
+          "entregarse",
+          "sobornar"
+        ]
+      }
+    }
+  ],
+  "quests": [
+    {
+      "id": "q-enc-camino-vino",
+      "name": "El camino de la bodega",
+      "act": 3,
+      "boardId": "camino_vino",
+      "description": "propio: El carro del vino sale hacia Krezk y los lobos salen del bosque a por los caballos. Hay que llegar al otro lado del camino.",
+      "objectives": [
+        {
+          "type": "reach_cell",
+          "label": "Llevar el carro al final del camino",
+          "cell": {
+            "x": 20,
+            "y": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": "q_bodega",
+      "name": "El Viñedo Asediado",
+      "act": 3,
+      "boardId": "vinedo_bodega",
+      "description": "propio: Una bruja y su manada de lobos rondan las viñas de la Bodega El Mago de los Vinos. Sin vino, Barovia pierde lo poco que le queda.",
+      "objectives": [
+        {
+          "type": "eliminate_all",
+          "label": "Limpiar el viñedo"
+        }
+      ]
+    },
+    {
+      "id": "q_krezk",
+      "name": "Lobos a las Puertas",
+      "act": 4,
+      "boardId": "puertas_krezk",
+      "description": "propio: Un hombre lobo y su manada salen de la niebla ante las puertas de Krezk. Los de dentro no abren hasta que se vayan.",
+      "objectives": [
+        {
+          "type": "eliminate",
+          "label": "Acabar con el hombre lobo",
+          "target": "Hombre Lobo"
+        }
+      ]
+    }
+  ],
+  "npcs": [
+    {
+      "id": "davian-martikov",
+      "name": "Davian Martikov",
+      "trade": "Dueño de la bodega",
+      "where": "Bodega El Mago de los Vinos",
+      "wants": "Recuperar las gemas que hacían crecer las viñas.",
+      "knows": "Que la bruja de Berez tiene una gema y los druidas de la colina Yester otra.",
+      "secret": "Culpa de la primera gema perdida a su hijo Urwin, y por eso no se hablan.",
+      "voice": "Gruñón y orgulloso. Llama «cuervos» a sus hijos.",
+      "service": "tienda",
+      "aspecto": "propio: Hombre de unos setenta, calvo, con barba y bigote blancos largos y las cejas fruncidas. Camisa mostaza y mandil verde oscuro; un racimo de uvas moradas en la mano."
+    },
+    {
+      "id": "dmitri-krezkov",
+      "name": "Dmitri Krezkov",
+      "trade": "Burgomaestre de Krezk",
+      "where": "Aldea de Krezk",
+      "wants": "Vino para su gente y que nadie de fuera traiga problemas.",
+      "knows": "Que el Abad lleva más de cien años sin envejecer.",
+      "secret": "Su último hijo, Ilya, murió hace una semana, y con él se acaba la familia.",
+      "voice": "Serio, de señor. Te deja dormir en su casa si cortas leña.",
+      "service": "posada",
+      "aspecto": "propio: Hombre de unos cincuenta, con el pelo negro corto, barba negra larga y lacia y cara seria. Ropa granate oscura con cuello ancho de piel negra; brazos cruzados."
+    },
+    {
+      "id": "el-abad",
+      "name": "El Abad",
+      "trade": "Señor de la abadía de Santa Markovia",
+      "where": "Aldea de Krezk",
+      "wants": "Un vestido de novia digno para la novia que está preparando para el conde.",
+      "knows": "Cómo curar casi cualquier herida, y lo que se esconde en la casa de locos de la abadía.",
+      "secret": "Es un ángel que se volvió loco. Convirtió a una familia entera en mestizos medio bestia y cose novias con trozos de muertas.",
+      "voice": "Tranquilo y hermoso. Habla de sus locuras como de obras de caridad.",
+      "service": "templo",
+      "aspecto": "propio: Hombre que parece joven y es muy hermoso, con el pelo largo color cobre y los ojos dorados. Túnica negra de cuello alto sobre camisa blanca y un emblema de oro con un sol en el pecho."
+    },
+    {
+      "id": "clovin-belview",
+      "name": "Clovin Belview",
+      "trade": "Criado del Abad",
+      "where": "Aldea de Krezk",
+      "wants": "Vino. Mucho vino.",
+      "knows": "Cuándo va a sonar la campana de la abadía y qué hay en cada celda.",
+      "secret": "Tiene dos cabezas y odia a los otros mestizos a los que da de comer.",
+      "voice": "Habla la cabeza grande; la pequeña solo sisea. Toca la viola de maravilla cuando está borracho.",
+      "service": "",
+      "aspecto": "propio: Hombrecillo deforme de piel grisácea, nariz roja, orejas puntiagudas y dientes torcidos, con una segunda cabeza pequeña que le asoma junto al hombro. Camisa marrón oscura con botones."
+    }
+  ],
+  "contracts": [
+    {
+      "id": "e-el-vino-de-krezk",
+      "title": "El vino de Krezk",
+      "verb": "escoltar",
+      "chain": null,
+      "patron": "Dmitri Krezkov",
+      "faction": null,
+      "where": "Bodega El Mago de los Vinos",
+      "act": 3,
+      "noFight": false,
+      "reward": 25,
+      "rewardText": "25 de oro, y Krezk os abre sus puertas",
+      "twist": "propio: Los lobos no van a por la carga: van a por los caballos. Sin caballos el carro no llega, y en Krezk el vino es lo único que les queda.",
+      "boardId": "camino_vino"
+    }
+  ],
+  "rumors": [
+    {
+      "id": "r-las-tres-gemas",
+      "by": "Davian Martikov",
+      "where": "Bodega El Mago de los Vinos",
+      "text": "La bodega tenía tres gemas enterradas que hacían crecer las viñas. Una se perdió hace años, otra la tiene la bruja de Berez y la tercera los druidas de la colina Yester.",
+      "truth": "si",
+      "leadsTo": "Colina Yester"
+    },
+    {
+      "id": "r-los-druidas",
+      "by": "Davian Martikov",
+      "where": "Bodega El Mago de los Vinos",
+      "text": "Los druidas de la colina adoran al conde como si mandara en el tiempo. Plantan cosas que luego andan.",
+      "truth": "si",
+      "leadsTo": ""
+    },
+    {
+      "id": "r-el-abad-no-envejece",
+      "by": "Dmitri Krezkov",
+      "where": "Aldea de Krezk",
+      "text": "El Abad llegó hace más de cien años y sigue igual de joven. No le preguntéis nada; si os pide algo, hacedlo.",
+      "truth": "si",
+      "leadsTo": ""
+    },
+    {
+      "id": "r-las-cuevas-del-lago",
+      "by": "Dmitri Krezkov",
+      "where": "Aldea de Krezk",
+      "text": "Los lobos que llegan a nuestras puertas bajan de unas cuevas sobre el lago Baratok. Entre ellos hay más hombres que lobos.",
+      "truth": "si",
+      "leadsTo": "Guarida de los Hombres Lobo"
+    },
+    {
+      "id": "r-la-campana",
+      "by": "Clovin Belview",
+      "where": "Aldea de Krezk",
+      "text": "La campana de la abadía suena cuando el Abad quiere cenar. Arriba, los de la casa de locos gritan de alegría.",
+      "truth": "si",
+      "leadsTo": ""
+    },
+    {
+      "id": "r-el-estanque-bendito",
+      "by": "cualquiera",
+      "where": "Aldea de Krezk",
+      "text": "El estanque del santuario del Sol Blanco nunca se hiela. Quien bebe de él se siente mejor.",
+      "truth": "si",
+      "leadsTo": ""
+    }
+  ]
+}

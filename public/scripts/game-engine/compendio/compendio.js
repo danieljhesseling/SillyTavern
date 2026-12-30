@@ -45,6 +45,10 @@ export const DOMAINS = [
     'actos',
     // J12.7: las peleas de taberna y los duelos: quién busca pelea, quién reta y lo que se lee.
     'peleas',
+    // Oleada 1 (M1.1 y M2.1): subclases reales por clase y dotes tácticas.
+    'subclases', 'dotes',
+    // Oleada 2 (M4.3): objetos legendarios, artefactos y reliquias evolutivas.
+    'objetos-legendarios',
 ];
 
 /** Cuantas filas recientes se recuerdan por dominio, para no repetir. */

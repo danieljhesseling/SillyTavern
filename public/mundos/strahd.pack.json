@@ -133,7 +133,674 @@
         "type": "npc"
       }
     ],
-    "season": "otono"
+    "season": "otono",
+    "draws": [
+      {
+        "id": "simbolo-ravenkind",
+        "name": "El Símbolo Sagrado de Ravenkind",
+        "deck": "tarokka",
+        "options": [
+          {
+            "id": "argynvost",
+            "card": "El Paladín",
+            "label": "Bajo la vigilia de los caballeros caídos",
+            "place": "Argynvostholt",
+            "item": "Símbolo Sagrado de Ravenkind",
+            "note": "Reposa entre los huesos de Argynvostholt, donde los muertos aún guardan rencor."
+          },
+          {
+            "id": "krezk",
+            "card": "El Sacerdote",
+            "label": "Junto al manantial bendito",
+            "place": "Aldea de Krezk",
+            "item": "Símbolo Sagrado de Ravenkind",
+            "note": "Se esconde en las alturas de Krezk, cerca del estanque sagrado."
+          },
+          {
+            "id": "berez",
+            "card": "La Bruja",
+            "label": "En el barro del pantano",
+            "place": "Ruinas de Berez",
+            "item": "Símbolo Sagrado de Ravenkind",
+            "note": "Permanece oculto entre las ruinas anegadas de Berez."
+          }
+        ]
+      },
+      {
+        "id": "espada-del-sol",
+        "name": "La Espada del Sol",
+        "deck": "tarokka",
+        "options": [
+          {
+            "id": "yester",
+            "card": "El Druida",
+            "label": "Bajo la tierra oscura",
+            "place": "Colina Yester",
+            "item": "Espada del Sol",
+            "note": "Aguarda enterrada en la Colina Yester, bajo las raíces que miran al castillo."
+          },
+          {
+            "id": "torre",
+            "card": "El Artífice",
+            "label": "Entre sellos de protección",
+            "place": "Torre de Van Richten",
+            "item": "Espada del Sol",
+            "note": "El cazador la escondió en la Torre de Van Richten."
+          },
+          {
+            "id": "ravenloft",
+            "card": "El Tirano",
+            "label": "En la propia boca del lobo",
+            "place": "Castillo Ravenloft",
+            "item": "Espada del Sol",
+            "note": "Duerme en una cripta olvidada del propio Castillo Ravenloft."
+          }
+        ]
+      },
+      {
+        "id": "aliado-destino",
+        "name": "El Aliado del Destino",
+        "deck": "tarokka",
+        "options": [
+          {
+            "id": "urwin",
+            "card": "El Cuervo",
+            "label": "Quien escucha entre vigas",
+            "place": "Ciudad de Vallaki",
+            "npc": "Urwin Martikov",
+            "note": "Busca al hombre cuervo Urwin Martikov en Vallaki."
+          },
+          {
+            "id": "donavich",
+            "card": "El Inocente",
+            "label": "El padre quebrado",
+            "place": "Aldea de Barovia",
+            "npc": "Donavich",
+            "note": "La fe desesperada de Donavich puede arder contra la sombra."
+          },
+          {
+            "id": "stanimir",
+            "card": "El Errante",
+            "label": "El cuentacuentos del fuego",
+            "place": "Campamento del Estanque Tser",
+            "npc": "Stanimir",
+            "note": "Stanimir conoce viejos caminos y aún respeta un trato justo."
+          }
+        ]
+      }
+    ],
+    "hunter": {
+      "name": "Strahd von Zarovich",
+      "title": "Señor de Barovia",
+      "enemyName": "Strahd von Zarovich",
+      "cadenceDays": 3,
+      "startDay": 2,
+      "maxPressure": 6,
+      "regions": [
+        "El Valle Central",
+        "Las Colinas Occidentales",
+        "Río Ivlis",
+        "Río Luna",
+        "Lago Baratok"
+      ],
+      "omens": [
+        "Un carruaje negro sin conductor se detiene a lo lejos entre la niebla y desaparece antes de que parpadeéis.",
+        "Tres lobos de ojos rojos os observan desde la loma sin atacar; luego se retiran como si hubieran tomado nota.",
+        "Una nota lacrada con el blasón del castillo aparece sobre vuestras mochilas: «Bienvenidos a mi valle».",
+        "El viento trae un eco de órgano lejano y el nombre de uno de vosotros susurrado desde la espesura."
+      ]
+    },
+    "regions": [
+      {
+        "id": "el-valle-oriental",
+        "name": "El Valle Oriental",
+        "biome": "bosque",
+        "danger": 2,
+        "levels": [
+          1,
+          3
+        ],
+        "description": "Pinos húmedos, niebla espesa y el camino viejo entre la aldea y la sombra del castillo.",
+        "encounters": [
+          {
+            "id": "vo_lobos_dia",
+            "weight": 3,
+            "franjas": [
+              "manana",
+              "tarde"
+            ],
+            "enemies": [
+              "Lobo gris",
+              "Lobo gris"
+            ],
+            "label": "Dos lobos grises entre la niebla"
+          },
+          {
+            "id": "vo_plagas_dia",
+            "weight": 2,
+            "franjas": [
+              "manana",
+              "tarde"
+            ],
+            "enemies": [
+              "Plaga de agujas",
+              "Plaga de agujas"
+            ],
+            "label": "Ramas que se mueven solas"
+          },
+          {
+            "id": "vo_suceso_dia",
+            "weight": 2,
+            "franjas": [
+              "manana",
+              "tarde"
+            ],
+            "suceso": "viaje-barovia",
+            "label": "Un viajero asustado avisa de los lobos del conde"
+          },
+          {
+            "id": "vo_lobo_noche",
+            "weight": 3,
+            "franjas": [
+              "noche"
+            ],
+            "enemies": [
+              "Lobo Terrible"
+            ],
+            "label": "Un lobo terrible aúlla desde el borde del camino"
+          },
+          {
+            "id": "vo_zombis_noche",
+            "weight": 2,
+            "franjas": [
+              "noche"
+            ],
+            "enemies": [
+              "Zombi de Strahd",
+              "Zombi de Strahd"
+            ],
+            "label": "Zombis del conde bloquean la senda"
+          },
+          {
+            "id": "vo_engendro_noche",
+            "weight": 1,
+            "franjas": [
+              "noche"
+            ],
+            "enemies": [
+              "Engendro hambriento"
+            ],
+            "label": "Un engendro hambriento os acecha desde los árboles"
+          }
+        ]
+      },
+      {
+        "id": "rio-ivlis",
+        "name": "Río Ivlis",
+        "biome": "exterior",
+        "danger": 1,
+        "levels": [
+          2,
+          4
+        ],
+        "description": "La ribera fría del Ivlis, el cruce de caminos y los fuegos del campamento vistani.",
+        "encounters": [
+          {
+            "id": "ri_lobos_dia",
+            "weight": 2,
+            "franjas": [
+              "manana",
+              "tarde"
+            ],
+            "enemies": [
+              "Lobo gris"
+            ],
+            "label": "Un lobo gris sigue el rastro del río"
+          },
+          {
+            "id": "ri_murcielagos_dia",
+            "weight": 2,
+            "franjas": [
+              "manana",
+              "tarde"
+            ],
+            "enemies": [
+              "Enjambre de murciélagos"
+            ],
+            "label": "Una nube de murciélagos sale de bajo el puente"
+          },
+          {
+            "id": "ri_suceso_dia",
+            "weight": 3,
+            "franjas": [
+              "manana",
+              "tarde"
+            ],
+            "suceso": "encrucijada-ivlis",
+            "label": "Una horca vacía cruje con el viento junto al río"
+          },
+          {
+            "id": "ri_lobo_noche",
+            "weight": 3,
+            "franjas": [
+              "noche"
+            ],
+            "enemies": [
+              "Lobo Terrible"
+            ],
+            "label": "Un lobo terrible ronda la orilla"
+          },
+          {
+            "id": "ri_zombis_noche",
+            "weight": 2,
+            "franjas": [
+              "noche"
+            ],
+            "enemies": [
+              "Zombi de Strahd",
+              "Zombi de Strahd"
+            ],
+            "label": "Cuerpos hinchados salen del agua negra"
+          }
+        ]
+      },
+      {
+        "id": "el-valle-central",
+        "name": "El Valle Central",
+        "biome": "bosque",
+        "danger": 2,
+        "levels": [
+          3,
+          5
+        ],
+        "description": "Los alrededores de Vallaki, el molino viejo y las ruinas sombrías de Argynvostholt.",
+        "encounters": [
+          {
+            "id": "vc_plagas_dia",
+            "weight": 2,
+            "franjas": [
+              "manana",
+              "tarde"
+            ],
+            "enemies": [
+              "Plaga de agujas",
+              "Plaga de agujas"
+            ],
+            "label": "Plagas de agujas brotan de la maleza"
+          },
+          {
+            "id": "vc_espantapajaros_dia",
+            "weight": 2,
+            "franjas": [
+              "manana",
+              "tarde"
+            ],
+            "enemies": [
+              "Espantapájaros"
+            ],
+            "label": "Un espantapájaros baja de su estaca"
+          },
+          {
+            "id": "vc_suceso_dia",
+            "weight": 3,
+            "franjas": [
+              "manana",
+              "tarde"
+            ],
+            "suceso": "carreta-vallaki",
+            "label": "Una carreta volcada esparce cestas de pan por el camino"
+          },
+          {
+            "id": "vc_vampiro_noche",
+            "weight": 2,
+            "franjas": [
+              "noche"
+            ],
+            "enemies": [
+              "Engendro Vampírico"
+            ],
+            "label": "Un engendro vampírico cae desde una rama alta"
+          },
+          {
+            "id": "vc_bruja_noche",
+            "weight": 2,
+            "franjas": [
+              "noche"
+            ],
+            "enemies": [
+              "Bruja Baroviana"
+            ],
+            "label": "Una bruja baroviana murmura tras la niebla"
+          },
+          {
+            "id": "vc_lobo_noche",
+            "weight": 2,
+            "franjas": [
+              "noche"
+            ],
+            "enemies": [
+              "Lobo Terrible",
+              "Lobo gris"
+            ],
+            "label": "Una jauría cruza el valle central"
+          }
+        ]
+      },
+      {
+        "id": "las-colinas-occidentales",
+        "name": "Las Colinas Occidentales",
+        "biome": "exterior",
+        "danger": 2,
+        "levels": [
+          4,
+          6
+        ],
+        "description": "Viñedos en cuesta, senderos pedregosos y las murallas altas de Krezk.",
+        "encounters": [
+          {
+            "id": "co_plagas_dia",
+            "weight": 2,
+            "franjas": [
+              "manana",
+              "tarde"
+            ],
+            "enemies": [
+              "Plaga de agujas",
+              "Plaga de agujas"
+            ],
+            "label": "Arbustos espinosos se abalanzan entre las cepas"
+          },
+          {
+            "id": "co_druida_dia",
+            "weight": 2,
+            "franjas": [
+              "manana",
+              "tarde"
+            ],
+            "enemies": [
+              "Druida de Yester"
+            ],
+            "label": "Un druida de Yester os cierra el sendero"
+          },
+          {
+            "id": "co_suceso_dia",
+            "weight": 3,
+            "franjas": [
+              "manana",
+              "tarde"
+            ],
+            "suceso": "barril-vino",
+            "label": "Un carro del viñedo espera ayuda junto a la cuesta"
+          },
+          {
+            "id": "co_licantropo_noche",
+            "weight": 2,
+            "franjas": [
+              "noche"
+            ],
+            "enemies": [
+              "Hombre Lobo"
+            ],
+            "label": "Un hombre lobo salta desde los peñascos"
+          },
+          {
+            "id": "co_lobos_noche",
+            "weight": 2,
+            "franjas": [
+              "noche"
+            ],
+            "enemies": [
+              "Lobo Terrible",
+              "Lobo gris"
+            ],
+            "label": "Lobos famélicos bajan de las colinas"
+          }
+        ]
+      },
+      {
+        "id": "lago-baratok",
+        "name": "Lago Baratok",
+        "biome": "bosque",
+        "danger": 3,
+        "levels": [
+          5,
+          7
+        ],
+        "description": "Orillas heladas, pinares cerrados y el territorio de caza de la manada.",
+        "encounters": [
+          {
+            "id": "lb_lobo_dia",
+            "weight": 2,
+            "franjas": [
+              "manana",
+              "tarde"
+            ],
+            "enemies": [
+              "Lobo Terrible"
+            ],
+            "label": "Un lobo terrible os corta el paso hacia el lago"
+          },
+          {
+            "id": "lb_licantropo_dia",
+            "weight": 2,
+            "franjas": [
+              "manana",
+              "tarde"
+            ],
+            "enemies": [
+              "Hombre Lobo"
+            ],
+            "label": "Un hombre lobo de la manada vigila la orilla"
+          },
+          {
+            "id": "lb_suceso_dia",
+            "weight": 2,
+            "franjas": [
+              "manana",
+              "tarde"
+            ],
+            "suceso": "huellas-baratok",
+            "label": "Huellas enormes rodean una hoguera aún tibia"
+          },
+          {
+            "id": "lb_licantropo_noche",
+            "weight": 3,
+            "franjas": [
+              "noche"
+            ],
+            "enemies": [
+              "Hombre Lobo"
+            ],
+            "label": "Un aullido precede al salto del hombre lobo"
+          },
+          {
+            "id": "lb_vampiro_noche",
+            "weight": 2,
+            "franjas": [
+              "noche"
+            ],
+            "enemies": [
+              "Engendro Vampírico"
+            ],
+            "label": "Un engendro vampírico ronda la torre del lago"
+          },
+          {
+            "id": "lb_gargola_noche",
+            "weight": 1,
+            "franjas": [
+              "noche"
+            ],
+            "enemies": [
+              "Gárgola"
+            ],
+            "label": "Una gárgola desciende entre la lluvia fría"
+          }
+        ]
+      },
+      {
+        "id": "rio-luna",
+        "name": "Río Luna",
+        "biome": "pantano",
+        "danger": 3,
+        "levels": [
+          5,
+          7
+        ],
+        "description": "Marismas anegadas, casas hundidas y la niebla fétida de Berez.",
+        "encounters": [
+          {
+            "id": "rl_insectos_dia",
+            "weight": 3,
+            "franjas": [
+              "manana",
+              "tarde"
+            ],
+            "enemies": [
+              "Enjambre de insectos"
+            ],
+            "label": "Un enjambre negro emerge del lodo"
+          },
+          {
+            "id": "rl_espantapajaros_dia",
+            "weight": 2,
+            "franjas": [
+              "manana",
+              "tarde"
+            ],
+            "enemies": [
+              "Espantapájaros",
+              "Espantapájaros"
+            ],
+            "label": "Dos espantapájaros custodian los juncos"
+          },
+          {
+            "id": "rl_suceso_dia",
+            "weight": 2,
+            "franjas": [
+              "manana",
+              "tarde"
+            ],
+            "suceso": "campana-berez",
+            "label": "Se oye una campana lejana desde el agua estancada"
+          },
+          {
+            "id": "rl_bruja_noche",
+            "weight": 2,
+            "franjas": [
+              "noche"
+            ],
+            "enemies": [
+              "Bruja Baroviana"
+            ],
+            "label": "Una bruja baroviana os tienta con una luz falsa"
+          },
+          {
+            "id": "rl_saga_noche",
+            "weight": 1,
+            "franjas": [
+              "noche"
+            ],
+            "enemies": [
+              "Saga Nocturna"
+            ],
+            "label": "Una saga nocturna se materializa sobre el fango"
+          },
+          {
+            "id": "rl_revenant_noche",
+            "weight": 1,
+            "franjas": [
+              "noche"
+            ],
+            "enemies": [
+              "Revenant"
+            ],
+            "label": "Un revenant avanza sin hacer ruido entre el agua"
+          }
+        ]
+      },
+      {
+        "id": "borde-de-la-niebla",
+        "name": "Borde de la niebla",
+        "biome": "bosque",
+        "danger": 3,
+        "levels": [
+          5,
+          7
+        ],
+        "description": "La ladera yerma de la Colina Yester donde la niebla cierra el mundo.",
+        "encounters": [
+          {
+            "id": "bn_druida_dia",
+            "weight": 3,
+            "franjas": [
+              "manana",
+              "tarde"
+            ],
+            "enemies": [
+              "Druida de Yester"
+            ],
+            "label": "Un druida de Yester protege el círculo de piedras"
+          },
+          {
+            "id": "bn_plagas_dia",
+            "weight": 2,
+            "franjas": [
+              "manana",
+              "tarde"
+            ],
+            "enemies": [
+              "Plaga de agujas",
+              "Plaga de agujas"
+            ],
+            "label": "Las raíces del borde cobran vida"
+          },
+          {
+            "id": "bn_suceso_dia",
+            "weight": 2,
+            "franjas": [
+              "manana",
+              "tarde"
+            ],
+            "suceso": "niebla-espejo",
+            "label": "Una figura borrosa os observa desde la muralla de niebla"
+          },
+          {
+            "id": "bn_druida_noche",
+            "weight": 2,
+            "franjas": [
+              "noche"
+            ],
+            "enemies": [
+              "Druida de Yester",
+              "Plaga de agujas"
+            ],
+            "label": "El culto de Yester avanza bajo la oscuridad"
+          },
+          {
+            "id": "bn_espantapajaros_noche",
+            "weight": 2,
+            "franjas": [
+              "noche"
+            ],
+            "enemies": [
+              "Espantapájaros"
+            ],
+            "label": "Un espantapájaros vigila la loma"
+          },
+          {
+            "id": "bn_murcielagos_noche",
+            "weight": 2,
+            "franjas": [
+              "noche"
+            ],
+            "enemies": [
+              "Enjambre de murciélagos"
+            ],
+            "label": "Murciélagos salen en tromba del muro gris"
+          }
+        ]
+      }
+    ]
   },
   "locations": [
     {
@@ -192,14 +859,22 @@
       "routes": [
         {
           "to": "Campamento del Estanque Tser",
-          "days": 1
+          "days": 1,
+          "franjas": 2,
+          "kind": "camino"
         },
         {
           "to": "Castillo Ravenloft",
           "days": 1,
-          "closedUntil": "pesadillas-de-molino"
+          "closedUntil": "pesadillas-de-molino",
+          "franjas": 2,
+          "kind": "paso"
         }
-      ]
+      ],
+      "map": {
+        "x": 86,
+        "y": 62
+      }
     },
     {
       "name": "Castillo Ravenloft",
@@ -222,11 +897,17 @@
       ],
       "biome": "montaña",
       "services": [],
+      "map": {
+        "x": 80,
+        "y": 40
+      },
       "routes": [
         {
           "to": "Aldea de Barovia",
           "days": 1,
-          "closedUntil": "pesadillas-de-molino"
+          "closedUntil": "pesadillas-de-molino",
+          "franjas": 2,
+          "kind": "paso"
         }
       ]
     },
@@ -257,7 +938,8 @@
       "routes": [
         {
           "to": "Ciudad de Vallaki",
-          "days": 1
+          "days": 1,
+          "kind": "camino"
         },
         {
           "to": "La Cascada del Tser",
@@ -272,13 +954,21 @@
               "at": "Campamento del Estanque Tser"
             }
           ],
-          "gateNote": "El sendero de la cascada pasa entre los carros vistani, y a los extraños no los dejan seguir"
+          "gateNote": "El sendero de la cascada pasa entre los carros vistani, y a los extraños no los dejan seguir",
+          "franjas": 1,
+          "kind": "sendero"
         },
         {
           "to": "Aldea de Barovia",
-          "days": 1
+          "days": 1,
+          "franjas": 2,
+          "kind": "camino"
         }
-      ]
+      ],
+      "map": {
+        "x": 68,
+        "y": 58
+      }
     },
     {
       "name": "Ciudad de Vallaki",
@@ -341,27 +1031,36 @@
       "routes": [
         {
           "to": "Viejo Mascahuesos",
-          "days": 1
+          "days": 1,
+          "kind": "sendero"
         },
         {
           "to": "Argynvostholt",
           "days": 1,
-          "closedUntil": "panico-en-el-festival"
+          "closedUntil": "panico-en-el-festival",
+          "kind": "sendero"
         },
         {
           "to": "Bodega El Mago de los Vinos",
           "days": 2,
-          "closedUntil": "panico-en-el-festival"
+          "closedUntil": "panico-en-el-festival",
+          "kind": "camino"
         },
         {
           "to": "Campamento del Estanque Tser",
-          "days": 1
+          "days": 1,
+          "kind": "camino"
         },
         {
           "to": "El Nido de la Pluma",
-          "days": 1
+          "days": 1,
+          "kind": "sendero"
         }
-      ]
+      ],
+      "map": {
+        "x": 48,
+        "y": 44
+      }
     },
     {
       "name": "Viejo Mascahuesos",
@@ -384,10 +1083,15 @@
       ],
       "biome": "bosque",
       "services": [],
+      "map": {
+        "x": 60,
+        "y": 66
+      },
       "routes": [
         {
           "to": "Ciudad de Vallaki",
-          "days": 1
+          "days": 1,
+          "kind": "sendero"
         }
       ]
     },
@@ -416,7 +1120,8 @@
       "routes": [
         {
           "to": "Aldea de Krezk",
-          "days": 1
+          "days": 1,
+          "kind": "sendero"
         },
         {
           "to": "Torre de Van Richten",
@@ -427,18 +1132,25 @@
               "label": "la barca de Nikolai"
             }
           ],
-          "gateNote": "La torre está en un islote del lago, y solo se llega en barca"
+          "gateNote": "La torre está en un islote del lago, y solo se llega en barca",
+          "kind": "sendero"
         },
         {
           "to": "Ciudad de Vallaki",
           "days": 1,
-          "closedUntil": "panico-en-el-festival"
+          "closedUntil": "panico-en-el-festival",
+          "kind": "sendero"
         },
         {
           "to": "Ruinas de Berez",
-          "days": 1
+          "days": 1,
+          "kind": "rio"
         }
-      ]
+      ],
+      "map": {
+        "x": 42,
+        "y": 64
+      }
     },
     {
       "name": "Bodega El Mago de los Vinos",
@@ -466,22 +1178,30 @@
       "routes": [
         {
           "to": "Aldea de Krezk",
-          "days": 1
+          "days": 1,
+          "kind": "camino"
         },
         {
           "to": "Ciudad de Vallaki",
           "days": 2,
-          "closedUntil": "panico-en-el-festival"
+          "closedUntil": "panico-en-el-festival",
+          "kind": "camino"
         },
         {
           "to": "Ruinas de Berez",
-          "days": 1
+          "days": 1,
+          "kind": "rio"
         },
         {
           "to": "Colina Yester",
-          "days": 1
+          "days": 1,
+          "kind": "paso"
         }
-      ]
+      ],
+      "map": {
+        "x": 24,
+        "y": 62
+      }
     },
     {
       "name": "Aldea de Krezk",
@@ -538,25 +1258,101 @@
               "at": "Aldea de Krezk"
             }
           ],
-          "gateNote": "La torre está en un islote del lago, y solo se llega en barca"
+          "gateNote": "La torre está en un islote del lago, y solo se llega en barca",
+          "kind": "sendero"
         },
         {
           "to": "Argynvostholt",
-          "days": 1
+          "days": 1,
+          "kind": "sendero"
         },
         {
           "to": "Bodega El Mago de los Vinos",
-          "days": 1
+          "days": 1,
+          "kind": "camino"
         },
         {
           "to": "Guarida de los Hombres Lobo",
-          "days": 1
+          "days": 1,
+          "kind": "paso"
         },
         {
           "to": "Colina Yester",
-          "days": 1
+          "days": 1,
+          "kind": "paso"
         }
-      ]
+      ],
+      "map": {
+        "x": 18,
+        "y": 40
+      }
+    },
+    {
+      "name": "La Cascada del Tser",
+      "type": "wilderness",
+      "hidden": true,
+      "region": "Río Ivlis",
+      "biome": "bosque",
+      "description": "Un salto de agua helada entre rocas negras, río abajo del estanque de los vistani. Detrás de la cortina de agua hay una cueva seca con restos de fuego.",
+      "sights": [
+        {
+          "verbo": "examinar",
+          "text": "la cueva de detrás del agua",
+          "skill": "investigation",
+          "found": "Hay un catre de hojas, libros hinchados por la humedad y una varita partida en dos. Alguien vive aquí desde hace tiempo."
+        },
+        {
+          "verbo": "mirar",
+          "text": "las rocas del fondo del salto",
+          "skill": "perception",
+          "found": "Entre las rocas hay jirones de tela buena, de túnica de mago, enganchados hace mucho."
+        }
+      ],
+      "routes": [
+        {
+          "to": "Campamento del Estanque Tser",
+          "days": 1,
+          "franjas": 1,
+          "kind": "sendero"
+        }
+      ],
+      "map": {
+        "x": 63,
+        "y": 44
+      }
+    },
+    {
+      "name": "El Nido de la Pluma",
+      "type": "ruins",
+      "hidden": true,
+      "region": "El Valle Central",
+      "biome": "bosque",
+      "description": "Un campanario solo en mitad del bosque, lo único que queda de una aldea que ya no existe. Arriba anidan cientos de cuervos, y de vez en cuando se oye hablar a alguien.",
+      "sights": [
+        {
+          "verbo": "mirar",
+          "text": "los cuervos del campanario",
+          "skill": "perception",
+          "found": "No graznan cuando entras: te miran. Uno baja a la barandilla, como si esperara que dijeras algo."
+        },
+        {
+          "verbo": "examinar",
+          "text": "la campana rajada",
+          "skill": "investigation",
+          "found": "Por dentro tiene grabados nombres de familias de Vallaki y de Krezk, con una pluma al lado de cada uno."
+        }
+      ],
+      "routes": [
+        {
+          "to": "Ciudad de Vallaki",
+          "days": 1,
+          "kind": "sendero"
+        }
+      ],
+      "map": {
+        "x": 52,
+        "y": 28
+      }
     },
     {
       "name": "Torre de Van Richten",
@@ -581,17 +1377,24 @@
       "routes": [
         {
           "to": "Argynvostholt",
-          "days": 1
+          "days": 1,
+          "kind": "sendero"
         },
         {
           "to": "Aldea de Krezk",
-          "days": 1
+          "days": 1,
+          "kind": "sendero"
         },
         {
           "to": "Guarida de los Hombres Lobo",
-          "days": 1
+          "days": 1,
+          "kind": "paso"
         }
-      ]
+      ],
+      "map": {
+        "x": 34,
+        "y": 24
+      }
     },
     {
       "name": "Guarida de los Hombres Lobo",
@@ -625,13 +1428,19 @@
               "label": "la barca de Nikolai"
             }
           ],
-          "gateNote": "La torre está en un islote del lago, y solo se llega en barca"
+          "gateNote": "La torre está en un islote del lago, y solo se llega en barca",
+          "kind": "paso"
         },
         {
           "to": "Aldea de Krezk",
-          "days": 1
+          "days": 1,
+          "kind": "paso"
         }
-      ]
+      ],
+      "map": {
+        "x": 16,
+        "y": 20
+      }
     },
     {
       "name": "Ruinas de Berez",
@@ -657,13 +1466,19 @@
       "routes": [
         {
           "to": "Bodega El Mago de los Vinos",
-          "days": 1
+          "days": 1,
+          "kind": "rio"
         },
         {
           "to": "Argynvostholt",
-          "days": 1
+          "days": 1,
+          "kind": "rio"
         }
-      ]
+      ],
+      "map": {
+        "x": 44,
+        "y": 82
+      }
     },
     {
       "name": "Colina Yester",
@@ -689,69 +1504,19 @@
       "routes": [
         {
           "to": "Bodega El Mago de los Vinos",
-          "days": 1
+          "days": 1,
+          "kind": "paso"
         },
         {
           "to": "Aldea de Krezk",
-          "days": 1
-        }
-      ]
-    },
-    {
-      "name": "La Cascada del Tser",
-      "type": "wilderness",
-      "hidden": true,
-      "region": "Río Ivlis",
-      "biome": "bosque",
-      "description": "Un salto de agua helada entre rocas negras, río abajo del estanque de los vistani. Detrás de la cortina de agua hay una cueva seca con restos de fuego.",
-      "sights": [
-        {
-          "verbo": "examinar",
-          "text": "la cueva de detrás del agua",
-          "skill": "investigation",
-          "found": "Hay un catre de hojas, libros hinchados por la humedad y una varita partida en dos. Alguien vive aquí desde hace tiempo."
-        },
-        {
-          "verbo": "mirar",
-          "text": "las rocas del fondo del salto",
-          "skill": "perception",
-          "found": "Entre las rocas hay jirones de tela buena, de túnica de mago, enganchados hace mucho."
+          "days": 1,
+          "kind": "paso"
         }
       ],
-      "routes": [
-        {
-          "to": "Campamento del Estanque Tser",
-          "days": 1
-        }
-      ]
-    },
-    {
-      "name": "El Nido de la Pluma",
-      "type": "ruins",
-      "hidden": true,
-      "region": "El Valle Central",
-      "biome": "bosque",
-      "description": "Un campanario solo en mitad del bosque, lo único que queda de una aldea que ya no existe. Arriba anidan cientos de cuervos, y de vez en cuando se oye hablar a alguien.",
-      "sights": [
-        {
-          "verbo": "mirar",
-          "text": "los cuervos del campanario",
-          "skill": "perception",
-          "found": "No graznan cuando entras: te miran. Uno baja a la barandilla, como si esperara que dijeras algo."
-        },
-        {
-          "verbo": "examinar",
-          "text": "la campana rajada",
-          "skill": "investigation",
-          "found": "Por dentro tiene grabados nombres de familias de Vallaki y de Krezk, con una pluma al lado de cada uno."
-        }
-      ],
-      "routes": [
-        {
-          "to": "Ciudad de Vallaki",
-          "days": 1
-        }
-      ]
+      "map": {
+        "x": 16,
+        "y": 80
+      }
     }
   ],
   "confidants": [
@@ -2352,6 +3117,98 @@
       ]
     },
     {
+      "id": "cripta_strahd",
+      "name": "La Cripta de Strahd",
+      "locationName": "Castillo Ravenloft",
+      "map": [
+        "##################",
+        "#.......^^.......#",
+        "#..C...^^^^...C..#",
+        "#......^^^^......#",
+        "#..#..........#..#",
+        "#................#",
+        "#..C..#....#..C..#",
+        "#................#",
+        "#..#..........#..#",
+        "#.......~~.......#",
+        "#..c..........c..#",
+        "##################"
+      ],
+      "partyStart": [
+        {
+          "x": 7,
+          "y": 10
+        },
+        {
+          "x": 8,
+          "y": 10
+        },
+        {
+          "x": 9,
+          "y": 10
+        },
+        {
+          "x": 10,
+          "y": 10
+        }
+      ],
+      "enemies": [
+        {
+          "name": "Strahd von Zarovich",
+          "x": 8,
+          "y": 2
+        },
+        {
+          "name": "Engendro Vampírico",
+          "x": 3,
+          "y": 5
+        }
+      ],
+      "avoid": [
+        {
+          "kind": "huir",
+          "text": "Correr escaleras arriba antes de que se cierre la cripta",
+          "dc": 16,
+          "failure": {
+            "who": "Strahd von Zarovich",
+            "text": "¿Ya os vais? La reja baja sola. Quedaos un poco más."
+          }
+        }
+      ],
+      "parley": {
+        "leader": "Strahd von Zarovich",
+        "no": [
+          "entregarse",
+          "sobornar",
+          "convencer",
+          "engañar"
+        ]
+      },
+      "traps": [
+        {
+          "name": "Losa del murciélago",
+          "x": 8,
+          "y": 7,
+          "tell": "En el pasillo central hay una losa con un murciélago grabado, y sin polvo encima.",
+          "damage": "2d10",
+          "condition": "prone",
+          "spotDC": 15,
+          "disarmDC": 15
+        },
+        {
+          "name": "Dardos en la pared",
+          "x": 1,
+          "y": 7,
+          "tell": "Agujeros pequeños en la pared, a la altura del cuello.",
+          "damage": "2d8",
+          "condition": "poisoned",
+          "spotDC": 15,
+          "disarmDC": 14,
+          "once": true
+        }
+      ]
+    },
+    {
       "id": "taller_ataudero",
       "name": "El taller del ataudero",
       "locationName": "Ciudad de Vallaki",
@@ -2416,225 +3273,424 @@
       ]
     },
     {
-      "id": "choza_baba_lysaga",
-      "name": "La choza de Baba Lysaga",
-      "locationName": "Ruinas de Berez",
+      "id": "patio_argynvostholt",
+      "name": "Patio de Argynvostholt",
+      "locationName": "Argynvostholt",
       "map": [
-        "####################",
-        "#WWmm.....b....mmWW#",
-        "#Wm......#####...mW#",
-        "#m.......#.k.#....m#",
-        "#........#...#.....#",
-        "#..b.....##D##..b..#",
-        "#.................x#",
-        "#m....c.......c...m#",
-        "#wm.............mmw#",
-        "#wwm...b....b...mww#",
-        "####################"
+        "##################",
+        "#k..##......##..g#",
+        "#.~..#..C...#..~.#",
+        "#....#......#....#",
+        "##L##......~.....#",
+        "#.c....^^^^....c.#",
+        "#......^^^^......#",
+        "#~..S........S..~#",
+        "#........~.......#",
+        "#g.c..........c..#",
+        "##################"
       ],
       "partyStart": [
         {
-          "x": 1,
-          "y": 6
+          "x": 7,
+          "y": 9
         },
         {
-          "x": 2,
-          "y": 6
+          "x": 8,
+          "y": 9
         },
         {
-          "x": 2,
-          "y": 7
+          "x": 9,
+          "y": 9
         },
         {
-          "x": 3,
-          "y": 7
+          "x": 10,
+          "y": 9
         }
       ],
       "enemies": [
         {
-          "name": "Baba Lysaga",
-          "x": 12,
-          "y": 4
-        },
-        {
-          "name": "Espantapájaros",
-          "x": 5,
-          "y": 3
-        },
-        {
-          "name": "Espantapájaros",
-          "x": 16,
-          "y": 6
-        },
-        {
-          "name": "Enjambre de insectos",
+          "name": "Revenant",
           "x": 9,
-          "y": 8
+          "y": 2
         }
       ],
       "avoid": [
         {
-          "kind": "esconderse",
-          "text": "Cruzar el barro cuando la bruja entre en la choza y sacar la gema por la ventana",
-          "dc": 15,
+          "kind": "hablar",
+          "text": "Decirle al caballero que venís a acabar con el vampiro, como su orden",
+          "skill": "persuasion",
+          "dc": 14,
           "success": {
-            "who": "{companero}",
-            "text": "Los espantapájaros siguen mirando al camino. ¡La gema ya está fuera, por la ventana! Salgamos detrás."
+            "who": "Revenant",
+            "text": "Entonces id. Y no volváis hasta que esté hecho.",
+            "effects": [
+              {
+                "standing": "La Orden del Dragón de Plata",
+                "amount": 1
+              }
+            ]
+          },
+          "failure": {
+            "who": "Revenant",
+            "text": "Eso dijeron los últimos."
           }
         },
         {
           "kind": "huir",
-          "text": "Volver por el pantano antes de que os vean",
+          "text": "Salir del patio antes de que os alcance",
           "dc": 12
         }
       ],
       "parley": {
-        "leader": "Baba Lysaga",
-        "engañar": {
-          "text": "Gritarle que su hijo, el conde, la llama al castillo",
-          "dc": 17,
+        "leader": "Revenant",
+        "convencer": {
+          "text": "Decirle al caballero que venís a acabar con el vampiro, como su orden",
+          "dc": 15,
           "success": {
-            "who": "Baba Lysaga",
-            "text": "¿Me llama? ¿A mí? ¡Mi niño me llama! ¡Espantapájaros, conmigo, al castillo!"
+            "who": "Revenant",
+            "text": "Como mi orden… Entonces id. Y no volváis hasta que esté hecho.",
+            "effects": [
+              {
+                "standing": "La Orden del Dragón de Plata",
+                "amount": 1
+              }
+            ]
           },
           "partial": {
-            "who": "Baba Lysaga",
-            "text": "¿Mi hijo? ¿Me llama a mí…?"
+            "who": "Revenant",
+            "text": "…Habla. Te escucho."
           },
           "failure": {
-            "who": "Baba Lysaga",
-            "text": "Mi hijo nunca me llama."
+            "who": "Revenant",
+            "text": "Eso dijeron los últimos."
           }
         },
         "no": [
           "entregarse",
           "sobornar",
-          "convencer"
+          "engañar"
         ]
-      }
+      },
+      "chests": [
+        {
+          "x": 1,
+          "y": 1,
+          "items": [
+            "Poción de curación mayor"
+          ]
+        }
+      ]
     },
     {
-      "id": "cima_yester",
-      "name": "La cima de la colina Yester",
-      "locationName": "Colina Yester",
+      "id": "camino_vino",
+      "name": "El camino de la bodega",
+      "locationName": "Bodega El Mago de los Vinos",
       "map": [
-        "####################",
-        "#bb.C....C....C..bb#",
-        "#b....C......C....b#",
-        "#..C.............C.#",
-        "#.........##.......#",
-        "#..C.....###k....C.#",
-        "#.........##.......#",
-        "#..C.............C.#",
-        "#.....C......C.....#",
-        "#bb.C....C....C..bb#",
-        "####################"
+        "######################",
+        "#bbbb.bbb..bbbb.bbbbb#",
+        "#b.....b......b....bb#",
+        "#.....~~...c.........#",
+        "#....................#",
+        "#.........c....~~....#",
+        "#b....bb......b.....b#",
+        "#bbbbb.bbbb.bbbbb.bbb#",
+        "######################"
       ],
       "partyStart": [
         {
           "x": 1,
+          "y": 3
+        },
+        {
+          "x": 1,
+          "y": 4
+        },
+        {
+          "x": 2,
           "y": 4
         },
         {
           "x": 1,
           "y": 5
-        },
-        {
-          "x": 2,
-          "y": 5
-        },
-        {
-          "x": 1,
-          "y": 6
         }
       ],
       "enemies": [
         {
-          "name": "Druida de Yester",
-          "x": 12,
-          "y": 4
+          "name": "Lobo gris",
+          "x": 9,
+          "y": 2
         },
         {
-          "name": "Druida de Yester",
+          "name": "Lobo gris",
           "x": 12,
           "y": 6
         },
         {
           "name": "Plaga de agujas",
-          "x": 15,
+          "x": 16,
           "y": 2
         },
         {
           "name": "Plaga de agujas",
+          "x": 18,
+          "y": 5
+        }
+      ],
+      "avoid": [
+        {
+          "kind": "esconderse",
+          "text": "Tapar a los caballos con mantas y cruzar despacio, contra el viento",
+          "dc": 13,
+          "success": {
+            "who": "{companero}",
+            "text": "Husmean hacia otro lado. El carro ya está al otro lado del camino, sin un rasguño."
+          }
+        },
+        {
+          "kind": "hablar",
+          "text": "Tirarles la carne del carro lejos del camino",
+          "skill": "survival",
+          "dc": 13,
+          "success": {
+            "who": "{companero}",
+            "text": "¡Van a por la carne! Y las figuras de ramas se quedan quietas, sin nadie a quien seguir."
+          },
+          "failure": {
+            "who": "{companero}",
+            "text": "¡Prefieren los caballos!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "vinedo_bodega",
+      "name": "Viñedo de la Bodega",
+      "locationName": "Bodega El Mago de los Vinos",
+      "map": [
+        "####################",
+        "#..........#TT..T..#",
+        "#.bbbbbbb..#.......#",
+        "#..........D...k...#",
+        "#.bbbbbbb..#.......#",
+        "#..........#########",
+        "#.bbbbbbb..........#",
+        "#..................#",
+        "#.bbbbbbb....c.....#",
+        "#............T.....#",
+        "#.bbbbbbb..........#",
+        "####################"
+      ],
+      "partyStart": [
+        {
+          "x": 15,
+          "y": 8
+        },
+        {
           "x": 16,
           "y": 8
         },
         {
-          "name": "Plaga de agujas",
+          "x": 15,
+          "y": 9
+        },
+        {
+          "x": 16,
+          "y": 9
+        }
+      ],
+      "enemies": [
+        {
+          "name": "Bruja Baroviana",
+          "x": 2,
+          "y": 1
+        },
+        {
+          "name": "Lobo gris",
+          "x": 5,
+          "y": 3
+        },
+        {
+          "name": "Lobo gris",
+          "x": 9,
+          "y": 7
+        },
+        {
+          "name": "Lobo gris",
+          "x": 4,
+          "y": 9
+        }
+      ],
+      "avoid": [
+        {
+          "kind": "hablar",
+          "text": "Plantarle cara a la bruja: sin ella, los lobos no se quedan",
+          "skill": "intimidation",
+          "dc": 14,
+          "success": {
+            "who": "Bruja Baroviana",
+            "text": "Maldito seas… Me voy. ¡Lobos, conmigo!"
+          },
+          "failure": {
+            "who": "Bruja Baroviana",
+            "text": "¡Ji! ¡Lobos, salid de las cepas!"
+          }
+        },
+        {
+          "kind": "huir",
+          "text": "Volver a la bodega y atrancar la puerta",
+          "dc": 11
+        }
+      ],
+      "parley": {
+        "leader": "Bruja Baroviana",
+        "sobornar": {
+          "text": "Ofrecerle a la bruja monedas y una botella para que se lleve a sus lobos",
+          "gold": 8,
+          "success": {
+            "who": "Bruja Baroviana",
+            "text": "Monedas y una botella… Me voy. ¡Lobos, aquí!"
+          },
+          "failure": {
+            "who": "Bruja Baroviana",
+            "text": "El conde me dará la bodega entera."
+          }
+        },
+        "convencer": {
+          "text": "Plantarle cara a la bruja: sin ella, los lobos no se quedan",
+          "skill": "intimidation",
+          "dc": 14,
+          "success": {
+            "who": "Bruja Baroviana",
+            "text": "Maldito seas… Está bien, me voy. ¡Lobos, conmigo!"
+          },
+          "partial": {
+            "who": "Bruja Baroviana",
+            "text": "Atrás, lobos… Atrás, he dicho."
+          },
+          "failure": {
+            "who": "Bruja Baroviana",
+            "text": "¡Ji, ji! ¡A por {él|ella}, lobos!"
+          }
+        },
+        "engañar": {
+          "text": "Gritar que los de la bodega sueltan a sus perros",
+          "dc": 13,
+          "success": {
+            "who": "Bruja Baroviana",
+            "text": "¿Perros de la bodega? No me arriesgo. ¡Lobos, nos vamos!"
+          },
+          "failure": {
+            "who": "Bruja Baroviana",
+            "text": "En esa bodega no queda ni un perro."
+          }
+        },
+        "no": [
+          "entregarse"
+        ]
+      }
+    },
+    {
+      "id": "puertas_krezk",
+      "name": "Puertas de Krezk",
+      "locationName": "Aldea de Krezk",
+      "map": [
+        "##################",
+        "#^^^^^^....^^^^^^#",
+        "#......c..c......#",
+        "#................#",
+        "#..b..........b..#",
+        "#.bb....~~....bb.#",
+        "#bbb....~~....bbb#",
+        "#bb............bb#",
+        "#b....C....C....b#",
+        "#bb............bb#",
+        "##################"
+      ],
+      "partyStart": [
+        {
+          "x": 8,
+          "y": 2
+        },
+        {
+          "x": 9,
+          "y": 2
+        },
+        {
+          "x": 8,
+          "y": 3
+        },
+        {
+          "x": 9,
+          "y": 3
+        }
+      ],
+      "enemies": [
+        {
+          "name": "Hombre Lobo",
           "x": 8,
           "y": 8
         },
         {
-          "name": "Tótem de ramas",
-          "x": 13,
-          "y": 3
+          "name": "Lobo gris",
+          "x": 3,
+          "y": 7
         },
         {
-          "name": "Tótem de ramas",
-          "x": 13,
+          "name": "Lobo gris",
+          "x": 14,
           "y": 7
         }
       ],
       "avoid": [
         {
           "kind": "hablar",
-          "text": "Unirte al canto como uno más y acercarte a la gema",
-          "skill": "deception",
-          "dc": 15,
+          "text": "Hacer sonar la campana de la puerta y encender antorchas en la muralla",
+          "skill": "intimidation",
+          "dc": 16,
           "success": {
-            "who": "{companero}",
-            "text": "Están en trance: ni nos miran. Ya tengo la gema. Bajemos la colina sin correr."
+            "who": "Hombre Lobo",
+            "text": "Grrr… Fuego y campanas. ¡A la niebla, manada!"
           },
           "failure": {
-            "who": "Druida de Yester",
-            "text": "¡Tú no cantas como nosotros!"
+            "who": "Hombre Lobo",
+            "text": "¿Una campana? Ja, ja… Me reiré mientras toca."
           }
         },
         {
           "kind": "huir",
-          "text": "Bajar la colina antes de que acabe el canto",
-          "dc": 12
+          "text": "Retirarse al bosque hasta que se vayan",
+          "dc": 13
         }
       ],
       "parley": {
-        "leader": "Druida de Yester",
+        "leader": "Hombre Lobo",
         "convencer": {
-          "text": "Plantarte junto al muñeco de ramas con una antorcha: si no se van, arde",
+          "text": "Hacer sonar la campana de la puerta y pedir antorchas en la muralla",
           "skill": "intimidation",
-          "dc": 15,
+          "dc": 16,
           "success": {
-            "who": "Druida de Yester",
-            "text": "Atrás… atrás todos. Que no queme al Señor de las Ramas."
+            "who": "Hombre Lobo",
+            "text": "Grrr… Demasiadas antorchas. ¡A la niebla, manada!"
           },
           "partial": {
-            "who": "Druida de Yester",
-            "text": "La antorcha… Quietos todos."
+            "who": "Hombre Lobo",
+            "text": "Grrr… Fuego. Atrás, atrás."
           },
           "failure": {
-            "who": "Druida de Yester",
-            "text": "¡Quémalo! ¡Volverá a crecer!"
+            "who": "Hombre Lobo",
+            "text": "Cuatro antorchas no asustan a un hombre lobo."
           }
         },
         "engañar": {
-          "text": "Unirte al canto como uno más y acercarte a la gema",
+          "text": "Gritar a la muralla que tiren ya la plata",
           "dc": 15,
           "success": {
-            "who": "{companero}",
-            "text": "Vuelven al trance y ya no nos miran. Ya tengo la gema. Bajemos sin correr."
+            "who": "Hombre Lobo",
+            "text": "¿Plata? ¡A la niebla, manada! ¡Ya!"
           },
           "failure": {
-            "who": "Druida de Yester",
-            "text": "¡Ese verso no es! ¡No es de los nuestros!"
+            "who": "Hombre Lobo",
+            "text": "De la muralla no cae nada. Ja, ja…"
           }
         },
         "no": [
@@ -2895,424 +3951,225 @@
       }
     },
     {
-      "id": "camino_vino",
-      "name": "El camino de la bodega",
-      "locationName": "Bodega El Mago de los Vinos",
+      "id": "choza_baba_lysaga",
+      "name": "La choza de Baba Lysaga",
+      "locationName": "Ruinas de Berez",
       "map": [
-        "######################",
-        "#bbbb.bbb..bbbb.bbbbb#",
-        "#b.....b......b....bb#",
-        "#.....~~...c.........#",
-        "#....................#",
-        "#.........c....~~....#",
-        "#b....bb......b.....b#",
-        "#bbbbb.bbbb.bbbbb.bbb#",
-        "######################"
+        "####################",
+        "#WWmm.....b....mmWW#",
+        "#Wm......#####...mW#",
+        "#m.......#.k.#....m#",
+        "#........#...#.....#",
+        "#..b.....##D##..b..#",
+        "#.................x#",
+        "#m....c.......c...m#",
+        "#wm.............mmw#",
+        "#wwm...b....b...mww#",
+        "####################"
       ],
       "partyStart": [
         {
           "x": 1,
-          "y": 3
-        },
-        {
-          "x": 1,
-          "y": 4
+          "y": 6
         },
         {
           "x": 2,
-          "y": 4
+          "y": 6
         },
         {
-          "x": 1,
-          "y": 5
+          "x": 2,
+          "y": 7
+        },
+        {
+          "x": 3,
+          "y": 7
         }
       ],
       "enemies": [
         {
-          "name": "Lobo gris",
-          "x": 9,
-          "y": 2
+          "name": "Baba Lysaga",
+          "x": 12,
+          "y": 4
         },
         {
-          "name": "Lobo gris",
-          "x": 12,
+          "name": "Espantapájaros",
+          "x": 5,
+          "y": 3
+        },
+        {
+          "name": "Espantapájaros",
+          "x": 16,
           "y": 6
         },
         {
-          "name": "Plaga de agujas",
-          "x": 16,
-          "y": 2
-        },
-        {
-          "name": "Plaga de agujas",
-          "x": 18,
-          "y": 5
+          "name": "Enjambre de insectos",
+          "x": 9,
+          "y": 8
         }
       ],
       "avoid": [
         {
           "kind": "esconderse",
-          "text": "Tapar a los caballos con mantas y cruzar despacio, contra el viento",
-          "dc": 13,
+          "text": "Cruzar el barro cuando la bruja entre en la choza y sacar la gema por la ventana",
+          "dc": 15,
           "success": {
             "who": "{companero}",
-            "text": "Husmean hacia otro lado. El carro ya está al otro lado del camino, sin un rasguño."
-          }
-        },
-        {
-          "kind": "hablar",
-          "text": "Tirarles la carne del carro lejos del camino",
-          "skill": "survival",
-          "dc": 13,
-          "success": {
-            "who": "{companero}",
-            "text": "¡Van a por la carne! Y las figuras de ramas se quedan quietas, sin nadie a quien seguir."
-          },
-          "failure": {
-            "who": "{companero}",
-            "text": "¡Prefieren los caballos!"
-          }
-        }
-      ]
-    },
-    {
-      "id": "patio_argynvostholt",
-      "name": "Patio de Argynvostholt",
-      "locationName": "Argynvostholt",
-      "map": [
-        "##################",
-        "#k..##......##..g#",
-        "#.~..#..C...#..~.#",
-        "#....#......#....#",
-        "##L##......~.....#",
-        "#.c....^^^^....c.#",
-        "#......^^^^......#",
-        "#~..S........S..~#",
-        "#........~.......#",
-        "#g.c..........c..#",
-        "##################"
-      ],
-      "partyStart": [
-        {
-          "x": 7,
-          "y": 9
-        },
-        {
-          "x": 8,
-          "y": 9
-        },
-        {
-          "x": 9,
-          "y": 9
-        },
-        {
-          "x": 10,
-          "y": 9
-        }
-      ],
-      "enemies": [
-        {
-          "name": "Revenant",
-          "x": 9,
-          "y": 2
-        }
-      ],
-      "chests": [
-        {
-          "x": 1,
-          "y": 1,
-          "items": [
-            "Poción de curación mayor"
-          ]
-        }
-      ],
-      "avoid": [
-        {
-          "kind": "hablar",
-          "text": "Decirle al caballero que venís a acabar con el vampiro, como su orden",
-          "skill": "persuasion",
-          "dc": 14,
-          "success": {
-            "who": "Revenant",
-            "text": "Entonces id. Y no volváis hasta que esté hecho.",
-            "effects": [
-              {
-                "standing": "La Orden del Dragón de Plata",
-                "amount": 1
-              }
-            ]
-          },
-          "failure": {
-            "who": "Revenant",
-            "text": "Eso dijeron los últimos."
+            "text": "Los espantapájaros siguen mirando al camino. ¡La gema ya está fuera, por la ventana! Salgamos detrás."
           }
         },
         {
           "kind": "huir",
-          "text": "Salir del patio antes de que os alcance",
+          "text": "Volver por el pantano antes de que os vean",
           "dc": 12
         }
       ],
       "parley": {
-        "leader": "Revenant",
-        "convencer": {
-          "text": "Decirle al caballero que venís a acabar con el vampiro, como su orden",
-          "dc": 15,
+        "leader": "Baba Lysaga",
+        "engañar": {
+          "text": "Gritarle que su hijo, el conde, la llama al castillo",
+          "dc": 17,
           "success": {
-            "who": "Revenant",
-            "text": "Como mi orden… Entonces id. Y no volváis hasta que esté hecho.",
-            "effects": [
-              {
-                "standing": "La Orden del Dragón de Plata",
-                "amount": 1
-              }
-            ]
+            "who": "Baba Lysaga",
+            "text": "¿Me llama? ¿A mí? ¡Mi niño me llama! ¡Espantapájaros, conmigo, al castillo!"
           },
           "partial": {
-            "who": "Revenant",
-            "text": "…Habla. Te escucho."
+            "who": "Baba Lysaga",
+            "text": "¿Mi hijo? ¿Me llama a mí…?"
           },
           "failure": {
-            "who": "Revenant",
-            "text": "Eso dijeron los últimos."
+            "who": "Baba Lysaga",
+            "text": "Mi hijo nunca me llama."
           }
         },
         "no": [
           "entregarse",
           "sobornar",
-          "engañar"
+          "convencer"
         ]
       }
     },
     {
-      "id": "vinedo_bodega",
-      "name": "Viñedo de la Bodega",
-      "locationName": "Bodega El Mago de los Vinos",
+      "id": "cima_yester",
+      "name": "La cima de la colina Yester",
+      "locationName": "Colina Yester",
       "map": [
         "####################",
-        "#..........#TT..T..#",
-        "#.bbbbbbb..#.......#",
-        "#..........D...k...#",
-        "#.bbbbbbb..#.......#",
-        "#..........#########",
-        "#.bbbbbbb..........#",
-        "#..................#",
-        "#.bbbbbbb....c.....#",
-        "#............T.....#",
-        "#.bbbbbbb..........#",
+        "#bb.C....C....C..bb#",
+        "#b....C......C....b#",
+        "#..C.............C.#",
+        "#.........##.......#",
+        "#..C.....###k....C.#",
+        "#.........##.......#",
+        "#..C.............C.#",
+        "#.....C......C.....#",
+        "#bb.C....C....C..bb#",
         "####################"
       ],
       "partyStart": [
         {
-          "x": 15,
-          "y": 8
+          "x": 1,
+          "y": 4
         },
         {
-          "x": 16,
-          "y": 8
+          "x": 1,
+          "y": 5
         },
         {
-          "x": 15,
-          "y": 9
-        },
-        {
-          "x": 16,
-          "y": 9
-        }
-      ],
-      "enemies": [
-        {
-          "name": "Bruja Baroviana",
           "x": 2,
-          "y": 1
+          "y": 5
         },
         {
-          "name": "Lobo gris",
-          "x": 5,
-          "y": 3
-        },
-        {
-          "name": "Lobo gris",
-          "x": 9,
-          "y": 7
-        },
-        {
-          "name": "Lobo gris",
-          "x": 4,
-          "y": 9
-        }
-      ],
-      "avoid": [
-        {
-          "kind": "hablar",
-          "text": "Plantarle cara a la bruja: sin ella, los lobos no se quedan",
-          "skill": "intimidation",
-          "dc": 14,
-          "success": {
-            "who": "Bruja Baroviana",
-            "text": "Maldito seas… Me voy. ¡Lobos, conmigo!"
-          },
-          "failure": {
-            "who": "Bruja Baroviana",
-            "text": "¡Ji! ¡Lobos, salid de las cepas!"
-          }
-        },
-        {
-          "kind": "huir",
-          "text": "Volver a la bodega y atrancar la puerta",
-          "dc": 11
-        }
-      ],
-      "parley": {
-        "leader": "Bruja Baroviana",
-        "sobornar": {
-          "text": "Ofrecerle a la bruja monedas y una botella para que se lleve a sus lobos",
-          "gold": 8,
-          "success": {
-            "who": "Bruja Baroviana",
-            "text": "Monedas y una botella… Me voy. ¡Lobos, aquí!"
-          },
-          "failure": {
-            "who": "Bruja Baroviana",
-            "text": "El conde me dará la bodega entera."
-          }
-        },
-        "convencer": {
-          "text": "Plantarle cara a la bruja: sin ella, los lobos no se quedan",
-          "skill": "intimidation",
-          "dc": 14,
-          "success": {
-            "who": "Bruja Baroviana",
-            "text": "Maldito seas… Está bien, me voy. ¡Lobos, conmigo!"
-          },
-          "partial": {
-            "who": "Bruja Baroviana",
-            "text": "Atrás, lobos… Atrás, he dicho."
-          },
-          "failure": {
-            "who": "Bruja Baroviana",
-            "text": "¡Ji, ji! ¡A por {él|ella}, lobos!"
-          }
-        },
-        "engañar": {
-          "text": "Gritar que los de la bodega sueltan a sus perros",
-          "dc": 13,
-          "success": {
-            "who": "Bruja Baroviana",
-            "text": "¿Perros de la bodega? No me arriesgo. ¡Lobos, nos vamos!"
-          },
-          "failure": {
-            "who": "Bruja Baroviana",
-            "text": "En esa bodega no queda ni un perro."
-          }
-        },
-        "no": [
-          "entregarse"
-        ]
-      }
-    },
-    {
-      "id": "puertas_krezk",
-      "name": "Puertas de Krezk",
-      "locationName": "Aldea de Krezk",
-      "map": [
-        "##################",
-        "#^^^^^^....^^^^^^#",
-        "#......c..c......#",
-        "#................#",
-        "#..b..........b..#",
-        "#.bb....~~....bb.#",
-        "#bbb....~~....bbb#",
-        "#bb............bb#",
-        "#b....C....C....b#",
-        "#bb............bb#",
-        "##################"
-      ],
-      "partyStart": [
-        {
-          "x": 8,
-          "y": 2
-        },
-        {
-          "x": 9,
-          "y": 2
-        },
-        {
-          "x": 8,
-          "y": 3
-        },
-        {
-          "x": 9,
-          "y": 3
+          "x": 1,
+          "y": 6
         }
       ],
       "enemies": [
         {
-          "name": "Hombre Lobo",
+          "name": "Druida de Yester",
+          "x": 12,
+          "y": 4
+        },
+        {
+          "name": "Druida de Yester",
+          "x": 12,
+          "y": 6
+        },
+        {
+          "name": "Plaga de agujas",
+          "x": 15,
+          "y": 2
+        },
+        {
+          "name": "Plaga de agujas",
+          "x": 16,
+          "y": 8
+        },
+        {
+          "name": "Plaga de agujas",
           "x": 8,
           "y": 8
         },
         {
-          "name": "Lobo gris",
-          "x": 3,
-          "y": 7
+          "name": "Tótem de ramas",
+          "x": 13,
+          "y": 3
         },
         {
-          "name": "Lobo gris",
-          "x": 14,
+          "name": "Tótem de ramas",
+          "x": 13,
           "y": 7
         }
       ],
       "avoid": [
         {
           "kind": "hablar",
-          "text": "Hacer sonar la campana de la puerta y encender antorchas en la muralla",
-          "skill": "intimidation",
-          "dc": 16,
-          "success": {
-            "who": "Hombre Lobo",
-            "text": "Grrr… Fuego y campanas. ¡A la niebla, manada!"
-          },
-          "failure": {
-            "who": "Hombre Lobo",
-            "text": "¿Una campana? Ja, ja… Me reiré mientras toca."
-          }
-        },
-        {
-          "kind": "huir",
-          "text": "Retirarse al bosque hasta que se vayan",
-          "dc": 13
-        }
-      ],
-      "parley": {
-        "leader": "Hombre Lobo",
-        "convencer": {
-          "text": "Hacer sonar la campana de la puerta y pedir antorchas en la muralla",
-          "skill": "intimidation",
-          "dc": 16,
-          "success": {
-            "who": "Hombre Lobo",
-            "text": "Grrr… Demasiadas antorchas. ¡A la niebla, manada!"
-          },
-          "partial": {
-            "who": "Hombre Lobo",
-            "text": "Grrr… Fuego. Atrás, atrás."
-          },
-          "failure": {
-            "who": "Hombre Lobo",
-            "text": "Cuatro antorchas no asustan a un hombre lobo."
-          }
-        },
-        "engañar": {
-          "text": "Gritar a la muralla que tiren ya la plata",
+          "text": "Unirte al canto como uno más y acercarte a la gema",
+          "skill": "deception",
           "dc": 15,
           "success": {
-            "who": "Hombre Lobo",
-            "text": "¿Plata? ¡A la niebla, manada! ¡Ya!"
+            "who": "{companero}",
+            "text": "Están en trance: ni nos miran. Ya tengo la gema. Bajemos la colina sin correr."
           },
           "failure": {
-            "who": "Hombre Lobo",
-            "text": "De la muralla no cae nada. Ja, ja…"
+            "who": "Druida de Yester",
+            "text": "¡Tú no cantas como nosotros!"
+          }
+        },
+        {
+          "kind": "huir",
+          "text": "Bajar la colina antes de que acabe el canto",
+          "dc": 12
+        }
+      ],
+      "parley": {
+        "leader": "Druida de Yester",
+        "convencer": {
+          "text": "Plantarte junto al muñeco de ramas con una antorcha: si no se van, arde",
+          "skill": "intimidation",
+          "dc": 15,
+          "success": {
+            "who": "Druida de Yester",
+            "text": "Atrás… atrás todos. Que no queme al Señor de las Ramas."
+          },
+          "partial": {
+            "who": "Druida de Yester",
+            "text": "La antorcha… Quietos todos."
+          },
+          "failure": {
+            "who": "Druida de Yester",
+            "text": "¡Quémalo! ¡Volverá a crecer!"
+          }
+        },
+        "engañar": {
+          "text": "Unirte al canto como uno más y acercarte a la gema",
+          "dc": 15,
+          "success": {
+            "who": "{companero}",
+            "text": "Vuelven al trance y ya no nos miran. Ya tengo la gema. Bajemos sin correr."
+          },
+          "failure": {
+            "who": "Druida de Yester",
+            "text": "¡Ese verso no es! ¡No es de los nuestros!"
           }
         },
         "no": [
@@ -3320,98 +4177,6 @@
           "sobornar"
         ]
       }
-    },
-    {
-      "id": "cripta_strahd",
-      "name": "La Cripta de Strahd",
-      "locationName": "Castillo Ravenloft",
-      "map": [
-        "##################",
-        "#.......^^.......#",
-        "#..C...^^^^...C..#",
-        "#......^^^^......#",
-        "#..#..........#..#",
-        "#................#",
-        "#..C..#....#..C..#",
-        "#................#",
-        "#..#..........#..#",
-        "#.......~~.......#",
-        "#..c..........c..#",
-        "##################"
-      ],
-      "partyStart": [
-        {
-          "x": 7,
-          "y": 10
-        },
-        {
-          "x": 8,
-          "y": 10
-        },
-        {
-          "x": 9,
-          "y": 10
-        },
-        {
-          "x": 10,
-          "y": 10
-        }
-      ],
-      "enemies": [
-        {
-          "name": "Strahd von Zarovich",
-          "x": 8,
-          "y": 2
-        },
-        {
-          "name": "Engendro Vampírico",
-          "x": 3,
-          "y": 5
-        }
-      ],
-      "avoid": [
-        {
-          "kind": "huir",
-          "text": "Correr escaleras arriba antes de que se cierre la cripta",
-          "dc": 16,
-          "failure": {
-            "who": "Strahd von Zarovich",
-            "text": "¿Ya os vais? La reja baja sola. Quedaos un poco más."
-          }
-        }
-      ],
-      "parley": {
-        "leader": "Strahd von Zarovich",
-        "no": [
-          "entregarse",
-          "sobornar",
-          "convencer",
-          "engañar"
-        ]
-      },
-      "traps": [
-        {
-          "name": "Losa del murciélago",
-          "x": 8,
-          "y": 7,
-          "tell": "En el pasillo central hay una losa con un murciélago grabado, y sin polvo encima.",
-          "damage": "2d10",
-          "condition": "prone",
-          "spotDC": 15,
-          "disarmDC": 15
-        },
-        {
-          "name": "Dardos en la pared",
-          "x": 1,
-          "y": 7,
-          "tell": "Agujeros pequeños en la pared, a la altura del cuello.",
-          "damage": "2d8",
-          "condition": "poisoned",
-          "spotDC": 15,
-          "disarmDC": 14,
-          "once": true
-        }
-      ]
     }
   ],
   "quests": [
@@ -3561,6 +4326,24 @@
       ]
     },
     {
+      "id": "q_cripta",
+      "name": "El Señor de Barovia",
+      "act": 5,
+      "levels": [
+        6,
+        7
+      ],
+      "boardId": "cripta_strahd",
+      "description": "Bajo el castillo, en su cripta, Strahd os espera junto a su ataúd. O cae él, o caéis {vosotros|vosotras}.",
+      "objectives": [
+        {
+          "type": "eliminate",
+          "label": "Derrotar a Strahd",
+          "target": "Strahd von Zarovich"
+        }
+      ]
+    },
+    {
       "id": "q-enc-taller-ataudero",
       "name": "El taller del ataudero",
       "act": 2,
@@ -3586,6 +4369,102 @@
           "type": "unseen",
           "label": "Sin despertar a los que duermen en las cajas",
           "optional": true
+        }
+      ]
+    },
+    {
+      "id": "q_argynvostholt",
+      "name": "El Caballero sin Descanso",
+      "act": 3,
+      "boardId": "patio_argynvostholt",
+      "description": "En el patio de Argynvostholt vaga un caballero no-muerto de la Orden del Dragón de Plata. No distingue entre los siervos del vampiro y quien entra sin permiso.",
+      "objectives": [
+        {
+          "type": "eliminate",
+          "label": "Derrotar al Revenant",
+          "target": "Revenant"
+        }
+      ]
+    },
+    {
+      "id": "q-enc-camino-vino",
+      "name": "El camino de la bodega",
+      "act": 3,
+      "boardId": "camino_vino",
+      "description": "El carro del vino sale hacia Krezk y los lobos salen del bosque a por los caballos. Hay que llegar al otro lado del camino.",
+      "objectives": [
+        {
+          "type": "reach_cell",
+          "label": "Llevar el carro al final del camino",
+          "cell": {
+            "x": 20,
+            "y": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": "q_bodega",
+      "name": "El Viñedo Asediado",
+      "act": 3,
+      "boardId": "vinedo_bodega",
+      "description": "Una bruja y su manada de lobos rondan las viñas de la Bodega El Mago de los Vinos. Sin vino, Barovia pierde lo poco que le queda.",
+      "objectives": [
+        {
+          "type": "eliminate_all",
+          "label": "Limpiar el viñedo"
+        }
+      ]
+    },
+    {
+      "id": "q_krezk",
+      "name": "Lobos a las Puertas",
+      "act": 4,
+      "boardId": "puertas_krezk",
+      "description": "Un hombre lobo y su manada salen de la niebla ante las puertas de Krezk. Los de dentro no abren hasta que se vayan.",
+      "objectives": [
+        {
+          "type": "eliminate",
+          "label": "Acabar con el hombre lobo",
+          "target": "Hombre Lobo"
+        }
+      ]
+    },
+    {
+      "id": "q-enc-islote-torre",
+      "name": "El islote de la torre",
+      "act": 3,
+      "boardId": "islote_torre",
+      "description": "La manada cruza el camino de tierra y rodea la torre. Hay que guardar las dos puertas cinco rondas, hasta que se canse; si un lobo entra, se acabó. El lago es hondo: a quien caiga, le cuesta salir.",
+      "objectives": [
+        {
+          "type": "hold",
+          "label": "Que no entren en la torre: guardar las dos puertas cinco rondas",
+          "cells": [
+            {
+              "x": 6,
+              "y": 5
+            },
+            {
+              "x": 9,
+              "y": 7
+            }
+          ],
+          "rounds": 5
+        }
+      ]
+    },
+    {
+      "id": "q-enc-cueva-madre-noche",
+      "name": "La cueva de la Madre Noche",
+      "act": 4,
+      "boardId": "cueva_madre_noche",
+      "description": "Kiril espera en el fondo de la cueva, junto a la estatua de la Madre Noche. Los niños están en las jaulas de los lados.",
+      "objectives": [
+        {
+          "type": "eliminate",
+          "label": "Acabar con Kiril",
+          "target": "Kiril Stoyanovich"
         }
       ]
     },
@@ -3641,120 +4520,6 @@
           "label": "Parar el canto de los druidas",
           "target": "Druida de Yester",
           "optional": true
-        }
-      ]
-    },
-    {
-      "id": "q-enc-islote-torre",
-      "name": "El islote de la torre",
-      "act": 3,
-      "boardId": "islote_torre",
-      "description": "La manada cruza el camino de tierra y rodea la torre. Hay que guardar las dos puertas cinco rondas, hasta que se canse; si un lobo entra, se acabó. El lago es hondo: a quien caiga, le cuesta salir.",
-      "objectives": [
-        {
-          "type": "hold",
-          "label": "Que no entren en la torre: guardar las dos puertas cinco rondas",
-          "cells": [
-            {
-              "x": 6,
-              "y": 5
-            },
-            {
-              "x": 9,
-              "y": 7
-            }
-          ],
-          "rounds": 5
-        }
-      ]
-    },
-    {
-      "id": "q-enc-cueva-madre-noche",
-      "name": "La cueva de la Madre Noche",
-      "act": 4,
-      "boardId": "cueva_madre_noche",
-      "description": "Kiril espera en el fondo de la cueva, junto a la estatua de la Madre Noche. Los niños están en las jaulas de los lados.",
-      "objectives": [
-        {
-          "type": "eliminate",
-          "label": "Acabar con Kiril",
-          "target": "Kiril Stoyanovich"
-        }
-      ]
-    },
-    {
-      "id": "q-enc-camino-vino",
-      "name": "El camino de la bodega",
-      "act": 3,
-      "boardId": "camino_vino",
-      "description": "El carro del vino sale hacia Krezk y los lobos salen del bosque a por los caballos. Hay que llegar al otro lado del camino.",
-      "objectives": [
-        {
-          "type": "reach_cell",
-          "label": "Llevar el carro al final del camino",
-          "cell": {
-            "x": 20,
-            "y": 4
-          }
-        }
-      ]
-    },
-    {
-      "id": "q_argynvostholt",
-      "name": "El Caballero sin Descanso",
-      "act": 3,
-      "boardId": "patio_argynvostholt",
-      "description": "En el patio de Argynvostholt vaga un caballero no-muerto de la Orden del Dragón de Plata. No distingue entre los siervos del vampiro y quien entra sin permiso.",
-      "objectives": [
-        {
-          "type": "eliminate",
-          "label": "Derrotar al Revenant",
-          "target": "Revenant"
-        }
-      ]
-    },
-    {
-      "id": "q_bodega",
-      "name": "El Viñedo Asediado",
-      "act": 3,
-      "boardId": "vinedo_bodega",
-      "description": "Una bruja y su manada de lobos rondan las viñas de la Bodega El Mago de los Vinos. Sin vino, Barovia pierde lo poco que le queda.",
-      "objectives": [
-        {
-          "type": "eliminate_all",
-          "label": "Limpiar el viñedo"
-        }
-      ]
-    },
-    {
-      "id": "q_krezk",
-      "name": "Lobos a las Puertas",
-      "act": 4,
-      "boardId": "puertas_krezk",
-      "description": "Un hombre lobo y su manada salen de la niebla ante las puertas de Krezk. Los de dentro no abren hasta que se vayan.",
-      "objectives": [
-        {
-          "type": "eliminate",
-          "label": "Acabar con el hombre lobo",
-          "target": "Hombre Lobo"
-        }
-      ]
-    },
-    {
-      "id": "q_cripta",
-      "name": "El Señor de Barovia",
-      "act": 5,
-      "levels": [
-        6,
-        7
-      ],
-      "boardId": "cripta_strahd",
-      "description": "Bajo el castillo, en su cripta, Strahd os espera junto a su ataúd. O cae él, o caéis {vosotros|vosotras}.",
-      "objectives": [
-        {
-          "type": "eliminate",
-          "label": "Derrotar a Strahd",
-          "target": "Strahd von Zarovich"
         }
       ]
     }
@@ -3833,6 +4598,30 @@
       "aspecto": "Mujer de unos treinta, con el pelo negro largo bajo un pañuelo rojo bordado, grandes aros de oro y una sonrisa con todos los dientes. Corpiño verde oscuro con flores bordadas y un collar de monedas de oro."
     },
     {
+      "id": "rahadin",
+      "name": "Rahadin",
+      "trade": "Chambelán del castillo",
+      "where": "Castillo Ravenloft",
+      "wants": "Servir al conde. Nada más.",
+      "knows": "Cada pasillo del castillo y dónde espera el amo esta noche.",
+      "secret": "Quien se le acerca oye en la cabeza los gritos de los miles que ha matado.",
+      "voice": "Tranquila y sin prisa. «El amo os espera.»",
+      "service": "",
+      "aspecto": "Elfo de piel gris violácea, con el pelo negro largo, orejas puntiagudas y ojos rojos. Traje morado oscuro de cuello alto con ribetes dorados; el puño de una espada asoma tras el hombro."
+    },
+    {
+      "id": "cyrus-belview",
+      "name": "Cyrus Belview",
+      "trade": "Criado del castillo",
+      "where": "Castillo Ravenloft",
+      "wants": "Llevar a los invitados a «su habitación de la torre».",
+      "knows": "Dónde está la llave del cofre de la corona, que lleva al cuello.",
+      "secret": "La habitación de la torre se alcanza por un ascensor que llena la cabina de gas de dormir.",
+      "voice": "Se ríe solo. Cuenta chistes malos en el peor momento.",
+      "service": "",
+      "aspecto": "Hombre de unos cincuenta, flaco y encorvado, con el pelo negro engominado, orejas puntiagudas, una sonrisa enorme de dientes torcidos y un ojo verde de cristal. Chaqueta negra y una llave grande de hierro colgada al cuello."
+    },
+    {
       "id": "stanimir",
       "name": "Stanimir",
       "trade": "Viejo vistani",
@@ -3855,6 +4644,18 @@
       "voice": "Grita. Da golpes en la mesa. Llora cuando nombra a la niña.",
       "service": "",
       "aspecto": "Hombre de unos cincuenta, corpulento, con el pelo negro en coleta, barba negra larga y los ojos rojos de llorar. Chaleco granate bordado en oro sobre camisa beige y cadenas de oro al cuello; una botella de vino en la mano."
+    },
+    {
+      "id": "ermitano-cascada",
+      "name": "El ermitaño de la cascada",
+      "trade": "Mago que ha perdido la memoria",
+      "where": "La Cascada del Tser",
+      "wants": "Recordar su nombre. Lo tiene en la punta de la lengua desde hace un año.",
+      "knows": "Cómo es el castillo por dentro: estuvo allí y peleó con el conde, aunque no recuerda cómo acabó.",
+      "secret": "Recuerda mucho más de lo que dice. Se hace el loco para que los murciélagos del conde dejen de buscarle.",
+      "voice": "Habla solo y a trozos, y de pronto suelta algo muy sensato.",
+      "service": "",
+      "aspecto": "Anciano de unos ochenta, con el pelo y la barba blancos, largos y alborotados. Túnica azul con capucha y faja marrón con una piedra azul; un bastón de madera torcido."
     },
     {
       "id": "baron-vargas-vallakovich",
@@ -4037,6 +4838,18 @@
       "aspecto": "Caballero muerto, de piel gris plateada, calvo, con la cara hundida y los ojos pálidos. Armadura de placas plateada con sobreveste azul y un dragón dorado bordado; un yelmo bajo el brazo."
     },
     {
+      "id": "dragomir-nido",
+      "name": "Dragomir",
+      "trade": "Guardián del nido de los cuervos",
+      "where": "El Nido de la Pluma",
+      "wants": "Que alguien lleve noticias del castillo a la bodega sin que le sigan los murciélagos.",
+      "knows": "Qué caminos vigilan los murciélagos del conde y a qué horas.",
+      "secret": "La primera gema de la bodega la perdió él: se la cambió a la vieja del molino por un pastel que le hizo soñar con su mujer muerta.",
+      "voice": "Habla poco y con la cabeza ladeada, como un pájaro.",
+      "service": "",
+      "aspecto": "Hombre de unos sesenta, con el pelo gris corto y barba gris corta. Capa negra larga y ropa oscura; un cuervo negro posado en el hombro."
+    },
+    {
       "id": "davian-martikov",
       "name": "Davian Martikov",
       "trade": "Dueño de la bodega",
@@ -4097,6 +4910,18 @@
       "aspecto": "Mujer de unos treinta, con el pelo negro largo y salvaje, orejas de lobo, ojos amarillos y colmillos. Capa de piel gris sobre los hombros y corpiño marrón."
     },
     {
+      "id": "nikolai-barquero",
+      "name": "Nikolai",
+      "trade": "Barquero del lago Baratok",
+      "where": "Torre de Van Richten",
+      "wants": "Que le paguen lo que le prometió el viejo de la torre antes de irse.",
+      "knows": "Que el viejo de la torre se marchó hace un mes en un carro de feria, y que desde entonces los lobos rondan el islote.",
+      "secret": "Vio a una mujer vistani entrar en la torre por una ventana alta, sin tocar la puerta. No se lo ha contado a nadie.",
+      "voice": "Masculla entre dientes y escupe al agua antes de cada frase.",
+      "service": "",
+      "aspecto": "Hombre de unos cuarenta y cinco, con una barba negra espesa y cejas pobladas. Gorra de visera parda y abrigo de lona marrón con cuello claro; un remo al hombro."
+    },
+    {
       "id": "muriel-vinshaw",
       "name": "Muriel Vinshaw",
       "trade": "Espía de los Guardianes de la Pluma",
@@ -4121,42 +4946,6 @@
       "aspecto": "Fantasma de un hombre enorme y calvo, de piel verde pálida, con una barba verde larga y los ojos blancos. Abrigo oscuro con una cadena gruesa cruzada al pecho."
     },
     {
-      "id": "rahadin",
-      "name": "Rahadin",
-      "trade": "Chambelán del castillo",
-      "where": "Castillo Ravenloft",
-      "wants": "Servir al conde. Nada más.",
-      "knows": "Cada pasillo del castillo y dónde espera el amo esta noche.",
-      "secret": "Quien se le acerca oye en la cabeza los gritos de los miles que ha matado.",
-      "voice": "Tranquila y sin prisa. «El amo os espera.»",
-      "service": "",
-      "aspecto": "Elfo de piel gris violácea, con el pelo negro largo, orejas puntiagudas y ojos rojos. Traje morado oscuro de cuello alto con ribetes dorados; el puño de una espada asoma tras el hombro."
-    },
-    {
-      "id": "cyrus-belview",
-      "name": "Cyrus Belview",
-      "trade": "Criado del castillo",
-      "where": "Castillo Ravenloft",
-      "wants": "Llevar a los invitados a «su habitación de la torre».",
-      "knows": "Dónde está la llave del cofre de la corona, que lleva al cuello.",
-      "secret": "La habitación de la torre se alcanza por un ascensor que llena la cabina de gas de dormir.",
-      "voice": "Se ríe solo. Cuenta chistes malos en el peor momento.",
-      "service": "",
-      "aspecto": "Hombre de unos cincuenta, flaco y encorvado, con el pelo negro engominado, orejas puntiagudas, una sonrisa enorme de dientes torcidos y un ojo verde de cristal. Chaqueta negra y una llave grande de hierro colgada al cuello."
-    },
-    {
-      "id": "nikolai-barquero",
-      "name": "Nikolai",
-      "trade": "Barquero del lago Baratok",
-      "where": "Torre de Van Richten",
-      "wants": "Que le paguen lo que le prometió el viejo de la torre antes de irse.",
-      "knows": "Que el viejo de la torre se marchó hace un mes en un carro de feria, y que desde entonces los lobos rondan el islote.",
-      "secret": "Vio a una mujer vistani entrar en la torre por una ventana alta, sin tocar la puerta. No se lo ha contado a nadie.",
-      "voice": "Masculla entre dientes y escupe al agua antes de cada frase.",
-      "service": "",
-      "aspecto": "Hombre de unos cuarenta y cinco, con una barba negra espesa y cejas pobladas. Gorra de visera parda y abrigo de lona marrón con cuello claro; un remo al hombro."
-    },
-    {
       "id": "gavril-druida",
       "name": "Gavril",
       "trade": "Druida joven",
@@ -4167,30 +4956,6 @@
       "voice": "Habla en susurros y no deja de mirar las piedras negras.",
       "service": "",
       "aspecto": "Chico de unos veinte, delgado, con el pelo castaño revuelto, ojeras y cara asustada. Capucha verde oliva y un collar de cuentas de piedra gris."
-    },
-    {
-      "id": "ermitano-cascada",
-      "name": "El ermitaño de la cascada",
-      "trade": "Mago que ha perdido la memoria",
-      "where": "La Cascada del Tser",
-      "wants": "Recordar su nombre. Lo tiene en la punta de la lengua desde hace un año.",
-      "knows": "Cómo es el castillo por dentro: estuvo allí y peleó con el conde, aunque no recuerda cómo acabó.",
-      "secret": "Recuerda mucho más de lo que dice. Se hace el loco para que los murciélagos del conde dejen de buscarle.",
-      "voice": "Habla solo y a trozos, y de pronto suelta algo muy sensato.",
-      "service": "",
-      "aspecto": "Anciano de unos ochenta, con el pelo y la barba blancos, largos y alborotados. Túnica azul con capucha y faja marrón con una piedra azul; un bastón de madera torcido."
-    },
-    {
-      "id": "dragomir-nido",
-      "name": "Dragomir",
-      "trade": "Guardián del nido de los cuervos",
-      "where": "El Nido de la Pluma",
-      "wants": "Que alguien lleve noticias del castillo a la bodega sin que le sigan los murciélagos.",
-      "knows": "Qué caminos vigilan los murciélagos del conde y a qué horas.",
-      "secret": "La primera gema de la bodega la perdió él: se la cambió a la vieja del molino por un pastel que le hizo soñar con su mujer muerta.",
-      "voice": "Habla poco y con la cabeza ladeada, como un pájaro.",
-      "service": "",
-      "aspecto": "Hombre de unos sesenta, con el pelo gris corto y barba gris corta. Capa negra larga y ropa oscura; un cuervo negro posado en el hombro."
     }
   ],
   "contracts": [
@@ -4285,28 +5050,6 @@
       "boardId": ""
     },
     {
-      "id": "e-el-taller-del-ataudero",
-      "title": "El taller del ataudero",
-      "verb": "recuperar",
-      "chain": {
-        "id": "c-san-andral",
-        "part": 2,
-        "of": 2
-      },
-      "patron": "Padre Lucian Petrovich",
-      "faction": {
-        "id": "la-corte-de-strahd",
-        "against": true
-      },
-      "where": "Ciudad de Vallaki",
-      "act": 2,
-      "noFight": false,
-      "reward": 30,
-      "rewardText": "30 de oro y agua bendita de la iglesia",
-      "twist": "En el piso de arriba hay cajas llenas de tierra. No están vacías.",
-      "boardId": "taller_ataudero"
-    },
-    {
       "id": "e-el-zapatero-del-armario",
       "title": "El zapatero del armario",
       "verb": "negociar",
@@ -4362,48 +5105,56 @@
       "boardId": ""
     },
     {
-      "id": "e-la-gema-de-la-bruja",
-      "title": "La gema de la bruja",
-      "verb": "recuperar",
-      "chain": {
-        "id": "c-las-gemas-de-la-vid",
-        "part": 2,
-        "of": 3
-      },
-      "patron": "Davian Martikov",
-      "faction": {
-        "id": "los-guardianes-de-la-pluma",
-        "against": false
-      },
-      "where": "Ruinas de Berez",
+      "id": "e-un-vestido-de-novia",
+      "title": "Un vestido de novia",
+      "verb": "entregar",
+      "chain": null,
+      "patron": "El Abad",
+      "faction": null,
+      "where": "Aldea de Krezk",
       "act": 3,
-      "noFight": false,
-      "reward": 40,
-      "rewardText": "40 de oro y un barril de Dragón Rojo",
-      "twist": "La bruja no robó la gema por gusto: con ella le ha dado vida a su choza, que se levanta sobre las raíces y anda.",
-      "boardId": "choza_baba_lysaga"
+      "noFight": true,
+      "reward": 30,
+      "rewardText": "El Abad cura del todo, una vez, a quien se lo pidáis",
+      "twist": "El vestido es para una novia cosida con trozos de muertas del cementerio de Krezk. El Abad quiere regalársela al conde para que deje de sufrir.",
+      "boardId": ""
     },
     {
-      "id": "e-la-colina-de-los-druidas",
-      "title": "La colina de los druidas",
-      "verb": "limpiar",
+      "id": "e-el-taller-del-ataudero",
+      "title": "El taller del ataudero",
+      "verb": "recuperar",
       "chain": {
-        "id": "c-las-gemas-de-la-vid",
-        "part": 3,
-        "of": 3
+        "id": "c-san-andral",
+        "part": 2,
+        "of": 2
       },
-      "patron": "Davian Martikov",
+      "patron": "Padre Lucian Petrovich",
       "faction": {
-        "id": "los-guardianes-de-la-pluma",
-        "against": false
+        "id": "la-corte-de-strahd",
+        "against": true
       },
-      "where": "Colina Yester",
+      "where": "Ciudad de Vallaki",
+      "act": 2,
+      "noFight": false,
+      "reward": 30,
+      "rewardText": "30 de oro y agua bendita de la iglesia",
+      "twist": "En el piso de arriba hay cajas llenas de tierra. No están vacías.",
+      "boardId": "taller_ataudero"
+    },
+    {
+      "id": "e-el-vino-de-krezk",
+      "title": "El vino de Krezk",
+      "verb": "escoltar",
+      "chain": null,
+      "patron": "Dmitri Krezkov",
+      "faction": null,
+      "where": "Bodega El Mago de los Vinos",
       "act": 3,
       "noFight": false,
-      "reward": 45,
-      "rewardText": "45 de oro, y los Martikov os deben un favor",
-      "twist": "Los druidas no quieren la gema para ellos: la han metido en un muñeco de ramas gigante con la cara del conde. Con ella, el muñeco puede despertar.",
-      "boardId": "cima_yester"
+      "reward": 25,
+      "rewardText": "25 de oro, y Krezk os abre sus puertas",
+      "twist": "Los lobos no van a por la carga: van a por los caballos. Sin caballos el carro no llega, y en Krezk el vino es lo único que les queda.",
+      "boardId": "camino_vino"
     },
     {
       "id": "e-aullidos-en-la-torre",
@@ -4450,37 +5201,59 @@
       "boardId": "cueva_madre_noche"
     },
     {
-      "id": "e-un-vestido-de-novia",
-      "title": "Un vestido de novia",
-      "verb": "entregar",
-      "chain": null,
-      "patron": "El Abad",
-      "faction": null,
-      "where": "Aldea de Krezk",
-      "act": 3,
-      "noFight": true,
-      "reward": 30,
-      "rewardText": "El Abad cura del todo, una vez, a quien se lo pidáis",
-      "twist": "El vestido es para una novia cosida con trozos de muertas del cementerio de Krezk. El Abad quiere regalársela al conde para que deje de sufrir.",
-      "boardId": ""
-    },
-    {
-      "id": "e-el-vino-de-krezk",
-      "title": "El vino de Krezk",
-      "verb": "escoltar",
-      "chain": null,
-      "patron": "Dmitri Krezkov",
-      "faction": null,
-      "where": "Bodega El Mago de los Vinos",
+      "id": "e-la-gema-de-la-bruja",
+      "title": "La gema de la bruja",
+      "verb": "recuperar",
+      "chain": {
+        "id": "c-las-gemas-de-la-vid",
+        "part": 2,
+        "of": 3
+      },
+      "patron": "Davian Martikov",
+      "faction": {
+        "id": "los-guardianes-de-la-pluma",
+        "against": false
+      },
+      "where": "Ruinas de Berez",
       "act": 3,
       "noFight": false,
-      "reward": 25,
-      "rewardText": "25 de oro, y Krezk os abre sus puertas",
-      "twist": "Los lobos no van a por la carga: van a por los caballos. Sin caballos el carro no llega, y en Krezk el vino es lo único que les queda.",
-      "boardId": "camino_vino"
+      "reward": 40,
+      "rewardText": "40 de oro y un barril de Dragón Rojo",
+      "twist": "La bruja no robó la gema por gusto: con ella le ha dado vida a su choza, que se levanta sobre las raíces y anda.",
+      "boardId": "choza_baba_lysaga"
+    },
+    {
+      "id": "e-la-colina-de-los-druidas",
+      "title": "La colina de los druidas",
+      "verb": "limpiar",
+      "chain": {
+        "id": "c-las-gemas-de-la-vid",
+        "part": 3,
+        "of": 3
+      },
+      "patron": "Davian Martikov",
+      "faction": {
+        "id": "los-guardianes-de-la-pluma",
+        "against": false
+      },
+      "where": "Colina Yester",
+      "act": 3,
+      "noFight": false,
+      "reward": 45,
+      "rewardText": "45 de oro, y los Martikov os deben un favor",
+      "twist": "Los druidas no quieren la gema para ellos: la han metido en un muñeco de ramas gigante con la cara del conde. Con ella, el muñeco puede despertar.",
+      "boardId": "cima_yester"
     }
   ],
   "rumors": [
+    {
+      "id": "r-el-nido-de-la-pluma",
+      "by": "Urwin Martikov",
+      "where": "",
+      "text": "Si algún día necesitáis ayuda contra el conde, id al campanario viejo del bosque, a un día de aquí. Decid que os manda Urwin. Y no lo contéis en voz alta.",
+      "truth": "si",
+      "leadsTo": "El Nido de la Pluma"
+    },
     {
       "id": "r-el-conde-y-la-hija",
       "by": "Alenka",
@@ -4538,6 +5311,22 @@
       "leadsTo": ""
     },
     {
+      "id": "r-el-corazon-de-cristal",
+      "by": "Cyrus Belview",
+      "where": "Castillo Ravenloft",
+      "text": "En la torre alta late un corazón de cristal. Mientras late, al amo no le entra ninguna herida.",
+      "truth": "si",
+      "leadsTo": ""
+    },
+    {
+      "id": "r-la-cena",
+      "by": "Rahadin",
+      "where": "Castillo Ravenloft",
+      "text": "El amo os espera a cenar. Sois sus {invitados|invitadas}, y nadie se levanta de la mesa antes de tiempo.",
+      "truth": "si",
+      "leadsTo": ""
+    },
+    {
       "id": "r-el-mago-de-la-cascada",
       "by": "Stanimir",
       "where": "Campamento del Estanque Tser",
@@ -4570,12 +5359,12 @@
       "leadsTo": "Ciudad de Vallaki"
     },
     {
-      "id": "r-el-nido-de-la-pluma",
-      "by": "Urwin Martikov",
-      "where": "",
-      "text": "Si algún día necesitáis ayuda contra el conde, id al campanario viejo del bosque, a un día de aquí. Decid que os manda Urwin. Y no lo contéis en voz alta.",
+      "id": "r-donde-duerme-el-conde",
+      "by": "El ermitaño de la cascada",
+      "where": "La Cascada del Tser",
+      "text": "El conde no duerme en una cama. Duerme abajo del todo, entre los muertos de su familia, y hay que bajar mucho para encontrarlo.",
       "truth": "si",
-      "leadsTo": "El Nido de la Pluma"
+      "leadsTo": ""
     },
     {
       "id": "r-los-festivales",
@@ -4690,6 +5479,14 @@
       "leadsTo": ""
     },
     {
+      "id": "r-el-viento-del-norte",
+      "by": "Dragomir",
+      "where": "El Nido de la Pluma",
+      "text": "Los murciélagos del conde no vuelan con viento del norte. Si tenéis que cruzar el valle de noche, que sea con viento del norte.",
+      "truth": "si",
+      "leadsTo": ""
+    },
+    {
       "id": "r-las-tres-gemas",
       "by": "Davian Martikov",
       "where": "Bodega El Mago de los Vinos",
@@ -4738,6 +5535,22 @@
       "leadsTo": ""
     },
     {
+      "id": "r-emil-vive",
+      "by": "Zuleika Toranescu",
+      "where": "Guarida de los Hombres Lobo",
+      "text": "Mi marido Emil no está muerto: el conde lo tiene encerrado en las mazmorras de su castillo.",
+      "truth": "si",
+      "leadsTo": "Castillo Ravenloft"
+    },
+    {
+      "id": "r-la-puerta-sin-pomo",
+      "by": "Nikolai",
+      "where": "Torre de Van Richten",
+      "text": "La puerta de hierro no tiene pomo, pero el viejo entraba sin llave. Tocaba algo de la pared, a la izquierda, y la puerta se abría sola.",
+      "truth": "si",
+      "leadsTo": ""
+    },
+    {
       "id": "r-la-bruja-y-los-cuervos",
       "by": "Muriel Vinshaw",
       "where": "Ruinas de Berez",
@@ -4754,58 +5567,10 @@
       "leadsTo": ""
     },
     {
-      "id": "r-emil-vive",
-      "by": "Zuleika Toranescu",
-      "where": "Guarida de los Hombres Lobo",
-      "text": "Mi marido Emil no está muerto: el conde lo tiene encerrado en las mazmorras de su castillo.",
-      "truth": "si",
-      "leadsTo": "Castillo Ravenloft"
-    },
-    {
-      "id": "r-el-corazon-de-cristal",
-      "by": "Cyrus Belview",
-      "where": "Castillo Ravenloft",
-      "text": "En la torre alta late un corazón de cristal. Mientras late, al amo no le entra ninguna herida.",
-      "truth": "si",
-      "leadsTo": ""
-    },
-    {
-      "id": "r-la-cena",
-      "by": "Rahadin",
-      "where": "Castillo Ravenloft",
-      "text": "El amo os espera a cenar. Sois sus {invitados|invitadas}, y nadie se levanta de la mesa antes de tiempo.",
-      "truth": "si",
-      "leadsTo": ""
-    },
-    {
-      "id": "r-la-puerta-sin-pomo",
-      "by": "Nikolai",
-      "where": "Torre de Van Richten",
-      "text": "La puerta de hierro no tiene pomo, pero el viejo entraba sin llave. Tocaba algo de la pared, a la izquierda, y la puerta se abría sola.",
-      "truth": "si",
-      "leadsTo": ""
-    },
-    {
       "id": "r-el-muneco-anda",
       "by": "Gavril",
       "where": "Colina Yester",
       "text": "El muñeco de ramas no está muerto. Cuando le metan la gema en el pecho, echará a andar, y lo primero que pisará será la bodega.",
-      "truth": "si",
-      "leadsTo": ""
-    },
-    {
-      "id": "r-donde-duerme-el-conde",
-      "by": "El ermitaño de la cascada",
-      "where": "La Cascada del Tser",
-      "text": "El conde no duerme en una cama. Duerme abajo del todo, entre los muertos de su familia, y hay que bajar mucho para encontrarlo.",
-      "truth": "si",
-      "leadsTo": ""
-    },
-    {
-      "id": "r-el-viento-del-norte",
-      "by": "Dragomir",
-      "where": "El Nido de la Pluma",
-      "text": "Los murciélagos del conde no vuelan con viento del norte. Si tenéis que cruzar el valle de noche, que sea con viento del norte.",
       "truth": "si",
       "leadsTo": ""
     }
@@ -4858,7 +5623,15 @@
             {
               "id": "ireena",
               "text": "¿Por qué te preocupa tanto tu hermana?",
-              "next": "ireena"
+              "next": "ireena",
+              "if": [
+                {
+                  "said": "padre"
+                },
+                {
+                  "said": "carta"
+                }
+              ]
             },
             {
               "id": "carta",
@@ -4866,7 +5639,8 @@
               "if": {
                 "item": "Carta de Kolyan Indirovich"
               },
-              "next": "carta"
+              "next": "carta",
+              "hidden": true
             },
             {
               "id": "bruja",
@@ -4897,12 +5671,22 @@
             {
               "id": "elfo",
               "text": "Los míos viven siglos. He visto a otros como ese conde.",
-              "if": {
-                "species": [
-                  "Elfo",
-                  "Media elfa"
-                ]
-              },
+              "if": [
+                {
+                  "species": [
+                    "Elfo",
+                    "Media elfa"
+                  ],
+                  "said": "padre"
+                },
+                {
+                  "species": [
+                    "Elfo",
+                    "Media elfa"
+                  ],
+                  "said": "ireena"
+                }
+              ],
               "next": "elfo"
             },
             {
@@ -4937,7 +5721,7 @@
         {
           "id": "padre",
           "mood": "triste",
-          "line": "Murió hace tres días. El corazón no le aguantó tantas noches con los lobos arañando la puerta. Y no encuentro a nadie que me ayude a llevar el ataúd a la iglesia.",
+          "line": "Murió hace tres días. El corazón no le aguantó tantas noches con los lobos arañando la puerta. Y no encuentro a nadie que me ayude a llevar el ataúd a la iglesia. Y ahora solo quedo yo para cuidar de mi hermana, Ireena.",
           "journal": "Kolyan, el burgomaestre de la aldea, murió hace tres días. Ismark no encuentra quien le ayude a enterrarlo.",
           "effects": [
             {
@@ -5132,7 +5916,8 @@
                   "bond": 1
                 }
               ],
-              "next": "ajos"
+              "next": "ajos",
+              "hidden": true
             },
             {
               "id": "vigilo",

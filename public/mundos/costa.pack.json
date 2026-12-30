@@ -6407,9 +6407,19 @@
             {
               "id": "marinero",
               "text": "He pasado muchas noches de guardia en un barco. Puedo velar una.",
-              "if": {
-                "background": "marinero"
-              },
+              "if": [
+                {
+                  "background": "marinero",
+                  "said": "lista"
+                },
+                {
+                  "background": "marinero",
+                  "milestone": {
+                    "id": "lo-que-no-se-cuenta",
+                    "is": "done"
+                  }
+                }
+              ],
               "tag": "Marinero",
               "effects": [
                 {
@@ -6424,7 +6434,8 @@
               "reply": {
                 "text": "La del fondo, la que da al mar. Si oyes algo, no te asomes.",
                 "mood": "triste"
-              }
+              },
+              "next": "inicio"
             },
             {
               "id": "adios",
@@ -6600,6 +6611,12 @@
                 },
                 "failure": {
                   "next": "cierra"
+                }
+              },
+              "if": {
+                "milestone": {
+                  "id": "la-tumba-de-mateo",
+                  "is": "done"
                 }
               }
             },
@@ -6870,7 +6887,24 @@
                 "failure": {
                   "next": "no-cuento"
                 }
-              }
+              },
+              "if": [
+                {
+                  "said": "galerna"
+                },
+                {
+                  "milestone": {
+                    "id": "las-viudas-de-la-galerna",
+                    "is": "open"
+                  }
+                },
+                {
+                  "milestone": {
+                    "id": "las-viudas-de-la-galerna",
+                    "is": "done"
+                  }
+                }
+              ]
             },
             {
               "id": "velar",
@@ -7003,7 +7037,21 @@
                 "failure": {
                   "next": "duermo"
                 }
-              }
+              },
+              "if": [
+                {
+                  "milestone": {
+                    "id": "la-tumba-de-mateo",
+                    "is": "open"
+                  }
+                },
+                {
+                  "milestone": {
+                    "id": "la-tumba-de-mateo",
+                    "is": "done"
+                  }
+                }
+              ]
             },
             {
               "id": "adios",
@@ -7234,7 +7282,21 @@
             {
               "id": "bajamar",
               "text": "¿Cuándo es la bajamar grande?",
-              "next": "bajamar"
+              "next": "bajamar",
+              "if": [
+                {
+                  "milestone": {
+                    "id": "el-diario-del-cura",
+                    "is": "done"
+                  }
+                },
+                {
+                  "milestone": {
+                    "id": "la-bajamar",
+                    "is": "open"
+                  }
+                }
+              ]
             },
             {
               "id": "cinco",
@@ -7248,7 +7310,21 @@
                 "failure": {
                   "next": "percebe"
                 }
-              }
+              },
+              "if": [
+                {
+                  "milestone": {
+                    "id": "las-viudas-de-la-galerna",
+                    "is": "done"
+                  }
+                },
+                {
+                  "milestone": {
+                    "id": "el-diario-del-cura",
+                    "is": "done"
+                  }
+                }
+              ]
             },
             {
               "id": "comprar",
@@ -7480,7 +7556,11 @@
               "id": "soldado",
               "text": "Necesito que me arregles el arma. He visto lo que sube del agua.",
               "if": {
-                "class": "Soldado"
+                "class": "Soldado",
+                "milestone": {
+                  "id": "la-vela",
+                  "is": "done"
+                }
               },
               "tag": "Soldado",
               "reply": {

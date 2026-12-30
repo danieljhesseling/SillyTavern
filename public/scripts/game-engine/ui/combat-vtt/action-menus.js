@@ -17,6 +17,8 @@
  * Puro: ni DOM ni motor. Lo dibuja `action-bar.js`.
  */
 
+import { COMBAT_STANCES } from '../../rules/combat-stances.js';
+
 /**
  * @typedef {Object} TargetView Un enemigo o un aliado, como lo enseña una lista.
  * @property {string} id
@@ -1011,6 +1013,33 @@ export function buildBonusMenu(s, slotChoice = {}) {
     if (bonus.length > 0) sections.push({ title: 'De tu clase y tu magia', items: bonus.map(a => abilityItem(a, s, Number(slotChoice[a.id]) || 0)) });
     const free = (s.abilities || []).filter(a => a.cost === 'free');
     if (free.length > 0) sections.push({ title: 'Sin gastar nada', items: free.map(a => abilityItem(a, s)) });
+    // Oleada 1 (M2.3): Posturas tácticas de combate.
+    /** @type {MenuItem[]} */
+    const stanceItems = Object.values(COMBAT_STANCES).map(st => ({
+        kind: 'card',
+        key: `stance:${st.id}`,
+        pick: `stance:${st.id}`,
+        name: st.label,
+        icon: st.icon,
+        tone: 'move',
+        desc: st.describe,
+        badges: [{ text: 'Postura', kind: 'cost' }],
+        enabled: Boolean(s.isPlayerTurn),
+        reason: s.isPlayerTurn ? '' : 'No es tu turno.',
+    }));
+    stanceItems.push({
+        kind: 'card',
+        key: 'stance:ninguna',
+        pick: 'stance:ninguna',
+        name: 'Postura equilibrada',
+        icon: 'fa-scale-balanced',
+        tone: 'quiet',
+        desc: 'Desactiva cualquier postura activa y vuelve a tus valores base.',
+        badges: [{ text: 'Gratis', kind: 'cost' }],
+        enabled: Boolean(s.isPlayerTurn),
+        reason: s.isPlayerTurn ? '' : 'No es tu turno.',
+    });
+    sections.push({ title: 'Posturas tácticas', items: stanceItems });
     return { id: 'adicional', title: 'Acción adicional', icon: 'fa-bolt-lightning', sections };
 }
 

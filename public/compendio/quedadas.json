@@ -4230,6 +4230,306 @@
           ]
         }
       ]
+    },
+    {
+      "id": "rango-ismark-4",
+      "kind": "rango",
+      "name": "Ismark Kolyanovich · rango 4",
+      "who": "Ismark Kolyanovich",
+      "rank": 4,
+      "unlock": {
+        "type": "mision",
+        "label": "El juramento de Barovia",
+        "describe": "Ismark quiere recuperar el anillo del burgomestre enterrado junto a su padre antes de que los saqueadores lo vendan.",
+        "quest": {
+          "id": "ismark-juramento",
+          "title": "El juramento de Barovia",
+          "where": "El cementerio viejo",
+          "pitch": "Ismark quiere recuperar el anillo del burgomestre enterrado junto a su padre antes de que los saqueadores lo vendan.",
+          "endings": [
+            {
+              "id": "guardar",
+              "title": "Custodiar el anillo",
+              "summary": "El anillo vuelve al pecho de Ismark como símbolo de esperanza para la aldea."
+            },
+            {
+              "id": "entregar",
+              "title": "Donarlo al pueblo",
+              "summary": "El valor del sello paga comida y leña para las familias más pobres."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "rango-ireena-4",
+      "kind": "rango",
+      "name": "Ireena Kolyana · rango 4",
+      "who": "Ireena Kolyana",
+      "rank": 4,
+      "unlock": {
+        "type": "mision",
+        "label": "El retrato velado",
+        "describe": "Un viejo pintor guarda un lienzo que muestra el verdadero origen de Ireena.",
+        "quest": {
+          "id": "ireena-retrato",
+          "title": "El retrato velado",
+          "where": "La capilla del sendero",
+          "pitch": "Un viejo pintor guarda un lienzo que muestra el verdadero origen de Ireena.",
+          "endings": [
+            {
+              "id": "conservar",
+              "title": "Conservar la verdad",
+              "summary": "Ireena guarda el retrato y deja de temer lo que significa su rostro."
+            },
+            {
+              "id": "quemar",
+              "title": "Entregarlo al fuego",
+              "summary": "Las cenizas sellan el pasado: Ireena elige quién quiere ser hoy."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "rango-eva-4",
+      "kind": "rango",
+      "name": "Madam Eva · rango 4",
+      "who": "Madam Eva",
+      "rank": 4,
+      "unlock": {
+        "type": "mision",
+        "label": "La carta que falta",
+        "describe": "Un naipe extraviado de la baraja de Tarokka anuncia una traición inminente.",
+        "quest": {
+          "id": "eva-carta-rota",
+          "title": "La carta que falta",
+          "where": "El cruce de la niebla",
+          "pitch": "Un naipe extraviado de la baraja de Tarokka anuncia una traición inminente.",
+          "endings": [
+            {
+              "id": "leer",
+              "title": "Leer el presagio",
+              "summary": "El grupo acepta el riesgo y conoce antes que nadie el giro del destino."
+            },
+            {
+              "id": "sellar",
+              "title": "Sellar la carta",
+              "summary": "Madam Eva cose el naipe en seda negra para retrasar la tormenta."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "rango-vanrichten-4",
+      "kind": "rango",
+      "name": "Rudolph van Richten · rango 4",
+      "who": "Rudolph van Richten",
+      "rank": 4,
+      "unlock": {
+        "type": "mision",
+        "label": "La última cacería",
+        "describe": "Un antiguo aprendiz convertido en monstruo ha dejado un rastro hasta una torre aislada.",
+        "quest": {
+          "id": "vanrichten-ultima-caza",
+          "title": "La última cacería",
+          "where": "La torre en ruinas",
+          "pitch": "Un antiguo aprendiz convertido en monstruo ha dejado un rastro hasta una torre aislada.",
+          "endings": [
+            {
+              "id": "redimir",
+              "title": "Ofrecer descanso",
+              "summary": "Van Richten cierra la vieja herida con más paz que odio."
+            },
+            {
+              "id": "ejecutar",
+              "title": "Cumplir el oficio",
+              "summary": "El cazador termina el trabajo sin temblar, aunque el silencio pesa esa noche."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "rango-ezmerelda-4",
+      "kind": "rango",
+      "name": "Ezmerelda d'Avenir · rango 4",
+      "who": "Ezmerelda d'Avenir",
+      "rank": 4,
+      "unlock": {
+        "type": "mision",
+        "label": "Cenizas del carromato",
+        "describe": "La familia de Ezmerelda dejó un relicario oculto en los restos de un campamento quemado.",
+        "quest": {
+          "id": "ezmerelda-carromato",
+          "title": "Cenizas del carromato",
+          "where": "El camino del bosque",
+          "pitch": "La familia de Ezmerelda dejó un relicario oculto en los restos de un campamento quemado.",
+          "endings": [
+            {
+              "id": "rescatar",
+              "title": "Recuperar el relicario",
+              "summary": "Ezmerelda abraza el recuerdo de los suyos y jura honrarlo."
+            },
+            {
+              "id": "partir",
+              "title": "Seguir adelante",
+              "summary": "Deja atrás los símbolos rotos y entrega las piezas al gremio."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "rango-bran-4",
+      "kind": "rango",
+      "name": "Bran · rango 4",
+      "who": "Bran",
+      "rank": 4,
+      "unlock": {
+        "type": "mision",
+        "label": "El estandarte hundido",
+        "describe": "El pendón de su antigua compañía yace en una capilla inundada junto al vado.",
+        "quest": {
+          "id": "bran-estandarte",
+          "title": "El estandarte hundido",
+          "where": "El vado del río",
+          "pitch": "El pendón de su antigua compañía yace en una capilla inundada junto al vado.",
+          "endings": [
+            {
+              "id": "alzar",
+              "title": "Alzar el estandarte",
+              "summary": "El símbolo vuelve a ondear en el gremio y recuerda a los caídos."
+            },
+            {
+              "id": "enterrar",
+              "title": "Enterrarlo con honor",
+              "summary": "Bran coloca la tela sobre piedra seca y cierra por fin su duelo."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "rango-aldara-4",
+      "kind": "rango",
+      "name": "Aldara · rango 4",
+      "who": "Aldara",
+      "rank": 4,
+      "unlock": {
+        "type": "mision",
+        "label": "El códice sellado",
+        "describe": "Un grimorio peligroso amenaza con filtrarse fuera de los muros de la biblioteca.",
+        "quest": {
+          "id": "aldara-codice",
+          "title": "El códice sellado",
+          "where": "El archivo antiguo",
+          "pitch": "Un grimorio peligroso amenaza con filtrarse fuera de los muros de la biblioteca.",
+          "endings": [
+            {
+              "id": "custodiar",
+              "title": "Encerrarlo bajo llave",
+              "summary": "Aldara sella el tomo con tres runas y vigila personalmente su resguardo."
+            },
+            {
+              "id": "estudiar",
+              "title": "Transcribir el saber",
+              "summary": "Salva los capítulos seguros para ayudar a futuros aprendices del gremio."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "rango-doc-4",
+      "kind": "rango",
+      "name": "Arthur «Doc» · rango 4",
+      "who": "Arthur «Doc»",
+      "rank": 4,
+      "unlock": {
+        "type": "mision",
+        "label": "El remedio prohibido",
+        "describe": "Una fiebre extraña exige elegir entre una fórmula arriesgada o una cuarentena estricta.",
+        "quest": {
+          "id": "doc-peste",
+          "title": "El remedio prohibido",
+          "where": "La botica de la plaza",
+          "pitch": "Una fiebre extraña exige elegir entre una fórmula arriesgada o una cuarentena estricta.",
+          "endings": [
+            {
+              "id": "formula",
+              "title": "Probar la fórmula",
+              "summary": "El remedio salva rápido a los enfermos y consagra la fama de Doc."
+            },
+            {
+              "id": "cuarentena",
+              "title": "Sostener la cuarentena",
+              "summary": "Más lento pero seguro: nadie empeora y la ciudad confía en el método."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "rango-isolda-4",
+      "kind": "rango",
+      "name": "Isolda · rango 4",
+      "who": "Isolda",
+      "rank": 4,
+      "unlock": {
+        "type": "mision",
+        "label": "La campana de hierro",
+        "describe": "La campana que guiaba a los viajeros en la nieve se ha agrietado antes del invierno.",
+        "quest": {
+          "id": "isolda-campana",
+          "title": "La campana de hierro",
+          "where": "La ermita del monte",
+          "pitch": "La campana que guiaba a los viajeros en la nieve se ha agrietado antes del invierno.",
+          "endings": [
+            {
+              "id": "refundir",
+              "title": "Refundir el bronce",
+              "summary": "El sonido vuelve más claro que nunca sobre todo el valle."
+            },
+            {
+              "id": "cambiar",
+              "title": "Encender una baliza",
+              "summary": "Una hoguera eterna guía ahora los pasos incluso sin viento."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "rango-grimm-4",
+      "kind": "rango",
+      "name": "Grimm · rango 4",
+      "who": "Grimm",
+      "rank": 4,
+      "unlock": {
+        "type": "mision",
+        "label": "La deuda del norte",
+        "describe": "Un viejo capitán reclama una promesa hecha años atrás en una emboscada de nieve.",
+        "quest": {
+          "id": "grimm-deuda",
+          "title": "La deuda del norte",
+          "where": "La posta del paso",
+          "pitch": "Un viejo capitán reclama una promesa hecha años atrás en una emboscada de nieve.",
+          "endings": [
+            {
+              "id": "saldar",
+              "title": "Saldar la deuda",
+              "summary": "Grimm queda libre de su pasado y gana el respeto del norte."
+            },
+            {
+              "id": "romper",
+              "title": "Negarse al pago",
+              "summary": "Defiende al grupo frente al pasado y carga con un rival nuevo."
+            }
+          ]
+        }
+      }
     }
   ]
 }

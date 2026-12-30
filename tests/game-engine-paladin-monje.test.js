@@ -37,7 +37,8 @@ describe('las filas de clases.json', () => {
         const gear = startingGear({ classRow: paladin, forms });
         expect(gear.map(p => p.kitForm)).toEqual(expect.arrayContaining(['forma-cota-malla', 'forma-espada-larga', 'forma-escudo', 'forma-antorcha']));
         expect(gear.find(p => p.kitForm === 'forma-antorcha').quantity).toBe(STARTING_TORCHES);
-        // Medio lanzador como el explorador: espacios desde el nivel 2.
+        // Medio lanzador (2024): espacios desde el nivel 1.
+        expect(slotsFor(paladin, 1).slots[1]).toBe(2);
         expect(slotsFor(paladin, 2).slots[1]).toBe(2);
     });
 

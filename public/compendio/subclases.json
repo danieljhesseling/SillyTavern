@@ -1,0 +1,609 @@
+{
+  "version": 1,
+  "domain": "subclases",
+  "about": "Subclases reales de las 14 clases (Oleada 1, M1.1). Cada fila pertenece a una clase ('classId' igual al id de clases.json) y aporta 4 hitos en los niveles 3, 6, 10 y 14. Las subclases de un tercio de lanzador (Caballero Arcano y Embaucador Arcano) incluyen 'casting'.",
+  "rows": [
+    {
+      "id": "sub-maestro-batalla",
+      "name": "Maestro de Batalla",
+      "kind": "subclase",
+      "classId": "guerrero",
+      "weight": 10,
+      "tags": ["guerrero", "tactico", "marcial"],
+      "note": "Domina el campo con dados de superioridad, fintas y derribos precisos.",
+      "milestones": [
+        { "level": 3, "title": "Técnicas de combate", "describe": "+1 al ataque con armas y acceso a maniobras con dados de superioridad.", "effect": { "attack": 1 }, "ability": "hab-maniobra-desarme" },
+        { "level": 6, "title": "Conoce a tu enemigo", "describe": "+2 a Perspicacia y +2 a Iniciativa al leer la postura rival.", "effect": { "skill": "insight", "amount": 2, "initiative": 2 } },
+        { "level": 10, "title": "Superioridad mejorada", "describe": "+1 al ataque y golpes más letales con tus maniobras.", "effect": { "attack": 1 }, "ability": "hab-estocada-precisa" },
+        { "level": 14, "title": "Señor de la guerra", "describe": "+1 a la CA y +12 PG máximos por maestría táctica.", "effect": { "armorClass": 1, "maxHp": 12 } }
+      ]
+    },
+    {
+      "id": "sub-campeon",
+      "name": "Campeón",
+      "kind": "subclase",
+      "classId": "guerrero",
+      "weight": 10,
+      "tags": ["guerrero", "critico", "marcial"],
+      "note": "Perfección física pura: críticos frecuentes, vigor incansable y aguante heroico.",
+      "milestones": [
+        { "level": 3, "title": "Crítico mejorado", "describe": "Aciertas golpes críticos con 19 o 20 natural.", "effect": { "critRange": 1, "attack": 1 } },
+        { "level": 6, "title": "Atleta notable", "describe": "+2 a Atletismo, +2 a Iniciativa y +5 pies de velocidad.", "effect": { "skill": "athletics", "amount": 2, "speed": 5, "initiative": 2 } },
+        { "level": 10, "title": "Defensa indómita", "describe": "+1 a la CA y +10 PG máximos.", "effect": { "armorClass": 1, "maxHp": 10 } },
+        { "level": 14, "title": "Crítico superior", "describe": "Tus golpes críticos saltan con 18–20 natural.", "effect": { "critRange": 1 }, "ability": "hab-golpe-campeon" }
+      ]
+    },
+    {
+      "id": "sub-caballero-arcano",
+      "name": "Caballero Arcano",
+      "kind": "subclase",
+      "classId": "guerrero",
+      "weight": 8,
+      "tags": ["guerrero", "arcano", "marcial"],
+      "note": "Combina acero pesado con magia de evocación y abjuración.",
+      "casting": { "progression": "third", "ability": "intelligence", "mode": "known", "list": "mago", "cantrips": { "3": 2, "10": 3 }, "known": { "3": 3, "4": 4, "7": 5, "8": 6, "10": 7, "11": 8, "13": 9, "14": 10, "16": 11, "19": 12, "20": 13 } },
+      "milestones": [
+        { "level": 3, "title": "Vínculo de arma arcano", "describe": "Desbloqueas magia de un tercio de lanzador (lista de mago).", "effect": { "skill": "arcana", "amount": 2 } },
+        { "level": 6, "title": "Magia de guerra", "describe": "+1 al ataque y +1 a la CD de conjuros.", "effect": { "attack": 1, "spellDc": 1 } },
+        { "level": 10, "title": "Golpe sobrenatural", "describe": "+1 a la CA mediante runas protectoras.", "effect": { "armorClass": 1 }, "ability": "hab-hoja-arcana" },
+        { "level": 14, "title": "Carga arcana", "describe": "+5 pies de velocidad y +8 PG máximos.", "effect": { "speed": 5, "maxHp": 8 } }
+      ]
+    },
+    {
+      "id": "sub-berserker",
+      "name": "Berserker",
+      "kind": "subclase",
+      "classId": "barbaro",
+      "weight": 10,
+      "tags": ["barbaro", "furia", "marcial"],
+      "note": "Convierte cada herida y cada aliento en furia devastadora.",
+      "milestones": [
+        { "level": 3, "title": "Frenesí", "describe": "+1 al ataque y un tajo feroz alimentado por tu furia.", "effect": { "attack": 1 }, "ability": "hab-frenesi" },
+        { "level": 6, "title": "Furia ciega", "describe": "+8 PG máximos e inmunidad mental al miedo en combate.", "effect": { "maxHp": 8 } },
+        { "level": 10, "title": "Presencia intimidante", "describe": "+3 a Intimidación.", "effect": { "skill": "intimidation", "amount": 3 }, "ability": "hab-rugido-furia" },
+        { "level": 14, "title": "Represalia sangrienta", "describe": "+2 al ataque y +10 PG máximos.", "effect": { "attack": 2, "maxHp": 10 } }
+      ]
+    },
+    {
+      "id": "sub-corazon-salvaje",
+      "name": "Corazón Salvaje",
+      "kind": "subclase",
+      "classId": "barbaro",
+      "weight": 9,
+      "tags": ["barbaro", "monte", "marcial"],
+      "note": "Canaliza el espíritu del oso, el lobo y el águila en plena batalla.",
+      "milestones": [
+        { "level": 3, "title": "Tótem del oso", "describe": "+6 PG máximos y +1 a la CA por resistencia feral.", "effect": { "maxHp": 6, "armorClass": 1 } },
+        { "level": 6, "title": "Aspecto de la bestia", "describe": "+2 a Supervivencia y +5 pies de velocidad.", "effect": { "skill": "survival", "amount": 2, "speed": 5 } },
+        { "level": 10, "title": "Aullido de la manada", "describe": "+2 a Percepción.", "effect": { "skill": "perception", "amount": 2 }, "ability": "hab-espiritu-bestia" },
+        { "level": 14, "title": "Sintonía totémica", "describe": "+1 a la CA y +12 PG máximos.", "effect": { "armorClass": 1, "maxHp": 12 } }
+      ]
+    },
+    {
+      "id": "sub-fanatico",
+      "name": "Fanático",
+      "kind": "subclase",
+      "classId": "barbaro",
+      "weight": 8,
+      "tags": ["barbaro", "fe", "marcial"],
+      "note": "Una voluntad divina lo empuja a golpear con luz o sombra más allá de la muerte.",
+      "milestones": [
+        { "level": 3, "title": "Furia divina", "describe": "+1 al ataque y golpes imbuidos de ardor sagrado.", "effect": { "attack": 1 }, "ability": "hab-furia-divina" },
+        { "level": 6, "title": "Fervor de los dioses", "describe": "+2 a Religión y +6 PG máximos.", "effect": { "skill": "religion", "amount": 2, "maxHp": 6 } },
+        { "level": 10, "title": "Presencia fanática", "describe": "+2 a Intimidación y +1 a la CA.", "effect": { "skill": "intimidation", "amount": 2, "armorClass": 1 } },
+        { "level": 14, "title": "Ira más allá de la muerte", "describe": "+15 PG máximos y +1 al ataque.", "effect": { "maxHp": 15, "attack": 1 } }
+      ]
+    },
+    {
+      "id": "sub-asesino",
+      "name": "Asesino",
+      "kind": "subclase",
+      "classId": "picaro",
+      "weight": 10,
+      "tags": ["picaro", "sombra", "critico"],
+      "note": "Golpea primero, golpea donde mata y desaparece antes del eco.",
+      "milestones": [
+        { "level": 3, "title": "Asesinar", "describe": "+2 a Iniciativa y ventaja letal abriendo combate.", "effect": { "initiative": 2, "critRange": 1 }, "ability": "hab-golpe-letal" },
+        { "level": 6, "title": "Veneno en la hoja", "describe": "+2 a Sigilo y +1 al ataque.", "effect": { "skill": "stealth", "amount": 2, "attack": 1 } },
+        { "level": 10, "title": "Infiltración experta", "describe": "+2 a Engaño y +2 a Juego de manos.", "effect": { "skill": "deception", "amount": 2, "initiative": 2 } },
+        { "level": 14, "title": "Golpe mortal", "describe": "+2 al ataque y +1 al rango de crítico.", "effect": { "attack": 2, "critRange": 1 }, "ability": "hab-ejecucion-sombra" }
+      ]
+    },
+    {
+      "id": "sub-embaucador-arcano",
+      "name": "Embaucador Arcano",
+      "kind": "subclase",
+      "classId": "picaro",
+      "weight": 8,
+      "tags": ["picaro", "arcano", "sombra"],
+      "note": "Combina trucos arcanos e ilusiones con cuchillos precisos.",
+      "casting": { "progression": "third", "ability": "intelligence", "mode": "known", "list": "mago", "cantrips": { "3": 3, "10": 4 }, "known": { "3": 3, "4": 4, "7": 5, "8": 6, "10": 7, "11": 8, "13": 9, "14": 10, "16": 11, "19": 12, "20": 13 } },
+      "milestones": [
+        { "level": 3, "title": "Mano de mago astuta", "describe": "Desbloqueas magia de un tercio de lanzador (lista de mago).", "effect": { "skill": "sleight", "amount": 2 } },
+        { "level": 6, "title": "Emboscada mágica", "describe": "+1 a la CD de conjuros y +2 a Sigilo.", "effect": { "spellDc": 1, "skill": "stealth", "amount": 2 } },
+        { "level": 10, "title": "Reflejo ilusorio", "describe": "+1 a la CA y +5 pies de velocidad.", "effect": { "armorClass": 1, "speed": 5 }, "ability": "hab-paso-bruma-picaro" },
+        { "level": 14, "title": "Ladrón de conjuros", "describe": "+1 a la CD de conjuros y +2 a Arcana.", "effect": { "spellDc": 1, "skill": "arcana", "amount": 2 } }
+      ]
+    },
+    {
+      "id": "sub-espadachin",
+      "name": "Espadachín",
+      "kind": "subclase",
+      "classId": "picaro",
+      "weight": 9,
+      "tags": ["picaro", "duelo", "sombra"],
+      "note": "Duelista carismático que entra, corta y se retira sin recibir un rasguño.",
+      "milestones": [
+        { "level": 3, "title": "Juego de pies elegante", "describe": "+5 pies de velocidad y +2 a Iniciativa.", "effect": { "speed": 5, "initiative": 2 } },
+        { "level": 6, "title": "Duelo audaz", "describe": "+1 al ataque y +2 a Persuasión.", "effect": { "attack": 1, "skill": "persuasion", "amount": 2 }, "ability": "hab-estocada-elegante" },
+        { "level": 10, "title": "Fanfarronería", "describe": "+1 a la CA y +2 a Acrobacias.", "effect": { "armorClass": 1, "skill": "acrobatics", "amount": 2 } },
+        { "level": 14, "title": "Maestro duelista", "describe": "+2 al ataque y +5 pies de velocidad.", "effect": { "attack": 2, "speed": 5 } }
+      ]
+    },
+    {
+      "id": "sub-vida",
+      "name": "Dominio de la Vida",
+      "kind": "subclase",
+      "classId": "clerigo",
+      "weight": 10,
+      "tags": ["clerigo", "fe", "sanacion"],
+      "note": "Sanador supremo que mantiene en pie al grupo incluso frente a la muerte.",
+      "milestones": [
+        { "level": 3, "title": "Discípulo de la vida", "describe": "+2 a Medicina y acceso a curación canalizada.", "effect": { "skill": "medicine", "amount": 2 }, "ability": "hab-preservar-vida" },
+        { "level": 6, "title": "Sanador bendito", "describe": "+8 PG máximos y +1 a la CA.", "effect": { "maxHp": 8, "armorClass": 1 } },
+        { "level": 10, "title": "Intervención de misericordia", "describe": "+1 a la CD de conjuros y plegaria de alivio.", "effect": { "spellDc": 1 }, "ability": "hab-plegaria-alivio" },
+        { "level": 14, "title": "Sanación suprema", "describe": "+10 PG máximos y +1 a la CD de conjuros.", "effect": { "maxHp": 10, "spellDc": 1 } }
+      ]
+    },
+    {
+      "id": "sub-tempestad",
+      "name": "Dominio de la Tempestad",
+      "kind": "subclase",
+      "classId": "clerigo",
+      "weight": 9,
+      "tags": ["clerigo", "fe", "rayo"],
+      "note": "Encarna la ira del cielo con truenos, relámpagos y armadura de guerra.",
+      "milestones": [
+        { "level": 3, "title": "Ira destructiva", "describe": "+1 al ataque y canalización eléctrica devastadora.", "effect": { "attack": 1 }, "ability": "hab-ira-destructiva" },
+        { "level": 6, "title": "Golpe de trueno", "describe": "+1 a la CD de conjuros y +1 a la CA.", "effect": { "spellDc": 1, "armorClass": 1 } },
+        { "level": 10, "title": "Alma de tormenta", "describe": "+2 a Intimidación y +5 pies de velocidad.", "effect": { "skill": "intimidation", "amount": 2, "speed": 5 }, "ability": "hab-tormenta-divina" },
+        { "level": 14, "title": "Hijo del relámpago", "describe": "+1 a la CD de conjuros y +8 PG máximos.", "effect": { "spellDc": 1, "maxHp": 8 } }
+      ]
+    },
+    {
+      "id": "sub-tumba",
+      "name": "Dominio de la Tumba",
+      "kind": "subclase",
+      "classId": "clerigo",
+      "weight": 8,
+      "tags": ["clerigo", "fe", "terror"],
+      "note": "Guardián del umbral entre vivos y muertos: anula críticos y sentencia a los impíos.",
+      "milestones": [
+        { "level": 3, "title": "Sendero a la tumba", "describe": "+2 a Religión y marca de vulnerabilidad.", "effect": { "skill": "religion", "amount": 2 }, "ability": "hab-sendero-tumba" },
+        { "level": 6, "title": "Centinela en la puerta", "describe": "+1 a la CA y +2 a Percepción.", "effect": { "armorClass": 1, "skill": "perception", "amount": 2 } },
+        { "level": 10, "title": "Vigilante de almas", "describe": "+1 a la CD de conjuros y +6 PG máximos.", "effect": { "spellDc": 1, "maxHp": 6 } },
+        { "level": 14, "title": "Guardián de las sombras", "describe": "+1 a la CD de conjuros y +10 PG máximos.", "effect": { "spellDc": 1, "maxHp": 10 }, "ability": "hab-juicio-sepulcro" }
+      ]
+    },
+    {
+      "id": "sub-luna",
+      "name": "Círculo de la Luna",
+      "kind": "subclase",
+      "classId": "druida",
+      "weight": 10,
+      "tags": ["druida", "monte", "bestia"],
+      "note": "Guerrero metamorfo capaz de adoptar formas de depredadores y elementales.",
+      "milestones": [
+        { "level": 3, "title": "Forma salvaje de combate", "describe": "+8 PG máximos y forma feral de oso pardo.", "effect": { "maxHp": 8 }, "ability": "hab-forma-oso" },
+        { "level": 6, "title": "Garras primigenias", "describe": "+1 al ataque y +1 a la CA.", "effect": { "attack": 1, "armorClass": 1 } },
+        { "level": 10, "title": "Forma elemental", "describe": "+12 PG máximos y forma de elemental salvaje.", "effect": { "maxHp": 12 }, "ability": "hab-forma-elemental" },
+        { "level": 14, "title": "Mil formas", "describe": "+1 a la CA y +10 PG máximos.", "effect": { "armorClass": 1, "maxHp": 10 } }
+      ]
+    },
+    {
+      "id": "sub-tierra",
+      "name": "Círculo de la Tierra",
+      "kind": "subclase",
+      "classId": "druida",
+      "weight": 9,
+      "tags": ["druida", "monte", "arcano"],
+      "note": "Sabio vinculado al bioma que recupera magia y domina las estaciones.",
+      "milestones": [
+        { "level": 3, "title": "Recuperación natural", "describe": "+2 a Naturaleza y +1 a la CD de conjuros.", "effect": { "skill": "nature", "amount": 2, "spellDc": 1 } },
+        { "level": 6, "title": "Zancada de la tierra", "describe": "+5 pies de velocidad y +2 a Supervivencia.", "effect": { "speed": 5, "skill": "survival", "amount": 2 }, "ability": "hab-raiz-ferrea" },
+        { "level": 10, "title": "Resguardo de la naturaleza", "describe": "+1 a la CA y +6 PG máximos.", "effect": { "armorClass": 1, "maxHp": 6 } },
+        { "level": 14, "title": "Santuario vivo", "describe": "+1 a la CD de conjuros y +8 PG máximos.", "effect": { "spellDc": 1, "maxHp": 8 } }
+      ]
+    },
+    {
+      "id": "sub-esporas",
+      "name": "Círculo de las Esporas",
+      "kind": "subclase",
+      "classId": "druida",
+      "weight": 8,
+      "tags": ["druida", "veneno", "terror"],
+      "note": "Encuentra vida en la descomposición y rodea a sus enemigos de micelios tóxicos.",
+      "milestones": [
+        { "level": 3, "title": "Halo de esporas", "describe": "+6 PG máximos y nube tóxica alrededor.", "effect": { "maxHp": 6 }, "ability": "hab-halo-esporas" },
+        { "level": 6, "title": "Infestación fúngica", "describe": "+1 al ataque y +2 a Naturaleza.", "effect": { "attack": 1, "skill": "nature", "amount": 2 } },
+        { "level": 10, "title": "Esporas propagadas", "describe": "+1 a la CD de conjuros.", "effect": { "spellDc": 1 }, "ability": "hab-nube-micelios" },
+        { "level": 14, "title": "Cuerpo fúngico", "describe": "+12 PG máximos y +1 a la CA.", "effect": { "maxHp": 12, "armorClass": 1 } }
+      ]
+    },
+    {
+      "id": "sub-evocacion",
+      "name": "Escuela de Evocación",
+      "kind": "subclase",
+      "classId": "mago",
+      "weight": 10,
+      "tags": ["mago", "arcano", "fuego"],
+      "note": "Moldea explosiones elementales sin rozar a sus aliados.",
+      "milestones": [
+        { "level": 3, "title": "Moldear conjuros", "describe": "+1 a la CD de conjuros de evocación.", "effect": { "spellDc": 1 }, "ability": "hab-sobrecarga-arcana" },
+        { "level": 6, "title": "Truco potente", "describe": "+1 al ataque con conjuros y +2 a Arcana.", "effect": { "attack": 1, "skill": "arcana", "amount": 2 } },
+        { "level": 10, "title": "Evocación potenciada", "describe": "+1 a la CD de conjuros.", "effect": { "spellDc": 1 } },
+        { "level": 14, "title": "Sobrecarga suprema", "describe": "+2 a la CD de conjuros.", "effect": { "spellDc": 2 }, "ability": "hab-estallido-evocador" }
+      ]
+    },
+    {
+      "id": "sub-abjuracion",
+      "name": "Escuela de Abjuración",
+      "kind": "subclase",
+      "classId": "mago",
+      "weight": 9,
+      "tags": ["mago", "arcano", "defensa"],
+      "note": "Erige escudos arcanos que absorben golpes y deshacen conjuros rivales.",
+      "milestones": [
+        { "level": 3, "title": "Protección arcana", "describe": "+1 a la CA y +8 PG máximos de escudo mágico.", "effect": { "armorClass": 1, "maxHp": 8 }, "ability": "hab-egida-arcana" },
+        { "level": 6, "title": "Protección proyectada", "describe": "+1 a la CA y +2 a Investigación.", "effect": { "armorClass": 1, "skill": "investigation", "amount": 2 } },
+        { "level": 10, "title": "Abjuración mejorada", "describe": "+1 a la CD de conjuros y +8 PG máximos.", "effect": { "spellDc": 1, "maxHp": 8 } },
+        { "level": 14, "title": "Resistencia a la magia", "describe": "+1 a la CA y +10 PG máximos.", "effect": { "armorClass": 1, "maxHp": 10 } }
+      ]
+    },
+    {
+      "id": "sub-nigromancia",
+      "name": "Escuela de Nigromancia",
+      "kind": "subclase",
+      "classId": "mago",
+      "weight": 8,
+      "tags": ["mago", "arcano", "terror"],
+      "note": "Drena fuerza vital de los caídos y comanda servidores de hueso.",
+      "milestones": [
+        { "level": 3, "title": "Cosecha sombría", "describe": "+6 PG máximos y sifón de vida necrótico.", "effect": { "maxHp": 6 }, "ability": "hab-cosecha-sombria" },
+        { "level": 6, "title": "Servidores de hueso", "describe": "+1 a la CD de conjuros y +2 a Arcana.", "effect": { "spellDc": 1, "skill": "arcana", "amount": 2 } },
+        { "level": 10, "title": "Insensible a la muerte", "describe": "+10 PG máximos y +1 a la CA.", "effect": { "maxHp": 10, "armorClass": 1 } },
+        { "level": 14, "title": "Señor de los muertos", "describe": "+1 a la CD de conjuros y toque necromántico.", "effect": { "spellDc": 1 }, "ability": "hab-decreto-osario" }
+      ]
+    },
+    {
+      "id": "sub-valor",
+      "name": "Colegio del Valor",
+      "kind": "subclase",
+      "classId": "bardo",
+      "weight": 9,
+      "tags": ["bardo", "gente", "marcial"],
+      "note": "Canta las gestas en primera línea con escudo, espada e inspiración de guerra.",
+      "milestones": [
+        { "level": 3, "title": "Inspiración de combate", "describe": "+1 a la CA y +6 PG máximos.", "effect": { "armorClass": 1, "maxHp": 6 } },
+        { "level": 6, "title": "Ataque adicional", "describe": "+1 al ataque y marcha heroica.", "effect": { "attack": 1 }, "ability": "hab-cancion-acero" },
+        { "level": 10, "title": "Secretos del valor", "describe": "+2 a Persuasión y +2 a Atletismo.", "effect": { "skill": "persuasion", "amount": 2, "initiative": 2 } },
+        { "level": 14, "title": "Magia de batalla", "describe": "+1 al ataque y +1 a la CD de conjuros.", "effect": { "attack": 1, "spellDc": 1 } }
+      ]
+    },
+    {
+      "id": "sub-saber",
+      "name": "Colegio del Saber",
+      "kind": "subclase",
+      "classId": "bardo",
+      "weight": 10,
+      "tags": ["bardo", "gente", "arcano"],
+      "note": "Domina palabras hirientes, secretos de otras escuelas y erudición viva.",
+      "milestones": [
+        { "level": 3, "title": "Palabras cortantes", "describe": "+2 a Historia y +1 a la CD de conjuros.", "effect": { "skill": "history", "amount": 2, "spellDc": 1 }, "ability": "hab-palabras-cortantes" },
+        { "level": 6, "title": "Secretos mágicos", "describe": "+2 a Arcana y +2 a Perspicacia.", "effect": { "skill": "arcana", "amount": 2, "initiative": 2 } },
+        { "level": 10, "title": "Erudito consumado", "describe": "+1 a la CD de conjuros.", "effect": { "spellDc": 1 } },
+        { "level": 14, "title": "Habilidad sin par", "describe": "+2 a Persuasión y +1 a la CD de conjuros.", "effect": { "skill": "persuasion", "amount": 2, "spellDc": 1 } }
+      ]
+    },
+    {
+      "id": "sub-susurros",
+      "name": "Colegio de los Susurros",
+      "kind": "subclase",
+      "classId": "bardo",
+      "weight": 8,
+      "tags": ["bardo", "sombra", "intriga"],
+      "note": "Teje miedo, chantajes y estocadas psíquicas detrás de una sonrisa amable.",
+      "milestones": [
+        { "level": 3, "title": "Hojas psíquicas", "describe": "+2 a Engaño y estocada mental.", "effect": { "skill": "deception", "amount": 2 }, "ability": "hab-hoja-psiquica" },
+        { "level": 6, "title": "Manto de susurros", "describe": "+2 a Sigilo y +1 al ataque.", "effect": { "skill": "stealth", "amount": 2, "attack": 1 } },
+        { "level": 10, "title": "Palabras de terror", "describe": "+2 a Intimidación y +1 a la CD de conjuros.", "effect": { "skill": "intimidation", "amount": 2, "spellDc": 1 } },
+        { "level": 14, "title": "Saber sombrío", "describe": "+1 a la CD de conjuros y +1 al ataque.", "effect": { "spellDc": 1, "attack": 1 } }
+      ]
+    },
+    {
+      "id": "sub-cazador",
+      "name": "Cazador",
+      "kind": "subclase",
+      "classId": "explorador",
+      "weight": 10,
+      "tags": ["explorador", "monte", "caza"],
+      "note": "Especialista en abatir colosos, hordas y presas marcadas.",
+      "milestones": [
+        { "level": 3, "title": "Asesino de colosos", "describe": "+1 al ataque contra presas heridas o marcadas.", "effect": { "attack": 1 }, "ability": "hab-asesino-colosos" },
+        { "level": 6, "title": "Tácticas defensivas", "describe": "+1 a la CA y +2 a Supervivencia.", "effect": { "armorClass": 1, "skill": "survival", "amount": 2 } },
+        { "level": 10, "title": "Multiataque", "describe": "+1 al ataque y descarga múltiple.", "effect": { "attack": 1 }, "ability": "hab-descarga-cazador" },
+        { "level": 14, "title": "Defensa superior", "describe": "+1 a la CA y +10 PG máximos.", "effect": { "armorClass": 1, "maxHp": 10 } }
+      ]
+    },
+    {
+      "id": "sub-acechador-penumbra",
+      "name": "Acechador de la Penumbra",
+      "kind": "subclase",
+      "classId": "explorador",
+      "weight": 9,
+      "tags": ["explorador", "sombra", "monte"],
+      "note": "Invisible en la oscuridad, golpea en la primera ronda antes de que reaccionen.",
+      "milestones": [
+        { "level": 3, "title": "Emboscador temible", "describe": "+3 a Iniciativa y +2 a Sigilo.", "effect": { "initiative": 3, "skill": "stealth", "amount": 2 } },
+        { "level": 6, "title": "Visión de penumbra", "describe": "+2 a Percepción y +1 al ataque.", "effect": { "skill": "perception", "amount": 2, "attack": 1 }, "ability": "hab-emboscada-oscura" },
+        { "level": 10, "title": "Mente de hierro", "describe": "+1 a la CA y +6 PG máximos.", "effect": { "armorClass": 1, "maxHp": 6 } },
+        { "level": 14, "title": "Ráfaga del acechador", "describe": "+2 al ataque y +5 pies de velocidad.", "effect": { "attack": 2, "speed": 5 } }
+      ]
+    },
+    {
+      "id": "sub-senor-bestias",
+      "name": "Señor de Bestias",
+      "kind": "subclase",
+      "classId": "explorador",
+      "weight": 9,
+      "tags": ["explorador", "monte", "bestia"],
+      "note": "Caza en perfecta sincronía con una bestia leal vinculada a su espíritu.",
+      "milestones": [
+        { "level": 3, "title": "Compañero primordial", "describe": "+2 a Trato con animales y orden de ataque coordinado.", "effect": { "skill": "animal_handling", "amount": 2 }, "ability": "hab-ataque-bestia" },
+        { "level": 6, "title": "Entrenamiento excepcional", "describe": "+6 PG máximos y +1 al ataque.", "effect": { "maxHp": 6, "attack": 1 } },
+        { "level": 10, "title": "Furia bestial", "describe": "+1 al ataque y +5 pies de velocidad.", "effect": { "attack": 1, "speed": 5 } },
+        { "level": 14, "title": "Conjuros compartidos", "describe": "+1 a la CA y +10 PG máximos.", "effect": { "armorClass": 1, "maxHp": 10 } }
+      ]
+    },
+    {
+      "id": "sub-devocion",
+      "name": "Juramento de Devoción",
+      "kind": "subclase",
+      "classId": "paladin",
+      "weight": 10,
+      "tags": ["paladin", "fe", "luz"],
+      "note": "El caballero blanco: acero consagrado, protección fiel y palabra inquebrantable.",
+      "milestones": [
+        { "level": 3, "title": "Arma sagrada", "describe": "+1 al ataque y hoja consagrada.", "effect": { "attack": 1 }, "ability": "hab-consagrar-hoja" },
+        { "level": 6, "title": "Aura de devoción", "describe": "+1 a la CA y +2 a Persuasión.", "effect": { "armorClass": 1, "skill": "persuasion", "amount": 2 } },
+        { "level": 10, "title": "Pureza de espíritu", "describe": "+8 PG máximos y +1 a la CD de conjuros.", "effect": { "maxHp": 8, "spellDc": 1 } },
+        { "level": 14, "title": "Halo sagrado", "describe": "+1 a la CA y +10 PG máximos.", "effect": { "armorClass": 1, "maxHp": 10 }, "ability": "hab-halo-solar-paladin" }
+      ]
+    },
+    {
+      "id": "sub-venganza",
+      "name": "Juramento de Venganza",
+      "kind": "subclase",
+      "classId": "paladin",
+      "weight": 9,
+      "tags": ["paladin", "fe", "critico"],
+      "note": "Cazador implacable de malhechores que sacrifica piedad por eficacia.",
+      "milestones": [
+        { "level": 3, "title": "Voto de enemistad", "describe": "+1 al ataque y marca de castigo.", "effect": { "attack": 1 }, "ability": "hab-voto-castigo" },
+        { "level": 6, "title": "Vengador implacable", "describe": "+5 pies de velocidad y +2 a Iniciativa.", "effect": { "speed": 5, "initiative": 2 } },
+        { "level": 10, "title": "Alma de venganza", "describe": "+1 al ataque y +2 a Intimidación.", "effect": { "attack": 1, "skill": "intimidation", "amount": 2 } },
+        { "level": 14, "title": "Ángel vengador", "describe": "+10 PG máximos y +1 al ataque.", "effect": { "maxHp": 10, "attack": 1 } }
+      ]
+    },
+    {
+      "id": "sub-juramento-roto",
+      "name": "Juramento Roto",
+      "kind": "subclase",
+      "classId": "paladin",
+      "weight": 8,
+      "tags": ["paladin", "terror", "sombra"],
+      "note": "Quien rompió su voto y canaliza ahora miedo, odio y poder necrótico.",
+      "milestones": [
+        { "level": 3, "title": "Aspecto pavoroso", "describe": "+2 a Intimidación y aura de pavor.", "effect": { "skill": "intimidation", "amount": 2 }, "ability": "hab-aspecto-pavoroso" },
+        { "level": 6, "title": "Aura de odio", "describe": "+1 al ataque y +6 PG máximos.", "effect": { "attack": 1, "maxHp": 6 } },
+        { "level": 10, "title": "Resistencia sobrenatural", "describe": "+1 a la CA y +8 PG máximos.", "effect": { "armorClass": 1, "maxHp": 8 } },
+        { "level": 14, "title": "Señor del terror", "describe": "+1 al ataque y +1 a la CD de conjuros.", "effect": { "attack": 1, "spellDc": 1 } }
+      ]
+    },
+    {
+      "id": "sub-mano-abierta",
+      "name": "Guerrero de la Mano Abierta",
+      "kind": "subclase",
+      "classId": "monje",
+      "weight": 10,
+      "tags": ["monje", "marcial", "ki"],
+      "note": "Maestro de los golpes desarmados que derriba, empuja y quiebra defensas.",
+      "milestones": [
+        { "level": 3, "title": "Técnica de la mano abierta", "describe": "+1 al ataque sin armas y derribo preciso.", "effect": { "attack": 1 }, "ability": "hab-palma-derribo" },
+        { "level": 6, "title": "Plenitud corporal", "describe": "+8 PG máximos y autosanación de ki.", "effect": { "maxHp": 8 }, "ability": "hab-plenitud-ki" },
+        { "level": 10, "title": "Tranquilidad", "describe": "+1 a la CA y +2 a Perspicacia.", "effect": { "armorClass": 1, "skill": "insight", "amount": 2 } },
+        { "level": 14, "title": "Palma estremecedora", "describe": "+2 al ataque y +5 pies de velocidad.", "effect": { "attack": 2, "speed": 5 } }
+      ]
+    },
+    {
+      "id": "sub-sombra",
+      "name": "Guerrero de la Sombra",
+      "kind": "subclase",
+      "classId": "monje",
+      "weight": 9,
+      "tags": ["monje", "sombra", "ki"],
+      "note": "Asesino silencioso que salta entre sombras y anula conjuros en la oscuridad.",
+      "milestones": [
+        { "level": 3, "title": "Artes de sombra", "describe": "+2 a Sigilo y paso oculto.", "effect": { "skill": "stealth", "amount": 2 }, "ability": "hab-golpe-sombra-ki" },
+        { "level": 6, "title": "Paso de sombra", "describe": "+5 pies de velocidad y +2 a Iniciativa.", "effect": { "speed": 5, "initiative": 2 } },
+        { "level": 10, "title": "Capa de sombras", "describe": "+1 a la CA y +2 a Sigilo.", "effect": { "armorClass": 1, "skill": "stealth", "amount": 2 } },
+        { "level": 14, "title": "Oportunista", "describe": "+2 al ataque y +8 PG máximos.", "effect": { "attack": 2, "maxHp": 8 } }
+      ]
+    },
+    {
+      "id": "sub-cuatro-elementos",
+      "name": "Guerrero de los Cuatro Elementos",
+      "kind": "subclase",
+      "classId": "monje",
+      "weight": 8,
+      "tags": ["monje", "ki", "elemental"],
+      "note": "Canaliza fuego, viento, hielo y trueno a través de sus puños.",
+      "milestones": [
+        { "level": 3, "title": "Puños elementales", "describe": "+1 al ataque y descarga de fuego/viento.", "effect": { "attack": 1 }, "ability": "hab-puno-ignea" },
+        { "level": 6, "title": "Armonía de los elementos", "describe": "+1 a la CD de conjuros y +5 pies de velocidad.", "effect": { "spellDc": 1, "speed": 5 } },
+        { "level": 10, "title": "Paso del vendaval", "describe": "+1 a la CA y +1 al ataque.", "effect": { "armorClass": 1, "attack": 1 } },
+        { "level": 14, "title": "Epítome elemental", "describe": "+10 PG máximos y ola de trueno marcial.", "effect": { "maxHp": 10 }, "ability": "hab-ola-elemental-ki" }
+      ]
+    },
+    {
+      "id": "sub-infernal",
+      "name": "Patrón Infernal",
+      "kind": "subclase",
+      "classId": "brujo",
+      "weight": 9,
+      "tags": ["brujo", "arcano", "fuego"],
+      "note": "Pacto sellado con fuego de los infiernos: aguante al matar y llamas puras.",
+      "milestones": [
+        { "level": 3, "title": "Bendición del oscuro", "describe": "+6 PG máximos y llama pactada.", "effect": { "maxHp": 6 }, "ability": "hab-llama-infernal" },
+        { "level": 6, "title": "Suerte del oscuro", "describe": "+1 a la CD de conjuros y +2 a Intimidación.", "effect": { "spellDc": 1, "skill": "intimidation", "amount": 2 } },
+        { "level": 10, "title": "Resistencia infernal", "describe": "+1 a la CA y +8 PG máximos.", "effect": { "armorClass": 1, "maxHp": 8 } },
+        { "level": 14, "title": "Arrojar al averno", "describe": "+1 a la CD de conjuros y castigo abisal.", "effect": { "spellDc": 1 }, "ability": "hab-abismo-pacto" }
+      ]
+    },
+    {
+      "id": "sub-filo-hex",
+      "name": "Filo Hex",
+      "kind": "subclase",
+      "classId": "brujo",
+      "weight": 10,
+      "tags": ["brujo", "marcial", "sombra"],
+      "note": "Empuña una hoja maldita que hiere con Carisma y condena al objetivo.",
+      "milestones": [
+        { "level": 3, "title": "Maldición del filo hex", "describe": "+1 al ataque y crítico mejorado contra tu blanco maldito.", "effect": { "attack": 1, "critRange": 1 }, "ability": "hab-maldicion-hex" },
+        { "level": 6, "title": "Guerrero maldito", "describe": "+1 a la CA y +6 PG máximos.", "effect": { "armorClass": 1, "maxHp": 6 } },
+        { "level": 10, "title": "Armadura de maleficios", "describe": "+1 a la CA y +1 al ataque.", "effect": { "armorClass": 1, "attack": 1 } },
+        { "level": 14, "title": "Maestro de maleficios", "describe": "+2 al ataque y +8 PG máximos.", "effect": { "attack": 2, "maxHp": 8 } }
+      ]
+    },
+    {
+      "id": "sub-gran-antiguo",
+      "name": "El Gran Antiguo",
+      "kind": "subclase",
+      "classId": "brujo",
+      "weight": 8,
+      "tags": ["brujo", "terror", "psiquico"],
+      "note": "Susurra desde el vacío entre estrellas, quebrando mentes con terror cósmico.",
+      "milestones": [
+        { "level": 3, "title": "Mente despertada", "describe": "+2 a Engaño y toque psíquico.", "effect": { "skill": "deception", "amount": 2 }, "ability": "hab-susurro-vacio" },
+        { "level": 6, "title": "Escudo entrópico", "describe": "+1 a la CA y +1 a la CD de conjuros.", "effect": { "armorClass": 1, "spellDc": 1 } },
+        { "level": 10, "title": "Escudo de pensamiento", "describe": "+2 a Perspicacia y +8 PG máximos.", "effect": { "skill": "insight", "amount": 2, "maxHp": 8 } },
+        { "level": 14, "title": "Crear esclavo", "describe": "+2 a la CD de conjuros.", "effect": { "spellDc": 2 } }
+      ]
+    },
+    {
+      "id": "sub-linaje-draconico",
+      "name": "Linaje Dracónico",
+      "kind": "subclase",
+      "classId": "hechicero",
+      "weight": 10,
+      "tags": ["hechicero", "arcano", "dragon"],
+      "note": "Sangre de dragón antiguo: escamas naturales y magia elemental ardiente.",
+      "milestones": [
+        { "level": 3, "title": "Resistencia dracónica", "describe": "+1 a la CA y +6 PG máximos por escamas latentes.", "effect": { "armorClass": 1, "maxHp": 6 } },
+        { "level": 6, "title": "Afinidad elemental", "describe": "+1 a la CD de conjuros y llamarada dracónica.", "effect": { "spellDc": 1 }, "ability": "hab-aliento-draconico-hech" },
+        { "level": 10, "title": "Presencia dracónica", "describe": "+2 a Intimidación y +1 a la CA.", "effect": { "skill": "intimidation", "amount": 2, "armorClass": 1 } },
+        { "level": 14, "title": "Alas de dragón", "describe": "+10 pies de velocidad y +10 PG máximos.", "effect": { "speed": 10, "maxHp": 10 } }
+      ]
+    },
+    {
+      "id": "sub-magia-salvaje",
+      "name": "Magia Salvaje",
+      "kind": "subclase",
+      "classId": "hechicero",
+      "weight": 8,
+      "tags": ["hechicero", "arcano", "caos"],
+      "note": "Un torrente impredecible de poder capaz de torcer la suerte a voluntad.",
+      "milestones": [
+        { "level": 3, "title": "Mareas del caos", "describe": "+2 a Iniciativa y pulso impredecible.", "effect": { "initiative": 2 }, "ability": "hab-oleada-caos" },
+        { "level": 6, "title": "Torcer la suerte", "describe": "+1 a la CD de conjuros y +1 al ataque.", "effect": { "spellDc": 1, "attack": 1 } },
+        { "level": 10, "title": "Oleada controlada", "describe": "+1 a la CD de conjuros.", "effect": { "spellDc": 1 } },
+        { "level": 14, "title": "Bombardeo de conjuros", "describe": "+1 a la CD de conjuros y +1 al rango de crítico.", "effect": { "spellDc": 1, "critRange": 1 } }
+      ]
+    },
+    {
+      "id": "sub-sombra-hechicero",
+      "name": "Magia de la Sombra",
+      "kind": "subclase",
+      "classId": "hechicero",
+      "weight": 9,
+      "tags": ["hechicero", "sombra", "terror"],
+      "note": "Nacido entre la penumbra y el umbral de la muerte.",
+      "milestones": [
+        { "level": 3, "title": "Ojos de la oscuridad", "describe": "+2 a Sigilo y +2 a Percepción en penumbra.", "effect": { "skill": "stealth", "amount": 2 } },
+        { "level": 6, "title": "Fuerza de la tumba", "describe": "+8 PG máximos y descarga de penumbra.", "effect": { "maxHp": 8 }, "ability": "hab-descarga-penumbra" },
+        { "level": 10, "title": "Sabueso de mal augurio", "describe": "+1 a la CD de conjuros y +1 a la CA.", "effect": { "spellDc": 1, "armorClass": 1 } },
+        { "level": 14, "title": "Forma umbral", "describe": "+1 a la CA y +5 pies de velocidad.", "effect": { "armorClass": 1, "speed": 5 } }
+      ]
+    },
+    {
+      "id": "sub-piquero-formacion",
+      "name": "Piquero de Formación",
+      "kind": "subclase",
+      "classId": "soldado",
+      "weight": 9,
+      "tags": ["soldado", "historico", "defensa"],
+      "note": "Muro vivo de escudos y lanzas que sostiene líneas frente a cargas enteras.",
+      "milestones": [
+        { "level": 3, "title": "Muro de picas", "describe": "+1 a la CA y barrido defensivo.", "effect": { "armorClass": 1 }, "ability": "hab-muro-picas" },
+        { "level": 6, "title": "Veterano de vanguardia", "describe": "+8 PG máximos y +2 a Atletismo.", "effect": { "maxHp": 8, "skill": "athletics", "amount": 2 } },
+        { "level": 10, "title": "Disciplina de hierro", "describe": "+1 a la CA y +1 al ataque.", "effect": { "armorClass": 1, "attack": 1 } },
+        { "level": 14, "title": "Bastión inquebrantable", "describe": "+14 PG máximos y +1 a la CA.", "effect": { "maxHp": 14, "armorClass": 1 } }
+      ]
+    },
+    {
+      "id": "sub-veterano-asedio",
+      "name": "Veterano de Asedio",
+      "kind": "subclase",
+      "classId": "soldado",
+      "weight": 8,
+      "tags": ["soldado", "historico", "ataque"],
+      "note": "Acostumbrado a brechas, pólvora temprana y romper defensas fortificadas.",
+      "milestones": [
+        { "level": 3, "title": "Rompemuros", "describe": "+1 al ataque y golpe demoledor.", "effect": { "attack": 1 }, "ability": "hab-golpe-brecha" },
+        { "level": 6, "title": "Ojo de artillero", "describe": "+2 a Percepción y +1 al ataque.", "effect": { "skill": "perception", "amount": 2, "attack": 1 } },
+        { "level": 10, "title": "Curtido en el fuego", "describe": "+10 PG máximos y +2 a Intimidación.", "effect": { "maxHp": 10, "skill": "intimidation", "amount": 2 } },
+        { "level": 14, "title": "Capitán de asedio", "describe": "+2 al ataque y +10 PG máximos.", "effect": { "attack": 2, "maxHp": 10 } }
+      ]
+    },
+    {
+      "id": "sub-archivista-arcano",
+      "name": "Archivista Arcano",
+      "kind": "subclase",
+      "classId": "erudito",
+      "weight": 9,
+      "tags": ["erudito", "arcano", "historia"],
+      "note": "Conoce la debilidad exacta de cada criatura, sello y maldición antigua.",
+      "milestones": [
+        { "level": 3, "title": "Memoria eidética", "describe": "+2 a Investigación y +2 a Historia.", "effect": { "skill": "investigation", "amount": 2 } },
+        { "level": 6, "title": "Tesis de debilidades", "describe": "+1 a la CD de conjuros y análisis táctico.", "effect": { "spellDc": 1 }, "ability": "hab-analisis-debilidad" },
+        { "level": 10, "title": "Sello de contención", "describe": "+1 a la CA y +1 a la CD de conjuros.", "effect": { "armorClass": 1, "spellDc": 1 } },
+        { "level": 14, "title": "Gran Bibliotecario", "describe": "+2 a Arcana y +2 a la CD de conjuros.", "effect": { "skill": "arcana", "amount": 2, "spellDc": 2 } }
+      ]
+    },
+    {
+      "id": "sub-alquimista-campo",
+      "name": "Alquimista de Campo",
+      "kind": "subclase",
+      "classId": "erudito",
+      "weight": 9,
+      "tags": ["erudito", "alquimia", "soporte"],
+      "note": "Prepara bombas ácidas, tónicos curativos y aceites sobre la marcha.",
+      "milestones": [
+        { "level": 3, "title": "Matraz de batalla", "describe": "+2 a Medicina y bomba ácida improvisada.", "effect": { "skill": "medicine", "amount": 2 }, "ability": "hab-matraz-acido" },
+        { "level": 6, "title": "Tónico vigorizante", "describe": "+8 PG máximos y elixir rápido.", "effect": { "maxHp": 8 }, "ability": "hab-tonico-campo" },
+        { "level": 10, "title": "Maestría en reactivos", "describe": "+1 a la CD de conjuros y +1 al ataque.", "effect": { "spellDc": 1, "attack": 1 } },
+        { "level": 14, "title": "Piedra de campaña", "describe": "+10 PG máximos y +1 a la CA.", "effect": { "maxHp": 10, "armorClass": 1 } }
+      ]
+    }
+  ]
+}

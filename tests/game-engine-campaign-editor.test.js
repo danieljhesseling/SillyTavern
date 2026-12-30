@@ -52,14 +52,19 @@ describe('lo que el editor enseña', () => {
     const model = buildEditorModel(world());
 
     test('la ficha del mundo', () => {
-        expect(model.world).toEqual({
+        expect(model.world).toMatchObject({
             displayName: 'El Molino',
             genre: 'Fantasía oscura',
             description: 'Un molino con algo debajo.',
             // Se lee para enseñarla; cambiarla a una campaña empezada haría que lo que se
             // genere a partir de ahora no pegue con lo que ya se generó.
             seed: '',
+            mode: 'guiado',
+            mapImage: '',
+            regions: [],
+            draws: [],
         });
+        expect(model.world.hunter.enabled).toBe(false);
     });
 
     test('y su semilla, cuando el mundo la tiene', () => {

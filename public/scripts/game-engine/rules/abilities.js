@@ -26,6 +26,7 @@ import { chargesLeft, canCast, CIRCLE_LABELS } from './grimoire.js';
 import { statusMarkers, STATUS_ICONS } from '../combat/initiative-tracker.js';
 import { gendered } from '../campaign/grammar.js';
 import { hasCondition, INNATE_SORCERY, sorceryLeft, spendSorcery } from './sorcery.js';
+import { poolSpec, poolLeft, spendPool, restorePoolUses } from './class-pools.js';
 
 /**
  * Tanda 16: los tipos de daño de 5e en castellano, en una palabra («contundente», «fuego»), como
@@ -114,6 +115,8 @@ export const ABILITY_LABELS = {
  * @property {string[]} [aliases] R4: los ids que tenía cuando era una fila de datos.
  * @property {number} [spellLevel] J19: si es un conjuro de 5e (`spellToAbility`), su nivel (0 = truco).
  * @property {number} [sorceryCost] La Metamagia del hechicero: lo que cuesta en puntos de hechicería.
+ * @property {string} [pool] Bolsa compartida de clase (p. ej. `ki`, `imposicion`).
+ * @property {number} [poolCost] Coste en puntos de la bolsa compartida.
  * @property {boolean} [quickened] Va con Conjuro rápido: la acción adicional en vez de la acción.
  * @property {number} [slotLevel] J19: el espacio con el que sale.
  * @property {boolean} [concentration] J19: si pide concentración.
@@ -218,6 +221,7 @@ export function normalizeAbility(raw, index = 0) {
         ...(text(source.blocked) ? { blocked: text(source.blocked) } : {}),
         // El hechicero: lo que cuesta en puntos de hechicería, y si va con Conjuro rápido.
         ...(Number(source.sorceryCost) > 0 ? { sorceryCost: Math.floor(Number(source.sorceryCost)) } : {}),
+        ...(poolSpec(source.pool) && Number(source.poolCost) > 0 ? { pool: poolSpec(source.pool)?.id, poolCost: Math.floor(Number(source.poolCost)) } : {}),
         ...(source.quickened ? { quickened: true } : {}),
     };
 }
@@ -264,6 +268,7 @@ export function usesLeft(member, ability) {
     if (typeof ability?.circle === 'number') return chargesLeft(member, ability.circle);
     // La Metamagia gasta puntos de hechicería, no usos suyos.
     if (Number(ability?.sorceryCost) > 0) return Math.floor(sorceryLeft(member) / Number(ability.sorceryCost));
+    if (ability?.pool && Number(ability?.poolCost) > 0) return Math.floor(poolLeft(member, ability.pool) / Number(ability.poolCost));
     if (ability.resource === 'at_will') return Infinity;
     const spent = Math.max(0, Math.floor(Number(member?.abilityUses?.[ability.id]) || 0));
     return Math.max(0, ability.usesPerRest - spent);
@@ -303,6 +308,11 @@ export function canUseAbility({
     if (usesLeft(member, ability) <= 0) {
         const when = ability.resource === 'short_rest' ? 'un descanso corto' : 'un descanso largo';
         if (Number(ability.sorceryCost) > 0) return { ok: false, reason: `Le faltan puntos de hechicería (cuesta ${ability.sorceryCost}): vuelven con un descanso largo.` };
+        if (ability.pool && Number(ability.poolCost) > 0) {
+            const spec = poolSpec(ability.pool);
+            const back = spec?.rest === 'short_rest' ? 'un descanso corto' : 'un descanso largo';
+            return { ok: false, reason: `Le faltan puntos de ${spec?.label ?? ability.pool} (cuesta ${ability.poolCost}): vuelven con ${back}.` };
+        }
         return { ok: false, reason: `Sin usos: vuelve con ${when}.` };
     }
 
@@ -338,7 +348,9 @@ export function canUseAbility({
  * @returns {{
  *   ok: boolean, hit: boolean, saved: boolean, crit: boolean,
  *   damage: number, healing: number, condition: string, conditionRounds: number,
- *   attackTotal: number, lines: string[],
+ *   attackTotal: number,
+ *   rollInfo: {kind: 'attack'|'save'|'auto', natural: number, rolls: number[], edge: 'advantage'|'normal', modifier: number, total: number, dc: number|null, against: 'CA'|'CD'|''},
+ *   lines: string[],
  * }}
  */
 export function planAbilityUse({
@@ -353,6 +365,8 @@ export function planAbilityUse({
     let crit = false;
     // J19.7: lo que ha sacado el ataque, para que Escudo sepa si con él ya no entra.
     let attackTotal = 0;
+    /** @type {{kind: 'attack'|'save'|'auto', natural: number, rolls: number[], edge: 'advantage'|'normal', modifier: number, total: number, dc: number|null, against: 'CA'|'CD'|''}} */
+    let rollInfo = { kind: 'auto', natural: 0, rolls: [], edge: 'normal', modifier: 0, total: 0, dc: null, against: '' };
 
     if (ability.resolution === 'attack') {
         // La Magia innata del hechicero: ventaja al atacar con sus conjuros.
@@ -365,10 +379,20 @@ export function planAbilityUse({
         crit = attack.natural === 20;
         // Un 1 en el dado siempre falla, como en el golpe con arma (y en lo que se pronostica).
         hit = crit || (Number(attack.natural ?? attack.total) !== 1 && total >= targetAc);
+        rollInfo = {
+            kind: 'attack',
+            natural: Number(attack.natural ?? attack.total) || 0,
+            rolls: two ? [Number(one.total) || 0, Number(two.total) || 0] : [Number(attack.total) || 0],
+            edge: two ? 'advantage' : 'normal',
+            modifier: attackModifier,
+            total,
+            dc: targetAc,
+            against: 'CA',
+        };
         lines.push(`🎲 Ataque: ${two ? `d20 con ventaja(${one.total}, ${two.total})` : `d20(${attack.total})`} ${attackModifier >= 0 ? '+' : ''}${attackModifier} = ${total} vs CA ${targetAc}`);
         if (!hit) {
             lines.push('❌ Falla.');
-            return { ok: true, hit, saved, crit, damage: 0, healing: 0, condition: '', conditionRounds: 0, attackTotal, lines };
+            return { ok: true, hit, saved, crit, damage: 0, healing: 0, condition: '', conditionRounds: 0, attackTotal, rollInfo, lines };
         }
     } else if (ability.resolution === 'save') {
         const first = roll('1d20');
@@ -377,6 +401,16 @@ export function planAbilityUse({
         const save = other && (Number(other.total) || 0) > (Number(first.total) || 0) ? other : first;
         const total = (Number(save.total) || 0) + saveModifier;
         saved = total >= ability.saveDc;
+        rollInfo = {
+            kind: 'save',
+            natural: Number(save.natural ?? save.total) || 0,
+            rolls: other ? [Number(first.total) || 0, Number(other.total) || 0] : [Number(save.total) || 0],
+            edge: other ? 'advantage' : 'normal',
+            modifier: saveModifier,
+            total,
+            dc: ability.saveDc,
+            against: 'CD',
+        };
         const dice = other ? `d20 con ventaja(${first.total}, ${other.total})` : `d20(${save.total})`;
         lines.push(`🎲 Salvación de ${targetName}: ${dice} ${saveModifier >= 0 ? '+' : ''}${saveModifier} = ${total} vs CD ${ability.saveDc}`);
     }
@@ -428,6 +462,7 @@ export function planAbilityUse({
         condition: applies ? ability.condition : '',
         conditionRounds: applies ? ability.conditionRounds : 0,
         attackTotal,
+        rollInfo,
         lines,
     };
 }
@@ -441,6 +476,7 @@ export function planAbilityUse({
  */
 export function spendAbilityUse(member, ability) {
     if (Number(ability?.sorceryCost) > 0) return spendSorcery(member, Number(ability.sorceryCost));
+    if (ability?.pool && Number(ability?.poolCost) > 0) return spendPool(member, ability.pool, Number(ability.poolCost));
     if (ability.resource === 'at_will') return { ...(member?.abilityUses ?? {}) };
     const uses = { ...(member?.abilityUses ?? {}) };
     uses[ability.id] = Math.min(ability.usesPerRest, (Number(uses[ability.id]) || 0) + 1);
@@ -466,7 +502,7 @@ export function restoreAbilityUses(member, kind, catalogue) {
     for (const id of Object.keys(uses)) {
         if (byId.get(id)?.resource === 'short_rest') delete uses[id];
     }
-    return uses;
+    return restorePoolUses(uses, kind);
 }
 
 /**
@@ -483,7 +519,10 @@ export function describeAbility(ability) {
     // J19: un conjuro de 5e dice el espacio que gasta.
     else if (typeof ability.spellLevel === 'number') parts.push(ability.spellLevel === 0 ? 'truco, a voluntad' : `gasta un espacio de ${ability.slotLevel || ability.spellLevel}.º nivel`);
     else if (ability.resource === 'at_will') parts.push('a voluntad');
-    else parts.push(`${ability.usesPerRest}x por descanso ${ability.resource === 'short_rest' ? 'corto' : 'largo'}`);
+    else if (ability.pool && Number(ability.poolCost) > 0) {
+        const spec = poolSpec(ability.pool);
+        parts.push(`cuesta ${ability.poolCost} de ${spec?.shortLabel ?? ability.pool} (descanso ${spec?.rest === 'short_rest' ? 'corto' : 'largo'})`);
+    } else parts.push(`${ability.usesPerRest}x por descanso ${ability.resource === 'short_rest' ? 'corto' : 'largo'}`);
 
     parts.push(ability.target === 'self' && ability.area?.shape !== 'radius' ? 'sobre ti' : ability.target === 'self' ? 'a tu alrededor' : `${ability.rangeFeet} pies`);
     // R3: el área y el elemento, que es lo que decide dónde colocarse.

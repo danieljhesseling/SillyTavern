@@ -44,6 +44,10 @@ import {
  * @property {Array<{x: number, y: number}>} partyStart
  * @property {Array<{name: string, x: number, y: number}>} enemies
  * @property {Array<{x: number, y: number}>} doors
+ * @property {string[]} [roomRoles]
+ * @property {Array<{x: number, y: number, kind: string, name: string, tell: string, seen: boolean, armed: boolean}>} [hazards]
+ * @property {{x: number, y: number}|null} [stairs]
+ * @property {{x: number, y: number}|null} [shortcut]
  */
 
 /** Lo que mide un sitio de cada tamaño, y cuántas salas le caben. */
@@ -122,6 +126,208 @@ function centreOf(room) {
 }
 
 /**
+ * Oleada C2 — Clasifica las salas de una mazmorra en roles tácticos/narrativos.
+ *
+ * @param {GeneratedRoom[]} rooms
+ * @returns {string[]}
+ */
+export function assignRoomRoles(rooms) {
+    if (!Array.isArray(rooms) || rooms.length === 0) return [];
+    if (rooms.length === 1) return ['jefe'];
+    const start = centreOf(rooms[0]);
+    let bossIdx = rooms.length - 1;
+    let maxDist = -1;
+    for (let i = 1; i < rooms.length; i++) {
+        const c = centreOf(rooms[i]);
+        const d = Math.abs(c.x - start.x) + Math.abs(c.y - start.y);
+        if (d > maxDist) {
+            maxDist = d;
+            bossIdx = i;
+        }
+    }
+    const roles = rooms.map(() => 'trampas');
+    roles[0] = 'vestibulo';
+    roles[bossIdx] = 'jefe';
+    const pool = ['tesoro', 'mecanismo', 'trampas', 'secreta', 'trampas'];
+    let p = 0;
+    for (let i = 1; i < rooms.length; i++) {
+        if (i === bossIdx) continue;
+        roles[i] = pool[p % pool.length];
+        p++;
+    }
+    return roles;
+}
+
+/**
+ * Oleada C2 — Excava 1–2 pasillos secundarios de flanqueo para formar bucles en el grafo de salas.
+ *
+ * @param {string[][]} grid
+ * @param {GeneratedRoom[]} rooms
+ * @param {Array<{x: number, y: number}>} doors
+ * @param {() => number} random
+ */
+function carveLoopCorridors(grid, rooms, doors, random) {
+    if (!Array.isArray(rooms) || rooms.length < 3) return;
+    const height = grid.length;
+    const width = grid[0]?.length ?? 0;
+    const loopCount = rooms.length >= 5 ? 2 : 1;
+    const pairs = [[0, rooms.length - 1]];
+    if (rooms.length >= 5) pairs.push([1, Math.min(rooms.length - 2, 3)]);
+    for (let i = 0; i < Math.min(loopCount, pairs.length); i++) {
+        const [aIdx, bIdx] = pairs[i];
+        if (!rooms[aIdx] || !rooms[bIdx] || aIdx === bIdx) continue;
+        const from = centreOf(rooms[aIdx]);
+        const to = centreOf(rooms[bIdx]);
+        const stepX = from.x <= to.x ? 1 : -1;
+        const stepY = from.y <= to.y ? 1 : -1;
+        /** @param {number} x @param {number} y @param {number} dx @param {number} dy */
+        const carve = (x, y, dx, dy) => {
+            if (y <= 0 || y >= height - 1 || x <= 0 || x >= width - 1) return;
+            if (grid[y][x] !== '#') return;
+            const acrossWall = dx !== 0
+                ? grid[y - 1]?.[x] === '#' && grid[y + 1]?.[x] === '#'
+                : grid[y][x - 1] === '#' && grid[y][x + 1] === '#';
+            const ahead = grid[y + dy]?.[x + dx];
+            const opens = ahead !== undefined && ahead !== '#';
+            grid[y][x] = (acrossWall && opens) ? 'D' : '.';
+            if (grid[y][x] === 'D') doors.push({ x, y });
+        };
+        if (random() < 0.5) {
+            for (let x = from.x; x !== to.x; x += stepX) carve(x, from.y, stepX, 0);
+            for (let y = from.y; y !== to.y; y += stepY) carve(to.x, y, 0, stepY);
+        } else {
+            for (let y = from.y; y !== to.y; y += stepY) carve(from.x, y, 0, stepY);
+            for (let x = from.x; x !== to.x; x += stepX) carve(x, to.y, stepX, 0);
+        }
+    }
+}
+
+/**
+ * Oleada C2 — Materializa físicamente la ecología sobre la rejilla (`chest`, `lever`, `door` con
+ * llave, columnas `topple`, estrado `^`, escalera `>` o salida/atajo `x` y trampas reales).
+ *
+ * @param {Object} input
+ * @param {string[][]} input.grid
+ * @param {GeneratedRoom[]} input.rooms
+ * @param {Array<{x: number, y: number}>} [input.doors]
+ * @param {any} [input.ecology]
+ * @param {() => number} [input.random]
+ * @param {number} [input.floorIndex]
+ * @param {number} [input.totalFloors]
+ */
+export function materializeEcologyOnGrid({
+    grid,
+    rooms,
+    doors = [],
+    ecology = null,
+    random = Math.random,
+    floorIndex = 0,
+    totalFloors = 1,
+}) {
+    const roomRoles = assignRoomRoles(rooms);
+    /** @type {Array<{x: number, y: number, kind: string, name: string, tell: string, seen: boolean, armed: boolean}>} */
+    const hazards = [];
+    /** @type {{x: number, y: number}|null} */
+    let stairs = null;
+    /** @type {{x: number, y: number}|null} */
+    let shortcut = null;
+
+    const floorCells = (/** @type {GeneratedRoom} */ room) => {
+        /** @type {Array<{x: number, y: number}>} */
+        const cells = [];
+        for (let y = room.y + 1; y < room.y + room.height - 1; y++) {
+            for (let x = room.x + 1; x < room.x + room.width - 1; x++) {
+                if (grid[y]?.[x] === '.') cells.push({ x, y });
+            }
+        }
+        return cells;
+    };
+
+    const pickCorner = (/** @type {GeneratedRoom} */ room) => {
+        const candidates = floorCells(room).sort((a, b) =>
+            (Math.abs(a.x - centreOf(room).x) + Math.abs(a.y - centreOf(room).y))
+            < (Math.abs(b.x - centreOf(room).x) + Math.abs(b.y - centreOf(room).y)) ? 1 : -1,
+        );
+        return candidates[0] ?? null;
+    };
+
+    for (let i = 0; i < rooms.length; i++) {
+        const role = roomRoles[i];
+        const room = rooms[i];
+        const c = centreOf(room);
+        const cells = floorCells(room);
+        if (cells.length === 0) continue;
+
+        if (role === 'tesoro' || (rooms.length === 2 && i === 1)) {
+            const chestCell = pickCorner(room);
+            if (chestCell) grid[chestCell.y][chestCell.x] = 'k';
+            // Intentar cerrar con llave una puerta adyacente a esta sala.
+            for (const door of doors) {
+                const insideRoom = door.x >= room.x && door.x < room.x + room.width && door.y >= room.y && door.y < room.y + room.height;
+                if (insideRoom && grid[door.y]?.[door.x] === 'D') {
+                    grid[door.y][door.x] = 'L';
+                    break;
+                }
+            }
+        }
+        if (role === 'mecanismo') {
+            const leverCell = pickCorner(room);
+            if (leverCell) grid[leverCell.y][leverCell.x] = 'P';
+        }
+        if (role === 'trampas') {
+            const trapCell = cells[Math.min(cells.length - 1, Math.floor(random() * cells.length))];
+            if (trapCell) {
+                hazards.push({
+                    x: trapCell.x,
+                    y: trapCell.y,
+                    kind: 'trampa',
+                    name: 'Losa de agujas',
+                    tell: 'Una baldosa ligeramente elevada esconde dardos.',
+                    seen: false,
+                    armed: true,
+                });
+            }
+        }
+        if (role === 'secreta') {
+            const secretChest = pickCorner(room);
+            if (secretChest) grid[secretChest.y][secretChest.x] = 'k';
+        }
+        if (role === 'jefe') {
+            if (grid[c.y]?.[c.x] === '.') grid[c.y][c.x] = '^';
+            if (room.width >= 6 && room.height >= 5) {
+                const px = room.x + 2;
+                const py = room.y + 2;
+                if (grid[py]?.[px] === '.') grid[py][px] = 'H';
+            }
+            const exitCell = pickCorner(room);
+            if (exitCell && grid[exitCell.y]?.[exitCell.x] === '.') {
+                if (floorIndex < totalFloors - 1) {
+                    grid[exitCell.y][exitCell.x] = '>';
+                    stairs = { x: exitCell.x, y: exitCell.y };
+                } else {
+                    grid[exitCell.y][exitCell.x] = 'x';
+                    shortcut = { x: exitCell.x, y: exitCell.y };
+                }
+            }
+        }
+    }
+
+    // Garantiza al menos un cofre y una palanca si la ecología lo pide y no hubo sala específica.
+    if (ecology && !grid.some(row => row.includes('k')) && rooms.length > 1) {
+        const last = rooms[rooms.length - 1];
+        const slot = pickCorner(last);
+        if (slot) grid[slot.y][slot.x] = 'k';
+    }
+    if (ecology && !grid.some(row => row.includes('P')) && rooms.length > 1) {
+        const mid = rooms[Math.max(1, Math.floor(rooms.length / 2))];
+        const slot = pickCorner(mid);
+        if (slot) grid[slot.y][slot.x] = 'P';
+    }
+
+    return { roomRoles, hazards, stairs, shortcut };
+}
+
+/**
  * Genera un tablero jugable.
  *
  * @param {Object} [options]
@@ -139,6 +345,10 @@ function centreOf(room) {
  * @param {string[]} [options.bestiary] Nombres del bestiario del mundo, para poblarlo.
  * @param {number} [options.partySize]
  * @param {number} [options.enemyCount] Cuántos bichos. Por defecto, uno por sala menos una.
+ * @param {boolean} [options.withEcology] Oleada C2: activa bucles, salas tipificadas y objetos físicos.
+ * @param {any} [options.ecology] Ecología precalculada de `enrichDungeonFloor`.
+ * @param {number} [options.floorIndex]
+ * @param {number} [options.totalFloors]
  * @returns {GeneratedBoard}
  */
 export function generateBoard(options = {}) {
@@ -232,7 +442,22 @@ export function generateBoard(options = {}) {
     // muro. Primero se termina el mapa, luego se reparte la gente.
     stampWritten(grid, options, random);
     applyState(grid, options, random);
+    if (options.withEcology || options.ecology) {
+        carveLoopCorridors(grid, rooms, doors, random);
+    }
     connectRegions(grid);
+
+    const ecoResult = (options.withEcology || options.ecology)
+        ? materializeEcologyOnGrid({
+            grid,
+            rooms,
+            doors,
+            ecology: options.ecology ?? null,
+            random,
+            floorIndex: Number(options.floorIndex) || 0,
+            totalFloors: Math.max(1, Number(options.totalFloors) || 1),
+        })
+        : null;
 
     const floorsOf = (/** @type {GeneratedRoom} */ room) => {
         /** @type {Array<{x: number, y: number}>} */
@@ -275,6 +500,12 @@ export function generateBoard(options = {}) {
         partyStart,
         enemies,
         doors,
+        ...(ecoResult ? {
+            roomRoles: ecoResult.roomRoles,
+            hazards: ecoResult.hazards,
+            stairs: ecoResult.stairs,
+            shortcut: ecoResult.shortcut,
+        } : {}),
     };
 }
 

@@ -881,6 +881,25 @@ export function optionsFor(state, hero, world = {}) {
     const out = [];
     for (const option of node.options) {
         if (!option.repeat && state.chosen.includes(option.id)) continue;
+        // Evita ofrecer otra vez una pregunta cuya respuesta ya se oyó por una rama distinta
+        // (p. ej. «¿Por qué dejaste de ser aventurera?» tras llegar a `pasado` desde `veterana`).
+        if (!option.repeat && !option.check && !option.end && option.next
+            && option.next !== state.dialogue.start && option.next !== state.node) {
+            const target = nodeOf(state.dialogue, option.next);
+            const hasAgain = Boolean(target?.again || (target?.agains?.length ?? 0) > 0);
+            if (target && state.heard.includes(target.id) && !hasAgain) {
+                const hasFreshBranch = target.options.some(o =>
+                    !o.repeat
+                    && !state.chosen.includes(o.id)
+                    && !o.end
+                    && Boolean(o.next)
+                    && o.next !== state.dialogue.start
+                    && o.next !== target.id
+                    && !state.heard.includes(o.next),
+                );
+                if (!hasFreshBranch) continue;
+            }
+        }
         const found = checkConditions(option.when, hero, world, { speaker: state.dialogue.speaker, chosen: state.chosen });
         if (!found.ok && (found.hidden || option.hidden)) continue;
         const tag = option.tag === null ? found.tag : option.tag;

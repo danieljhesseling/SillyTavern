@@ -23,7 +23,7 @@
 export const REACTION_TRIGGERS = ['hit', 'spell', 'fall'];
 
 /** Qué hace. */
-export const REACTION_EFFECTS = ['ac', 'counter', 'nofall'];
+export const REACTION_EFFECTS = ['ac', 'counter', 'nofall', 'absorb', 'retaliate'];
 
 /** Cómo se dice cada momento, para el botón que aparece. */
 export const REACTION_LABELS = {
@@ -141,6 +141,20 @@ export function resolveReaction({ spell, slotLevel, context = {}, roll = () => (
         const safe = (Array.isArray(context.falling) ? context.falling : []).map(text).filter(Boolean).slice(0, most);
         lines.push(safe.length > 0 ? `🪶 ${safe.join(', ')} ${safe.length > 1 ? 'caen' : 'cae'} como una pluma, sin hacerse daño.` : 'No cae nadie.');
         return { effect, safe, lines };
+    }
+
+    if (effect === 'absorb') {
+        const elem = text(context.element || context.damageType || 'elemental');
+        const reduced = Math.max(0, Math.floor((Number(context.damage) || 0) / 2));
+        lines.push(`🌀 Absorbe ${elem}: el daño baja a ${reduced} y tu próximo golpe suma +1d6 ${elem}.`);
+        return { effect, lines };
+    }
+
+    if (effect === 'retaliate') {
+        const dmgFormula = text(spell?.damage) || '2d10';
+        const dmg = Number(roll(dmgFormula).total) || 10;
+        lines.push(`🔥 Reprensión: el atacante sufre ${dmg} de daño (${dmgFormula}).`);
+        return { effect, lines };
     }
 
     return { effect, lines };

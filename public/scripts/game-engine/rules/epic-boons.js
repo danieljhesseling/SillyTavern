@@ -74,8 +74,33 @@ export const EPIC_BOONS = [
     },
     {
         id: 'don-recuperacion', label: 'Don de la recuperación',
-        describe: '+20 PG máximos y +1 a la CA: cuesta tumbarte. (En el libro, vuelves en ti con la mitad de la vida una vez al día.)',
-        abilities: ANY, adapted: true, effect: { maxHp: 20, armorClass: 1 },
+        describe: '+20 PG máximos y +1 a la CA: al caer a 0 PG vuelves con la mitad de tu vida una vez por descanso largo.',
+        abilities: ANY, effect: { maxHp: 20, armorClass: 1 },
+    },
+    {
+        id: 'don-ataque-irresistible', label: 'Don del ataque irresistible',
+        describe: 'Ignoras resistencias elementales y físicas al infligir daño.',
+        abilities: ['strength', 'dexterity'], effect: { attack: 1 },
+    },
+    {
+        id: 'don-viaje-dimensional', label: 'Don del viaje dimensional',
+        describe: 'Tras atacar o lanzar un conjuro puedes teletransportarte hasta 30 pies (+10 pies de velocidad).',
+        abilities: ['dexterity', 'intelligence', 'wisdom', 'charisma'], effect: { speed: 10 },
+    },
+    {
+        id: 'don-recuerdo-conjuros', label: 'Don del recuerdo de conjuros',
+        describe: 'Una vez por descanso largo lanzas un conjuro de círculo 1–4 sin gastar espacio (+1 a la CA mágica).',
+        abilities: ['intelligence', 'wisdom', 'charisma'], effect: { armorClass: 1 },
+    },
+    {
+        id: 'don-resistencia-energia', label: 'Don de la resistencia de energía',
+        describe: 'Resistes dos tipos de daño elemental a elección (+20 PG máximos).',
+        abilities: ANY, effect: { maxHp: 20 },
+    },
+    {
+        id: 'don-habilidad', label: 'Don de la habilidad',
+        describe: '+1 a todas las pruebas de habilidad y maestría versátil.',
+        abilities: ANY, effect: { skill: '*', amount: 1 },
     },
 ];
 
@@ -219,9 +244,67 @@ export const ABILITY_WORDS = /** @type {Record<string, string>} */ ({
  */
 export function boonBonus(member, kind, skill = '') {
     return boonsOf(member).reduce((sum, boon) => {
-        if (kind === 'skill') return sum + (boon.effect.skill === skill ? Number(boon.effect.amount) || 0 : 0);
+        if (kind === 'skill') {
+            return sum + ((boon.effect.skill === skill || boon.effect.skill === '*') ? Number(boon.effect.amount) || 0 : 0);
+        }
         return sum + (Number(boon.effect[kind]) || 0);
     }, 0);
+}
+
+/**
+ * Si el personaje posee un don épico concreto.
+ * @param {any} member
+ * @param {string} boonId
+ * @returns {boolean}
+ */
+export function hasBoon(member, boonId) {
+    return boonsOf(member).some(b => b.id === String(boonId));
+}
+
+/**
+ * Don de la proeza en combate (nativo): 1 vez por turno, convierte un fallo en acierto.
+ * @param {{member: any, missed: boolean, usedThisTurn?: boolean}} input
+ * @returns {{turnedHit: boolean, line: string}}
+ */
+export function tryBoonCombatProwess({ member, missed, usedThisTurn = false }) {
+    if (!missed || usedThisTurn || !hasBoon(member, 'don-proeza')) return { turnedHit: false, line: '' };
+    return { turnedHit: true, line: `✨ Proeza en combate: ${String(member?.name ?? 'El héroe')} tuerce el fallo en acierto.` };
+}
+
+/**
+ * Don de la recuperación (nativo): 1 vez por descanso largo, al caer a 0 PG vuelves al 50 %.
+ * @param {{member: any, hpAfterDamage: number, usedThisLongRest?: boolean}} input
+ * @returns {{triggered: boolean, newHp: number, line: string}}
+ */
+export function tryBoonRecovery({ member, hpAfterDamage, usedThisLongRest = false }) {
+    if (hpAfterDamage > 0 || usedThisLongRest || !hasBoon(member, 'don-recuperacion')) {
+        return { triggered: false, newHp: hpAfterDamage, line: '' };
+    }
+    const maxHp = Math.max(1, Number(member?.maxHp) || 1);
+    const newHp = Math.max(1, Math.floor(maxHp / 2));
+    return {
+        triggered: true,
+        newHp,
+        line: `✨ Don de la recuperación: ${String(member?.name ?? 'El héroe')} desafía la muerte y vuelve con ${newHp} PG.`,
+    };
+}
+
+/**
+ * Si sus golpes ignoran resistencias (Don del ataque irresistible).
+ * @param {any} member
+ * @returns {boolean}
+ */
+export function boonIgnoresResistance(member) {
+    return hasBoon(member, 'don-ataque-irresistible');
+}
+
+/**
+ * Bono global a habilidades por el Don de la habilidad.
+ * @param {any} member
+ * @returns {number}
+ */
+export function boonSkillAllBonus(member) {
+    return hasBoon(member, 'don-habilidad') ? 1 : 0;
 }
 
 /**

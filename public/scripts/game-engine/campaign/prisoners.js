@@ -12,6 +12,8 @@
  * Puro: la lista y lo que da cada salida.
  */
 
+import { canSurrender } from '../combat/crits.js';
+
 /** Lo que pagan por entregar a alguien. */
 export const BOUNTY = 10;
 
@@ -55,7 +57,7 @@ export function takePrisoners(raw, names, { day, place }) {
     const list = readPrisoners(raw);
     const stamp = Math.max(1, Math.floor(Number(day) || 1));
     names.forEach((name, i) => {
-        if (!String(name).trim()) return;
+        if (!String(name).trim() || !canSurrender({ name })) return;
         list.push({ id: `p${stamp}-${list.length}-${i}`, name: String(name).trim(), day: stamp, place: String(place ?? ''), questioned: false });
     });
     return list.slice(-MAX_PRISONERS);
@@ -70,7 +72,7 @@ export function takePrisoners(raw, names, { day, place }) {
  */
 export function prisonerChips(raw, { authority, fighting = false }) {
     if (fighting) return [];
-    return readPrisoners(raw).slice(0, 2).flatMap(p => [
+    return readPrisoners(raw).filter(p => canSurrender({ name: p.name })).slice(0, 2).flatMap(p => [
         ...(p.questioned ? [] : [{ id: `prisoner:ask:${p.id}`, label: `Interrogar a ${p.name}`, icon: 'fa-comments', command: `/prisionero interrogar ${p.id}` }]),
         ...(authority ? [{ id: `prisoner:give:${p.id}`, label: `Entregar a ${p.name} (${BOUNTY} de oro)`, icon: 'fa-scale-balanced', command: `/prisionero entregar ${p.id}` }] : []),
         { id: `prisoner:free:${p.id}`, label: `Soltar a ${p.name}`, icon: 'fa-door-open', command: `/prisionero soltar ${p.id}` },

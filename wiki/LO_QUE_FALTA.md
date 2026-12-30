@@ -76,7 +76,7 @@ Lo que quedó a medias. Todo es **A**: el camino está decidido.
 | **T5** 🟡 | **Los bloques `pieza:` y `caso:` del guion** | R10 · U8 | M | La mascota del héroe hecho ya está (`mascota:`). Faltan las piezas (salas propias de un mundo) y los casos escritos: hoy los casos solo se generan |
 | **T7** 🟡 | **Relojes que dicen su próximo plazo**: 13 de 18 | U3 | M | «Lo que viene» (`campaign/upcoming.js`) no dice nada de las cartas, el surtido de la tienda, las necesidades, el aprendizaje ni el banquillo, que no tienen un día fijo |
 | **T8** | **Registros que leen de la crónica** | U4 | M | Leen de ella el diario, la mesa, el resumen del acto y, desde R9, la memoria del narrador. Las hazañas, los recuerdos (`memories.js`), las estadísticas (`stats.js`) y las tumbas siguen apuntando cada uno a su manera. Leerlos de la crónica es lo que hace que el narrador recuerde lo mismo que el diario |
-| **T9** 🟡 | **Los horarios** · la gente con horario es J10.6 del plan | P19 · DU6 | M | `campaign/hours.js` ya dice qué abre a cada hora (la tienda y la herrería cierran de noche, y quien las lleva está en la posada), con sus pruebas, **pero el juego no lo carga**. Conectarlo cambia cómo se juega (de noche no se compra), por eso espera a tu decisión D11 de [[POR_HACER]] |
+| **T9** ✅ | **Los horarios** · la gente con horario es J10.6 del plan | P19 · DU6 | M | Verificado el 2026-12-27: `campaign/hours.js` ya está cargado y conectado en `party/town.js` (`closeShopCards`) con el modo B (cierra tienda y herrería de noche, en descanso y en fiestas; quien las lleva sigue en la posada) |
 | **T10** | **Oficios de campamento** para quien ya no puede pelear | P25 | S | La pierna de palo existe (`rules/remedies.js`). Falta que el compañero amputado sirva de cocinero, vigía o curandero en vez de ir al banquillo |
 | **T11** | **Los remedios, editables en `/rules`** | Deuda | S | `readRemedies` ya acepta una tabla propia. Falta su sección, su editor y que viaje al exportar |
 | **T13** | **Más duelos de palabras**: interrogar y reclutar | U6 | M | El Duelo de Palabras es hoy el regateo y «Convencer a…». Encaja con J8 del plan (hablar sin IA) |
@@ -142,7 +142,7 @@ No hay tutorial dentro del juego. H1 y H3 ya están en el plan; H4 y H5, no.
 | ID | Qué | Quién | Esf. | Por qué |
 | :--- | :--- | :---: | :---: | :--- |
 | **K3** 🟡 | **Los pasos que fallan a veces** | A | S | Tres arreglados el 2026-09-26 (el 68, el 190 y el 53). **Queda** el 24 (el contador del jefe), con su diagnóstico puesto |
-| **K4** 🟡 | **Errores de las vueltas** | A | S | El error 500 al guardar el chat, que el pegamento dejó apuntado, sigue sin mirar. Y si una vuelta sigue viva (cortada, o de otra sesión), la siguiente en el mismo puerto no arranca: se cierra a mano o se usa `--port` |
+| **K4** 🟡 | **Errores de las vueltas** | A | S | El error 500 al guardar el chat se resolvió en el commit `3b97eb4be` (`tryWriteFileWithRetry` en `src/util.js` y `src/endpoints/chats.js`). Queda: si una vuelta sigue viva (cortada, o de otra sesión), la siguiente en el mismo puerto no arranca |
 | **K5** | **Tres archivos grandes sin pruebas** | A | M | `campaigns.js` (2.245 líneas), `dynamic-context-manager.js` (1.000) y `world-content-browser.js` (674). Solo los tocan las vueltas en el navegador |
 | **K7** | **`npm audit`**: 47 vulnerabilidades, una crítica | D | S | Es D1 de [[POR_HACER]]. Mirar solo la crítica, y el resto con el próximo merge de upstream |
 | **K8** | **Dos formas de definir un mundo** | D | M | Las plantillas de inicio son código (`starter-templates.js`) y los mundos son paquetes. Es D4 de [[POR_HACER]] (y era la DU7): aplazado hasta que quieras una plantilla fija que la IA no dé |
@@ -231,6 +231,8 @@ Lo que este documento pedía el 2026-09-26 y ya está. Cada cosa, con su módulo
 - **K1** · `party.js` partido por dominios (J15.1, 2026-09-29): 42 módulos en `party/`, `state.js` para lo que escriben varios, `keys.js` para las claves y `party.js` de fachada. `tests/party-facade.test.js` cuida que siga así; el reparto, en [[Mapa-Codigo-Archivos]] (2.2).
 - **K2** · Las vueltas en tandas (2026-09-28): de 70 minutos a unos 15, sin quitar comprobaciones. `tools/e2e-todo.mjs` lo lanza todo a la vez.
 - **K6** · `guion-errors.js` no era código muerto (2026-09-26): lo usa el conversor del guion, y el comprobador de cableado lo dice aparte.
+- **T9** · `campaign/hours.js` verificado conectado (2026-12-27): `party/town.js` llama a `closeShopCards` en modo B.
+- **K4 (error 500)** · Resuelto en commit `3b97eb4be` (`tryWriteFileWithRetry` en `src/util.js` y `src/endpoints/chats.js`, verificado el 2026-12-27).
 
 ---
 

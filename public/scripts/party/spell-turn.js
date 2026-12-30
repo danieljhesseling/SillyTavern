@@ -19,6 +19,17 @@
  */
 
 import { rollDiceDetailed, getDistanceInFeet } from './combat-rules.js';
+import { shouldTriggerReaction } from '../game-engine/combat/synergies.js';
+
+/** @param {string} kind */
+function reactionAllowedByPrefs(kind) {
+    try {
+        const raw = JSON.parse(globalThis.localStorage?.getItem('sillytavern_reactionPolicy') || '{}');
+        return shouldTriggerReaction(raw, kind);
+    } catch {
+        return true;
+    }
+}
 import {
     readConcentration, concentrationCheck, concentrationAfterConditions, expireConcentration, constitutionSave,
 } from '../game-engine/rules/concentration.js';
@@ -668,6 +679,7 @@ function payReaction(member, option) {
  * @returns {{blocked: boolean, lines: string[]}}
  */
 export function shieldAgainst(target, { attackTotal, targetAc, magicMissile = false }) {
+    if (!reactionAllowedByPrefs('shield')) return { blocked: false, lines: [] };
     const option = reactionFor(target, 'hit', 0);
     if (!option) return { blocked: false, lines: [] };
     const bonus = Math.max(0, Number(option.spell?.reaction?.amount) || 0);
@@ -700,6 +712,7 @@ export function shieldBonus(target) {
  * @returns {{countered: boolean, lines: string[]}}
  */
 export function counterAgainst(enemy, ability) {
+    if (!reactionAllowedByPrefs('counterspell')) return { countered: false, lines: [] };
     if (!(Number(ability?.spellLevel) > 0)) return { countered: false, lines: [] };
     const at = boardCellOf(enemy);
     for (const member of partyMembers) {

@@ -16,6 +16,7 @@ import { makeNames } from '../game-engine/compendio/names.js';
 import { rollDice, nextRandom } from './combat-rules.js';
 import { normalizeTerrain, setCell as setTerrainCell, lockedDoors } from '../game-engine/board/terrain.js';
 import { trophiesOf, trophyItem } from '../game-engine/campaign/trophies.js';
+import { recordBeastHarvest } from './survival.js';
 import { rollEncounterLoot, lootRulesWithWorldItems, DEFAULT_LOOT_RULES } from '../game-engine/combat/loot.js';
 import { lootable, relicsFor, describeRelic } from '../game-engine/campaign/relics.js';
 import { dressLoot } from '../game-engine/campaign/item-lore.js';
@@ -31,24 +32,126 @@ import { renderLocationMapsPreview } from './board-view.js';
 import { lastCompendium } from './world.js';
 import { campaignDay } from './time.js';
 import { noteDeed, mixSource } from './world-growth.js';
-import { postCombatNarration, soundCue } from './narration.js';
+import { postCombatNarration, soundCue, playUiCue } from './narration.js';
 import { savePartyState, renderPartyMembers } from './roster.js';
 import { noteCampaignOf } from './sheet.js';
 
 /**
- * R6: abrir un cofre. Hace falta estar al lado; da oro y, a veces, algo de valor. Se queda
- * vacío (en suelo).
+ * Formatea en texto legible el contenido obtenido de un cofre.
+ *
+ * @param {Object} input
+ * @param {string} input.openerName
+ * @param {number} input.gold
+ * @param {string[]} [input.items]
+ * @returns {string}
+ */
+export function formatChestLoot({ openerName, gold, items = [] }) {
+    const cleanItems = (Array.isArray(items) ? items : []).map(x => String(x ?? '').trim()).filter(Boolean);
+    const amount = Math.max(0, Math.floor(Number(gold) || 0));
+    const who = String(openerName ?? '').trim() || 'El grupo';
+    return `${who} abre el cofre: ${amount} de oro${cleanItems.length > 0 ? ` y ${cleanItems.join(', ')}` : ''}.`;
+}
+
+/**
+ * Muestra una breve animación visual con el oro y los objetos conseguidos al abrir un cofre.
+ * Seguro en Node (sin DOM).
+ *
+ * @param {Object} input
+ * @param {string} input.openerName
+ * @param {number} input.gold
+ * @param {string[]} [input.items]
+ * @param {string} [input.wanted]
+ */
+function showChestLootAnimation({ openerName, gold, items = [], wanted = '' }) {
+    if (typeof document === 'undefined' || !document.body) return;
+    document.querySelectorAll('.ch-chest-overlay').forEach(el => el.remove());
+
+    const overlay = document.createElement('div');
+    overlay.className = 'ch-chest-overlay';
+    overlay.setAttribute('role', 'status');
+    overlay.setAttribute('aria-live', 'polite');
+
+    const card = document.createElement('div');
+    card.className = 'ch-chest-card';
+
+    const iconWrap = document.createElement('div');
+    iconWrap.className = 'ch-chest-icon';
+    const chestIcon = document.createElement('i');
+    chestIcon.className = `fa-solid ${wanted ? 'fa-crown' : 'fa-box-open'}`;
+    iconWrap.appendChild(chestIcon);
+
+    const title = document.createElement('div');
+    title.className = 'ch-chest-title';
+    title.textContent = wanted ? '¡Tesoro encontrado!' : 'Cofre abierto';
+
+    const sub = document.createElement('div');
+    sub.className = 'ch-chest-sub';
+    sub.textContent = `${String(openerName ?? '').trim() || 'El grupo'} abre el cofre`;
+
+    const lootWrap = document.createElement('div');
+    lootWrap.className = 'ch-chest-loot';
+
+    const amount = Math.max(0, Math.floor(Number(gold) || 0));
+    if (amount > 0) {
+        const goldPill = document.createElement('span');
+        goldPill.className = 'ch-chest-pill is-gold';
+        const goldIcon = document.createElement('i');
+        goldIcon.className = 'fa-solid fa-coins';
+        goldPill.appendChild(goldIcon);
+        goldPill.appendChild(document.createTextNode(`+${amount} de oro`));
+        lootWrap.appendChild(goldPill);
+    }
+
+    for (const rawItem of Array.isArray(items) ? items : []) {
+        const itemName = String(rawItem ?? '').trim();
+        if (!itemName) continue;
+        const isQuest = Boolean(wanted && itemName === wanted);
+        const pill = document.createElement('span');
+        pill.className = `ch-chest-pill ${isQuest ? 'is-quest' : 'is-item'}`;
+        const itemIcon = document.createElement('i');
+        itemIcon.className = `fa-solid ${isQuest ? 'fa-crown' : 'fa-gem'}`;
+        pill.appendChild(itemIcon);
+        pill.appendChild(document.createTextNode(itemName));
+        lootWrap.appendChild(pill);
+    }
+
+    card.appendChild(iconWrap);
+    card.appendChild(title);
+    card.appendChild(sub);
+    card.appendChild(lootWrap);
+    overlay.appendChild(card);
+    document.body.appendChild(overlay);
+
+    let closed = false;
+    const close = () => {
+        if (closed) return;
+        closed = true;
+        overlay.classList.add('is-leaving');
+        setTimeout(() => overlay.remove(), 340);
+    };
+    overlay.addEventListener('click', close);
+    setTimeout(close, 3600);
+}
+
+/**
+ * R6: abrir un cofre. Hace falta estar al lado salvo con `autoCollect`; da oro y, a veces,
+ * algo de valor. Se queda vacío (en suelo).
  *
  * @param {any} board
  * @param {number} gx
  * @param {number} gy
+ * @param {{autoCollect?: boolean, silent?: boolean}} [options]
+ * @returns {{opener: string, gold: number, items: string[], wanted: string}|null}
  */
-export function openChest(board, gx, gy) {
-    const opener = partyMembers.find(m => !m.dead && (Number(m.hp) || 0) > 0
-        && Math.max(Math.abs((Number(m.mapPosition?.gridX) || 0) - gx), Math.abs((Number(m.mapPosition?.gridY) || 0) - gy)) <= 1);
+export function openChest(board, gx, gy, options = {}) {
+    const { autoCollect = false, silent = false } = options ?? {};
+    const opener = autoCollect
+        ? (partyMembers.find(m => !m.dead && (Number(m.hp) || 0) > 0) ?? partyMembers.find(m => !m.dead))
+        : partyMembers.find(m => !m.dead && (Number(m.hp) || 0) > 0
+            && Math.max(Math.abs((Number(m.mapPosition?.gridX) || 0) - gx), Math.abs((Number(m.mapPosition?.gridY) || 0) - gy)) <= 1);
     if (!opener) {
-        toastr.info('Hay que llegar al lado del cofre para abrirlo.', 'Un cofre');
-        return;
+        if (!silent) toastr.info('Hay que llegar al lado del cofre para abrirlo.', 'Un cofre');
+        return null;
     }
     const gold = 5 + Math.floor(nextRandom() * 10) * 3;
     opener.gold = (Number(opener.gold) || 0) + gold;
@@ -73,13 +176,53 @@ export function openChest(board, gx, gy) {
     savePartyState();
     renderPartyMembers();
     renderLocationMapsPreview();
-    postCombatNarration(`🧰 [TABLERO] ${opener.name} abre el cofre: ${gold} de oro${found.length > 0 ? ` y ${found.join(', ')}` : ''}.`);
-    if (wanted) {
-        toastr.success(`${opener.name} encuentra ${wanted}.`, 'Lo que buscabais');
-        if (combatEncounter.active) checkScenarioOutcome();
-        // Tanda 16: o, acabada la pelea con la misión a medias, el tesoro que faltaba.
-        else checkObjectiveLeft();
+    postCombatNarration(`🧰 [TABLERO] ${formatChestLoot({ openerName: opener.name, gold, items: found })}`);
+    if (!silent) {
+        playUiCue('monedas');
+        showChestLootAnimation({ openerName: opener.name, gold, items: found, wanted });
     }
+    if (wanted) {
+        if (!silent) toastr.success(`${opener.name} encuentra ${wanted}.`, 'Lo que buscabais');
+        // En recogida silenciosa al cerrar combate no relanzamos la comprobación de fin de pelea.
+        if (!(autoCollect && silent)) {
+            if (combatEncounter.active) checkScenarioOutcome();
+            // Tanda 16: o, acabada la pelea con la misión a medias, el tesoro que faltaba.
+            else checkObjectiveLeft();
+        }
+    }
+    return { opener: opener.name, gold, items: found, wanted };
+}
+
+/**
+ * Recoge automáticamente todos los cofres que queden sin abrir en un tablero terminado.
+ *
+ * @param {any} board
+ * @param {{silent?: boolean}} [options]
+ * @returns {Array<{opener: string, gold: number, items: string[], wanted: string}>}
+ */
+export function collectRemainingBoardChests(board, { silent = true } = {}) {
+    if (!board) return [];
+    const { gridWidth, gridHeight } = getActiveBoardContext();
+    const cols = Math.max(1, Math.trunc(Number(gridWidth) || 50));
+    const rows = Math.max(1, Math.trunc(Number(gridHeight) || 50));
+    const cells = normalizeTerrain(board?.terrain).cells ?? {};
+    const coords = Object.entries(cells)
+        .filter(([key, cell]) => {
+            if (cell?.type !== 'chest') return false;
+            const [x, y] = key.split(',').map(Number);
+            return Number.isFinite(x) && Number.isFinite(y) && x >= 0 && y >= 0 && x < cols && y < rows;
+        })
+        .map(([key]) => {
+            const [x, y] = key.split(',').map(Number);
+            return { x, y };
+        });
+    /** @type {Array<{opener: string, gold: number, items: string[], wanted: string}>} */
+    const collected = [];
+    for (const { x, y } of coords) {
+        const result = openChest(board, x, y, { autoCollect: true, silent });
+        if (result) collected.push(result);
+    }
+    return collected;
 }
 
 /**
@@ -187,6 +330,8 @@ export function awardEncounterLoot(defeated) {
                 addItemToInventory(/** @type {any} */ (survivors[0]), createItem(/** @type {any} */ (trophyItem(name))));
                 postCombatNarration(`🦴 [COMBAT] De ${String(enemy?.name ?? 'la bestia')}: ${name}.`);
             }
+            const harvestLine = recordBeastHarvest(enemy, nextRandom);
+            if (harvestLine) postCombatNarration(`🥩 [SUPERVIVENCIA] ${harvestLine}`);
         }
     }
 

@@ -22,7 +22,7 @@ import { rollDiceDetailed, getAttackRangeFeet } from './combat-rules.js';
 import {
     PAIR_MOVE_RANK, pairMoveOf, pairMoveOptions, perkBanner, perkLine, ultimateOf,
 } from '../game-engine/combat/bond-moves.js';
-import { PAIR_RANK, pairLine, pairOptions, roleOf } from '../game-engine/rules/pair-moves.js';
+import { PAIR_RANK, SHOWTIME_RANK, pairLine, pairOptions, roleOf, showtimeCombo, showtimeOptions } from '../game-engine/rules/pair-moves.js';
 import { planUltimate } from '../game-engine/combat/bond-perks.js';
 import { getBondProgress } from '../game-engine/campaign/bonds.js';
 import { noteKnockdown, recordManeuver } from '../game-engine/combat/maneuvers.js';
@@ -371,4 +371,40 @@ export function allyBondPlay(member, target) {
         }
     }
     return false;
+}
+
+/**
+ * Oleada 1 (M2.4): Showtimes definitivos de Vínculo 5 disponibles y ejecución.
+ * @param {any} member
+ * @param {string} partnerId
+ * @param {any} enemy
+ * @returns {string}
+ */
+export function resolveShowtimeCombo(member, partnerId, enemy) {
+    if (!member || !enemy) return '';
+    const fighters = bondFighters();
+    const used = Array.isArray(combatEncounter?.tactics?.showtimesUsed) ? combatEncounter.tactics.showtimesUsed : [];
+    const opt = showtimeOptions({
+        actorId: String(member.id),
+        fighters,
+        enemies: [{ id: String(enemy.instanceId), name: String(enemy.name), hp: Number(enemy.currentHp) || 0, ...enemy }],
+        heroId: String(partyMembers[0]?.id ?? ''),
+        usedShowtimes: used,
+    }).find(o => o.partnerId === String(partnerId) && o.enemyId === String(enemy.instanceId));
+    const partner = partyMembers.find(m => String(m.id) === String(partnerId));
+    if (!opt || !partner) return '';
+    const st = opt.showtime ?? showtimeCombo(member, partner);
+    const bonusRoll = rollDiceDetailed(st.extraDice, 8).total;
+    enemy.currentHp = Math.max(0, (Number(enemy.currentHp) || 0) - bonusRoll);
+    if (!combatEncounter.tactics || typeof combatEncounter.tactics !== 'object') combatEncounter.tactics = {};
+    combatEncounter.tactics.showtimesUsed = [...used, opt.pairKey];
+    announceBond(partner, 'pair', { partner: member, title: `Vínculo ${SHOWTIME_RANK} · ${st.name}`, line: st.say });
+    postCombatNarration(`[COMBAT] 🌟 ${st.name}: ${member.name} y ${partner.name} ejecutan su final contra ${enemy.name} (+${bonusRoll} de ${st.extraDice}).`);
+    if (st.condition && (Number(enemy.currentHp) || 0) > 0) {
+        applyTimedCondition(enemy, String(enemy.instanceId), st.condition, 2);
+    }
+    floatOnToken(enemyTokenId(enemy), `-${bonusRoll}`, 'crit');
+    saveCombatState();
+    if (combatEncounter.active) checkScenarioOutcome();
+    return st.name;
 }

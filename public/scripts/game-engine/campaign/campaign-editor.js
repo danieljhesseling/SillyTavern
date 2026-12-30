@@ -20,6 +20,7 @@ import { LOCATION_TYPES, BOARD_LIMITS } from './campaign-pack-schema.js';
 import { terrainFromAsciiMap } from '../board/terrain.js';
 import { DEFAULT_PROFILE, getProfileOptions } from '../combat/enemy-ai.js';
 import { traitsOf } from '../combat/monster-traits.js';
+import { normalizeWorldMode, isValidWorldMode } from './world-mode.js';
 
 /** Lo que mide una localidad sin tableros, igual que en el importador. */
 const DEFAULT_LOCATION_GRID = 50;
@@ -66,8 +67,32 @@ const DEFAULT_LOCATION_GRID = 50;
  */
 
 /**
+ * @typedef {Object} EditorRegion
+ * @property {string} id
+ * @property {string} name
+ * @property {string} biome
+ * @property {number} danger
+ * @property {number} minLevel
+ * @property {number} maxLevel
+ * @property {string} description
+ * @property {any[]} [encounters]
+ */
+
+/**
+ * @typedef {Object} EditorHunter
+ * @property {boolean} enabled
+ * @property {string} name
+ * @property {string} title
+ * @property {string} enemyName
+ * @property {number} cadenceDays
+ * @property {number} maxPressure
+ * @property {string[]} regions
+ * @property {string[]} [omens]
+ */
+
+/**
  * @typedef {Object} EditorModel
- * @property {{displayName: string, genre: string, description: string, seed: string}} world
+ * @property {{displayName: string, genre: string, description: string, seed: string, mode?: string, mapImage?: string, regions?: EditorRegion[], hunter?: EditorHunter, draws?: any[]}} world
  * @property {EditorLocation[]} locations
  * @property {EditorCharacter[]} characters
  * @property {any[]} bestiary
@@ -213,6 +238,38 @@ export function buildEditorModel(metadata, entries = {}) {
             description: text(source.description),
             // De solo lectura: se ensena para copiarla, no para cambiarla.
             seed: text(source.seed),
+            mode: normalizeWorldMode(source.worldMode),
+            mapImage: text(source.worldMapImage || source.world?.map?.image),
+            regions: (Array.isArray(source.regions) ? source.regions : [])
+                .filter((/** @type {any} */ r) => r && text(r.name))
+                .map((/** @type {any} */ r, /** @type {number} */ idx) => ({
+                    id: text(r.id) || `region_${idx + 1}`,
+                    name: text(r.name),
+                    biome: text(r.biome),
+                    danger: Math.max(0, Math.min(3, Math.floor(Number(r.danger) || 0))),
+                    minLevel: Math.max(1, Math.floor(Number(r.levels?.[0] ?? r.minLevel) || 1)),
+                    maxLevel: Math.max(1, Math.floor(Number(r.levels?.[1] ?? r.maxLevel) || 3)),
+                    description: text(r.description),
+                    encounters: Array.isArray(r.encounters) ? r.encounters : [],
+                })),
+            hunter: {
+                enabled: Boolean(source.hunter && text(source.hunter.name)),
+                name: text(source.hunter?.name),
+                title: text(source.hunter?.title),
+                enemyName: text(source.hunter?.enemyName),
+                cadenceDays: Math.max(1, Math.floor(Number(source.hunter?.cadenceDays) || 4)),
+                maxPressure: Math.max(2, Math.floor(Number(source.hunter?.maxPressure) || 6)),
+                regions: Array.isArray(source.hunter?.regions) ? source.hunter.regions.map(text).filter(Boolean) : [],
+                omens: Array.isArray(source.hunter?.omens) ? source.hunter.omens.map(text).filter(Boolean) : [],
+            },
+            draws: (Array.isArray(source.worldDraws) ? source.worldDraws : [])
+                .filter((/** @type {any} */ d) => d && text(d.name))
+                .map((/** @type {any} */ d, /** @type {number} */ idx) => ({
+                    id: text(d.id) || `draw_${idx + 1}`,
+                    name: text(d.name),
+                    deck: text(d.deck),
+                    options: Array.isArray(d.options) ? d.options : [],
+                })),
         },
         locations: (Array.isArray(source.locationMaps) ? source.locationMaps : []).map(location => ({
             name: text(location?.name),
@@ -541,11 +598,61 @@ export function applyEditorModel(metadata, model) {
         };
     });
 
-    return {
+    const nextMode = text(model.world.mode);
+    const shouldWriteMode = Boolean(source.worldMode) || (isValidWorldMode(nextMode) && normalizeWorldMode(nextMode) !== 'guiado');
+    const mapImage = text(model.world.mapImage);
+    const nextRegions = Array.isArray(model.world.regions)
+        ? model.world.regions
+            .filter(r => r && text(r.name))
+            .map((r, idx) => {
+                const prev = (Array.isArray(source.regions) ? source.regions : [])
+                    .find((/** @type {any} */ p) => text(p?.id) === text(r.id) || text(p?.name).toLowerCase() === text(r.name).toLowerCase());
+                const minLv = Math.max(1, Math.floor(Number(r.minLevel) || 1));
+                const maxLv = Math.max(minLv, Math.floor(Number(r.maxLevel) || minLv));
+                return {
+                    ...(prev && typeof prev === 'object' ? prev : {}),
+                    id: text(r.id) || text(prev?.id) || `region_${idx + 1}`,
+                    name: text(r.name),
+                    biome: text(r.biome),
+                    danger: Math.max(0, Math.min(3, Math.floor(Number(r.danger) || 0))),
+                    levels: [minLv, maxLv],
+                    description: text(r.description),
+                    encounters: Array.isArray(r.encounters) && r.encounters.length > 0
+                        ? r.encounters
+                        : (Array.isArray(prev?.encounters) ? prev.encounters : []),
+                };
+            })
+        : null;
+    const nextHunter = model.world.hunter && typeof model.world.hunter === 'object'
+        ? (model.world.hunter.enabled && text(model.world.hunter.name)
+            ? {
+                ...(source.hunter && typeof source.hunter === 'object' ? source.hunter : {}),
+                name: text(model.world.hunter.name),
+                title: text(model.world.hunter.title),
+                enemyName: text(model.world.hunter.enemyName),
+                cadenceDays: Math.max(1, Math.floor(Number(model.world.hunter.cadenceDays) || 4)),
+                maxPressure: Math.max(2, Math.floor(Number(model.world.hunter.maxPressure) || 6)),
+                regions: Array.isArray(model.world.hunter.regions) ? model.world.hunter.regions.map(text).filter(Boolean) : [],
+                omens: Array.isArray(model.world.hunter.omens) && model.world.hunter.omens.length > 0
+                    ? model.world.hunter.omens
+                    : (Array.isArray(source.hunter?.omens) ? source.hunter.omens : []),
+            }
+            : null)
+        : undefined;
+    const nextDraws = Array.isArray(model.world.draws)
+        ? model.world.draws.filter(d => d && text(d.name))
+        : null;
+
+    const output = {
         ...source,
         displayName: text(model.world.displayName),
         genre: text(model.world.genre),
         description: text(model.world.description),
+        ...(shouldWriteMode && isValidWorldMode(nextMode) ? { worldMode: normalizeWorldMode(nextMode) } : {}),
+        ...(mapImage ? { worldMapImage: mapImage } : {}),
+        ...(nextRegions && (nextRegions.length > 0 || Array.isArray(source.regions)) ? { regions: nextRegions } : {}),
+        ...(nextHunter ? { hunter: nextHunter } : {}),
+        ...(nextDraws && (nextDraws.length > 0 || Array.isArray(source.worldDraws)) ? { worldDraws: nextDraws } : {}),
         locationMaps,
         // El catalogo de objetos del mundo: de aqui sale el botin, asi que no es una lista
         // decorativa. Los que no tengan nombre no llegan a existir.
@@ -579,6 +686,8 @@ export function applyEditorModel(metadata, model) {
                 boardName: text(quest.boardName),
             })),
     };
+    if (nextHunter === null) delete output.hunter;
+    return output;
 }
 
 /**

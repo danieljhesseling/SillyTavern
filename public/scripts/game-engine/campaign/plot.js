@@ -44,6 +44,7 @@
 
 import { readFactions, clockOf, saysWith } from './factions.js';
 import { epiloguesOf } from './campaign-end.js';
+import { modeAllowsDeadlines } from './world-mode.js';
 
 /**
  * D-J46: el interruptor de los plazos del hilo (idea 106, J9.5). **Apagados por ahora**: Daniel
@@ -57,13 +58,16 @@ import { epiloguesOf } from './campaign-end.js';
 export const STORY_DEADLINES = { on: false };
 
 /**
- * Si un hito tiene plazo que cuente ahora: con los plazos encendidos (D-J46) y `within` > 0.
+ * Si un hito tiene plazo que cuente ahora: con los plazos encendidos (D-J46 o modo `semiabierto`)
+ * y `within` > 0.
  *
  * @param {any} milestone
+ * @param {any} [mode]
  * @returns {boolean}
  */
-export function hasDeadline(milestone) {
-    return STORY_DEADLINES.on === true && Math.floor(Number(milestone?.within) || 0) > 0;
+export function hasDeadline(milestone, mode) {
+    if (milestone?.anchor === true) return false;
+    return (STORY_DEADLINES.on === true || modeAllowsDeadlines(mode)) && Math.floor(Number(milestone?.within) || 0) > 0;
 }
 
 /** Lo que puede abrir un hito. */
@@ -251,6 +255,9 @@ function readMilestone(raw, index, ceiling = 3) {
         ...(text(raw.backdrop) ? { backdrop: text(raw.backdrop) } : {}),
         // J13.7: en un hito de texto, quién se da a conocer en él (no tiene líneas donde ponerlo).
         ...(raw.presenta != null && raw.presenta !== '' ? { presenta: raw.presenta } : {}),
+        // S4: hilos paralelos e hitos ancla (solo si vienen, para no romper toEqual existentes).
+        ...(text(raw.thread) ? { thread: text(raw.thread) } : {}),
+        ...(raw.anchor === true ? { anchor: true } : {}),
     };
 }
 

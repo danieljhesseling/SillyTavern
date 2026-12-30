@@ -131,7 +131,7 @@ export function townNpcsFromEntries(entries) {
  *
  * @param {Object} input
  * @param {any} input.location La localización (de `locationMaps`), con `services` y quizá `places`.
- * @param {Array<{name: string, where?: string, service?: string, trade?: string, title?: string, dead?: boolean}>} [input.npcs]
+ * @param {Array<{id?: string, name: string, where?: string, service?: string, trade?: string, title?: string, dead?: boolean}>} [input.npcs]
  * @param {Array<{id: string, closed?: {sign?: string, line?: string}}>|null} [input.cards] Las tarjetas
  *   de servicios de aquí (con `closed` si no abre ahora: `closeShopCards` de `hours.js`). Sin ellas
  *   (para contar sitios), un sitio de un servicio que hay aquí cuenta aunque no se sepa aún qué ofrece.

@@ -21,6 +21,7 @@
 
 import { mapRows } from '../campaign/text-map.js';
 import { reachFrom } from './travel.js';
+import { readRegions, regionOf } from './regions.js';
 
 /** El margen del dibujo, para que ningún sitio quede pegado al borde. */
 export const MAP_MARGIN = { x: 9, y: 11 };
@@ -39,6 +40,10 @@ export const MIN_GAP = 11;
  * @property {string} note Tu nota.
  * @property {'here'|'near'|'shut'|'far'|'none'} reach Cómo se llega desde donde estáis.
  * @property {number} days Lo que cuesta llegar, si se llega.
+ * @property {number} [franjas] Si se mide en franjas (1–3).
+ * @property {string} [region] Nombre de la región.
+ * @property {[number, number]|null} [regionLevels] Tramo de nivel de la región.
+ * @property {number|null} [regionDanger] Peligro (0–3) de la región.
  * @property {string} reason Por qué no se puede ir, o por dónde se pasa.
  */
 
@@ -47,6 +52,9 @@ export const MIN_GAP = 11;
  * @property {string} a
  * @property {string} b
  * @property {number} days
+ * @property {number} [franjas]
+ * @property {string} [kind]
+ * @property {number|null} [danger]
  * @property {boolean} known Si habéis estado en uno de sus dos extremos.
  * @property {boolean} closed
  * @property {string} note Por qué está cerrado, si lo está.
@@ -55,10 +63,22 @@ export const MIN_GAP = 11;
  */
 
 /**
+ * @typedef {Object} MapRegionLabel
+ * @property {string} id
+ * @property {string} name
+ * @property {number} x
+ * @property {number} y
+ * @property {[number, number]|null} levels
+ * @property {number} danger
+ */
+
+/**
  * @typedef {Object} MapModel
  * @property {MapPlace[]} places
  * @property {MapRoad[]} roads
  * @property {string} here
+ * @property {string} [mapImage]
+ * @property {MapRegionLabel[]} [regionLabels]
  */
 
 /** @param {any} value @returns {string} */
@@ -258,17 +278,20 @@ function separate(list, pos, pinned) {
  * @param {string} [input.season]
  * @param {string[]} [input.done]
  * @param {import('./route-gates.js').GateInfo[]} [input.gates] Las puertas (`gateStatus`), para su icono.
+ * @param {any[]} [input.regions] S1.1: regiones con nivel, peligro y encuentros.
+ * @param {string} [input.mapImage] S1.4: imagen de fondo del mapa del mundo.
  * @returns {MapModel}
  */
-export function mapModel({ locations, here = '', visited = [], notes = {}, friendly = [], season = '', done = [], gates = [] }) {
+export function mapModel({ locations, here = '', visited = [], notes = {}, friendly = [], season = '', done = [], gates = [], regions = [], mapImage = '' }) {
     const all = (Array.isArray(locations) ? locations : []).filter(l => text(l?.name));
+    const regionList = readRegions(regions, all);
     const rows = mapRows({ locations: all, here, visited, notes, friendly, season, done });
     const reach = text(here) ? reachFrom({ from: here, locations: all, friendly, season, done }) : {};
     const byName = new Map(all.map(l => [text(l.name), l]));
 
     // Los caminos, una vez cada uno: cada sitio trae los suyos (también los de vuelta), así que
     // cada camino llega una vez por cada extremo.
-    /** @type {Map<string, Array<{from: string, route: {to: string, days: number, known: boolean, closed: boolean, note: string}}>>} */
+    /** @type {Map<string, Array<{from: string, route: {to: string, days: number, known: boolean, closed: boolean, note: string, franjas?: number, kind?: string, danger?: number|null}}>>} */
     const sides = new Map();
     for (const row of rows) {
         for (const route of row.routes) {
@@ -289,10 +312,19 @@ export function mapModel({ locations, here = '', visited = [], notes = {}, frien
         const mine = touchesHere ? list.find(side => side.from === text(here)) : null;
         const closed = mine ? mine.route.closed : list.every(side => side.route.closed);
         const gate = gateOf(a, b);
+        const firstFranjas = list.find(side => (side.route.franjas ?? 0) > 0)?.route.franjas ?? 0;
+        const firstKind = list.find(side => text(side.route.kind))?.route.kind ?? '';
+        const maxDanger = list.reduce((top, side) => {
+            const d = side.route.danger;
+            return d !== undefined && d !== null && (top === null || d > top) ? d : top;
+        }, /** @type {number|null} */ (null));
         roads.push({
             a,
             b,
             days: Math.min(...list.map(side => side.route.days)),
+            franjas: firstFranjas,
+            kind: firstKind,
+            danger: maxDanger,
             known: list.some(side => side.route.known),
             closed,
             note: closed ? (mine?.route.note || list.find(side => side.route.closed)?.route.note || '') : '',
@@ -314,6 +346,7 @@ export function mapModel({ locations, here = '', visited = [], notes = {}, frien
     const places = rows.map(row => {
         const location = byName.get(row.name);
         const way = reach[row.name];
+        const reg = regionOf(location, regionList);
         return {
             name: row.name,
             x: positions[row.name]?.x ?? 50,
@@ -324,14 +357,36 @@ export function mapModel({ locations, here = '', visited = [], notes = {}, frien
             note: row.note,
             reach: row.state === 'aqui' ? 'here' : way?.reach ?? 'none',
             days: way?.days ?? 0,
+            franjas: way?.franjas ?? 0,
+            region: reg?.name ?? text(location?.region),
+            regionLevels: reg?.levels ?? null,
+            regionDanger: reg ? reg.danger : null,
             reason: way?.reach === 'far' ? `Se llega pasando por ${way.via}.` : text(way?.reason),
         };
     });
-    return { places, roads, here: text(here) };
+
+    /** @type {MapRegionLabel[]} */
+    const regionLabels = [];
+    for (const reg of regionList) {
+        const members = places.filter(p => text(p.region).toLowerCase() === text(reg.name).toLowerCase());
+        if (members.length === 0) continue;
+        const avgX = members.reduce((sum, p) => sum + p.x, 0) / members.length;
+        const avgY = members.reduce((sum, p) => sum + p.y, 0) / members.length;
+        regionLabels.push({
+            id: reg.id,
+            name: reg.name,
+            x: Math.round(Math.max(10, Math.min(90, avgX)) * 10) / 10,
+            y: Math.round(Math.max(10, Math.min(90, avgY - 7)) * 10) / 10,
+            levels: reg.levels,
+            danger: reg.danger,
+        });
+    }
+
+    return { places, roads, here: text(here), mapImage: text(mapImage), regionLabels };
 }
 
 /**
- * Lo que se dice de un sitio en el mapa, en una línea: aquí, a cuántos días, cerrado o lejos.
+ * Lo que se dice de un sitio en el mapa, en una línea: aquí, a cuántos días/franjas, cerrado o lejos.
  *
  * @param {MapPlace} place
  * @returns {string}
@@ -339,7 +394,11 @@ export function mapModel({ locations, here = '', visited = [], notes = {}, frien
 export function describeReach(place) {
     switch (place.reach) {
         case 'here': return 'Estáis aquí.';
-        case 'near': return `A ${place.days} ${place.days === 1 ? 'día' : 'días'} de camino.`;
+        case 'near':
+            if (Number(place.franjas) > 0) {
+                return `A ${place.franjas} ${place.franjas === 1 ? 'franja' : 'franjas'} de camino.`;
+            }
+            return `A ${place.days} ${place.days === 1 ? 'día' : 'días'} de camino.`;
         case 'shut': return place.reason ? `El paso está cerrado: ${place.reason.replace(/\.$/, '')}.` : 'El paso está cerrado.';
         case 'far': return place.reason || 'Queda lejos: hay que pasar por otro sitio.';
         default: return 'No hay camino desde aquí.';

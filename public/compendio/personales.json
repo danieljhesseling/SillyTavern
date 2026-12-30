@@ -732,6 +732,786 @@
           }
         }
       ]
+    },
+    {
+      "id": "ismark-juramento",
+      "kind": "mision",
+      "name": "Ismark Kolyanovich · El juramento de Barovia",
+      "who": "Ismark Kolyanovich",
+      "quest": "ismark-juramento",
+      "start": "ida",
+      "steps": [
+        {
+          "id": "ida",
+          "kind": "viaje",
+          "to": "El cementerio viejo",
+          "days": 3,
+          "text": "Ismark quiere recuperar el anillo del burgomestre enterrado junto a su padre antes de que los saqueadores lo vendan.",
+          "next": "decision"
+        },
+        {
+          "id": "decision",
+          "kind": "escena",
+          "title": "El juramento de Barovia",
+          "backdrop": "plaza",
+          "beats": [
+            {
+              "who": "Ismark Kolyanovich",
+              "text": "Ismark quiere recuperar el anillo del burgomestre enterrado junto a su padre antes de que los saqueadores lo vendan."
+            },
+            {
+              "who": "Ismark Kolyanovich",
+              "text": "No queda mucho margen. ¿Qué camino tomamos?",
+              "options": [
+                {
+                  "id": "op1",
+                  "text": "Custodiar el anillo",
+                  "reply": {
+                    "who": "Ismark Kolyanovich",
+                    "text": "El anillo vuelve al pecho de Ismark como símbolo de esperanza para la aldea."
+                  }
+                },
+                {
+                  "id": "op2",
+                  "text": "Donarlo al pueblo",
+                  "reply": {
+                    "who": "Ismark Kolyanovich",
+                    "text": "El valor del sello paga comida y leña para las familias más pobres."
+                  }
+                }
+              ]
+            }
+          ],
+          "routes": {
+            "op1": "fin1",
+            "op2": "fin2"
+          }
+        },
+        {
+          "id": "fin1",
+          "kind": "final",
+          "ending": "guardar",
+          "effects": {
+            "bonds": 1,
+            "fame": 1,
+            "memory": "Custodiar el anillo"
+          },
+          "back": 2
+        },
+        {
+          "id": "fin2",
+          "kind": "final",
+          "ending": "entregar",
+          "effects": {
+            "bonds": 1,
+            "fame": 1,
+            "memory": "Donarlo al pueblo"
+          },
+          "back": 2
+        }
+      ]
+    },
+    {
+      "id": "ireena-retrato",
+      "kind": "mision",
+      "name": "Ireena Kolyana · El retrato velado",
+      "who": "Ireena Kolyana",
+      "quest": "ireena-retrato",
+      "start": "ida",
+      "steps": [
+        {
+          "id": "ida",
+          "kind": "viaje",
+          "to": "La capilla del sendero",
+          "days": 3,
+          "text": "Un viejo pintor guarda un lienzo que muestra el verdadero origen de Ireena.",
+          "next": "decision"
+        },
+        {
+          "id": "decision",
+          "kind": "escena",
+          "title": "El retrato velado",
+          "backdrop": "plaza",
+          "beats": [
+            {
+              "who": "Ireena Kolyana",
+              "text": "Un viejo pintor guarda un lienzo que muestra el verdadero origen de Ireena."
+            },
+            {
+              "who": "Ireena Kolyana",
+              "text": "No queda mucho margen. ¿Qué camino tomamos?",
+              "options": [
+                {
+                  "id": "op1",
+                  "text": "Conservar la verdad",
+                  "reply": {
+                    "who": "Ireena Kolyana",
+                    "text": "Ireena guarda el retrato y deja de temer lo que significa su rostro."
+                  }
+                },
+                {
+                  "id": "op2",
+                  "text": "Entregarlo al fuego",
+                  "reply": {
+                    "who": "Ireena Kolyana",
+                    "text": "Las cenizas sellan el pasado: Ireena elige quién quiere ser hoy."
+                  }
+                }
+              ]
+            }
+          ],
+          "routes": {
+            "op1": "fin1",
+            "op2": "fin2"
+          }
+        },
+        {
+          "id": "fin1",
+          "kind": "final",
+          "ending": "conservar",
+          "effects": {
+            "bonds": 1,
+            "fame": 1,
+            "memory": "Conservar la verdad"
+          },
+          "back": 2
+        },
+        {
+          "id": "fin2",
+          "kind": "final",
+          "ending": "quemar",
+          "effects": {
+            "bonds": 1,
+            "fame": 1,
+            "memory": "Entregarlo al fuego"
+          },
+          "back": 2
+        }
+      ]
+    },
+    {
+      "id": "eva-carta-rota",
+      "kind": "mision",
+      "name": "Madam Eva · La carta que falta",
+      "who": "Madam Eva",
+      "quest": "eva-carta-rota",
+      "start": "ida",
+      "steps": [
+        {
+          "id": "ida",
+          "kind": "viaje",
+          "to": "El cruce de la niebla",
+          "days": 4,
+          "text": "Un naipe extraviado de la baraja de Tarokka anuncia una traición inminente.",
+          "next": "decision"
+        },
+        {
+          "id": "decision",
+          "kind": "escena",
+          "title": "La carta que falta",
+          "backdrop": "plaza",
+          "beats": [
+            {
+              "who": "Madam Eva",
+              "text": "Un naipe extraviado de la baraja de Tarokka anuncia una traición inminente."
+            },
+            {
+              "who": "Madam Eva",
+              "text": "No queda mucho margen. ¿Qué camino tomamos?",
+              "options": [
+                {
+                  "id": "op1",
+                  "text": "Leer el presagio",
+                  "reply": {
+                    "who": "Madam Eva",
+                    "text": "El grupo acepta el riesgo y conoce antes que nadie el giro del destino."
+                  }
+                },
+                {
+                  "id": "op2",
+                  "text": "Sellar la carta",
+                  "reply": {
+                    "who": "Madam Eva",
+                    "text": "Madam Eva cose el naipe en seda negra para retrasar la tormenta."
+                  }
+                }
+              ]
+            }
+          ],
+          "routes": {
+            "op1": "fin1",
+            "op2": "fin2"
+          }
+        },
+        {
+          "id": "fin1",
+          "kind": "final",
+          "ending": "leer",
+          "effects": {
+            "bonds": 1,
+            "fame": 1,
+            "memory": "Leer el presagio"
+          },
+          "back": 2
+        },
+        {
+          "id": "fin2",
+          "kind": "final",
+          "ending": "sellar",
+          "effects": {
+            "bonds": 1,
+            "fame": 1,
+            "memory": "Sellar la carta"
+          },
+          "back": 2
+        }
+      ]
+    },
+    {
+      "id": "vanrichten-ultima-caza",
+      "kind": "mision",
+      "name": "Rudolph van Richten · La última cacería",
+      "who": "Rudolph van Richten",
+      "quest": "vanrichten-ultima-caza",
+      "start": "ida",
+      "steps": [
+        {
+          "id": "ida",
+          "kind": "viaje",
+          "to": "La torre en ruinas",
+          "days": 5,
+          "text": "Un antiguo aprendiz convertido en monstruo ha dejado un rastro hasta una torre aislada.",
+          "next": "decision"
+        },
+        {
+          "id": "decision",
+          "kind": "escena",
+          "title": "La última cacería",
+          "backdrop": "plaza",
+          "beats": [
+            {
+              "who": "Rudolph van Richten",
+              "text": "Un antiguo aprendiz convertido en monstruo ha dejado un rastro hasta una torre aislada."
+            },
+            {
+              "who": "Rudolph van Richten",
+              "text": "No queda mucho margen. ¿Qué camino tomamos?",
+              "options": [
+                {
+                  "id": "op1",
+                  "text": "Ofrecer descanso",
+                  "reply": {
+                    "who": "Rudolph van Richten",
+                    "text": "Van Richten cierra la vieja herida con más paz que odio."
+                  }
+                },
+                {
+                  "id": "op2",
+                  "text": "Cumplir el oficio",
+                  "reply": {
+                    "who": "Rudolph van Richten",
+                    "text": "El cazador termina el trabajo sin temblar, aunque el silencio pesa esa noche."
+                  }
+                }
+              ]
+            }
+          ],
+          "routes": {
+            "op1": "fin1",
+            "op2": "fin2"
+          }
+        },
+        {
+          "id": "fin1",
+          "kind": "final",
+          "ending": "redimir",
+          "effects": {
+            "bonds": 1,
+            "fame": 1,
+            "memory": "Ofrecer descanso"
+          },
+          "back": 2
+        },
+        {
+          "id": "fin2",
+          "kind": "final",
+          "ending": "ejecutar",
+          "effects": {
+            "bonds": 1,
+            "fame": 1,
+            "memory": "Cumplir el oficio"
+          },
+          "back": 2
+        }
+      ]
+    },
+    {
+      "id": "ezmerelda-carromato",
+      "kind": "mision",
+      "name": "Ezmerelda d'Avenir · Cenizas del carromato",
+      "who": "Ezmerelda d'Avenir",
+      "quest": "ezmerelda-carromato",
+      "start": "ida",
+      "steps": [
+        {
+          "id": "ida",
+          "kind": "viaje",
+          "to": "El camino del bosque",
+          "days": 4,
+          "text": "La familia de Ezmerelda dejó un relicario oculto en los restos de un campamento quemado.",
+          "next": "decision"
+        },
+        {
+          "id": "decision",
+          "kind": "escena",
+          "title": "Cenizas del carromato",
+          "backdrop": "plaza",
+          "beats": [
+            {
+              "who": "Ezmerelda d'Avenir",
+              "text": "La familia de Ezmerelda dejó un relicario oculto en los restos de un campamento quemado."
+            },
+            {
+              "who": "Ezmerelda d'Avenir",
+              "text": "No queda mucho margen. ¿Qué camino tomamos?",
+              "options": [
+                {
+                  "id": "op1",
+                  "text": "Recuperar el relicario",
+                  "reply": {
+                    "who": "Ezmerelda d'Avenir",
+                    "text": "Ezmerelda abraza el recuerdo de los suyos y jura honrarlo."
+                  }
+                },
+                {
+                  "id": "op2",
+                  "text": "Seguir adelante",
+                  "reply": {
+                    "who": "Ezmerelda d'Avenir",
+                    "text": "Deja atrás los símbolos rotos y entrega las piezas al gremio."
+                  }
+                }
+              ]
+            }
+          ],
+          "routes": {
+            "op1": "fin1",
+            "op2": "fin2"
+          }
+        },
+        {
+          "id": "fin1",
+          "kind": "final",
+          "ending": "rescatar",
+          "effects": {
+            "bonds": 1,
+            "fame": 1,
+            "memory": "Recuperar el relicario"
+          },
+          "back": 2
+        },
+        {
+          "id": "fin2",
+          "kind": "final",
+          "ending": "partir",
+          "effects": {
+            "bonds": 1,
+            "fame": 1,
+            "memory": "Seguir adelante"
+          },
+          "back": 2
+        }
+      ]
+    },
+    {
+      "id": "bran-estandarte",
+      "kind": "mision",
+      "name": "Bran · El estandarte hundido",
+      "who": "Bran",
+      "quest": "bran-estandarte",
+      "start": "ida",
+      "steps": [
+        {
+          "id": "ida",
+          "kind": "viaje",
+          "to": "El vado del río",
+          "days": 3,
+          "text": "El pendón de su antigua compañía yace en una capilla inundada junto al vado.",
+          "next": "decision"
+        },
+        {
+          "id": "decision",
+          "kind": "escena",
+          "title": "El estandarte hundido",
+          "backdrop": "plaza",
+          "beats": [
+            {
+              "who": "Bran",
+              "text": "El pendón de su antigua compañía yace en una capilla inundada junto al vado."
+            },
+            {
+              "who": "Bran",
+              "text": "No queda mucho margen. ¿Qué camino tomamos?",
+              "options": [
+                {
+                  "id": "op1",
+                  "text": "Alzar el estandarte",
+                  "reply": {
+                    "who": "Bran",
+                    "text": "El símbolo vuelve a ondear en el gremio y recuerda a los caídos."
+                  }
+                },
+                {
+                  "id": "op2",
+                  "text": "Enterrarlo con honor",
+                  "reply": {
+                    "who": "Bran",
+                    "text": "Bran coloca la tela sobre piedra seca y cierra por fin su duelo."
+                  }
+                }
+              ]
+            }
+          ],
+          "routes": {
+            "op1": "fin1",
+            "op2": "fin2"
+          }
+        },
+        {
+          "id": "fin1",
+          "kind": "final",
+          "ending": "alzar",
+          "effects": {
+            "bonds": 1,
+            "fame": 1,
+            "memory": "Alzar el estandarte"
+          },
+          "back": 2
+        },
+        {
+          "id": "fin2",
+          "kind": "final",
+          "ending": "enterrar",
+          "effects": {
+            "bonds": 1,
+            "fame": 1,
+            "memory": "Enterrarlo con honor"
+          },
+          "back": 2
+        }
+      ]
+    },
+    {
+      "id": "aldara-codice",
+      "kind": "mision",
+      "name": "Aldara · El códice sellado",
+      "who": "Aldara",
+      "quest": "aldara-codice",
+      "start": "ida",
+      "steps": [
+        {
+          "id": "ida",
+          "kind": "viaje",
+          "to": "El archivo antiguo",
+          "days": 4,
+          "text": "Un grimorio peligroso amenaza con filtrarse fuera de los muros de la biblioteca.",
+          "next": "decision"
+        },
+        {
+          "id": "decision",
+          "kind": "escena",
+          "title": "El códice sellado",
+          "backdrop": "plaza",
+          "beats": [
+            {
+              "who": "Aldara",
+              "text": "Un grimorio peligroso amenaza con filtrarse fuera de los muros de la biblioteca."
+            },
+            {
+              "who": "Aldara",
+              "text": "No queda mucho margen. ¿Qué camino tomamos?",
+              "options": [
+                {
+                  "id": "op1",
+                  "text": "Encerrarlo bajo llave",
+                  "reply": {
+                    "who": "Aldara",
+                    "text": "Aldara sella el tomo con tres runas y vigila personalmente su resguardo."
+                  }
+                },
+                {
+                  "id": "op2",
+                  "text": "Transcribir el saber",
+                  "reply": {
+                    "who": "Aldara",
+                    "text": "Salva los capítulos seguros para ayudar a futuros aprendices del gremio."
+                  }
+                }
+              ]
+            }
+          ],
+          "routes": {
+            "op1": "fin1",
+            "op2": "fin2"
+          }
+        },
+        {
+          "id": "fin1",
+          "kind": "final",
+          "ending": "custodiar",
+          "effects": {
+            "bonds": 1,
+            "fame": 1,
+            "memory": "Encerrarlo bajo llave"
+          },
+          "back": 2
+        },
+        {
+          "id": "fin2",
+          "kind": "final",
+          "ending": "estudiar",
+          "effects": {
+            "bonds": 1,
+            "fame": 1,
+            "memory": "Transcribir el saber"
+          },
+          "back": 2
+        }
+      ]
+    },
+    {
+      "id": "doc-peste",
+      "kind": "mision",
+      "name": "Arthur «Doc» · El remedio prohibido",
+      "who": "Arthur «Doc»",
+      "quest": "doc-peste",
+      "start": "ida",
+      "steps": [
+        {
+          "id": "ida",
+          "kind": "viaje",
+          "to": "La botica de la plaza",
+          "days": 3,
+          "text": "Una fiebre extraña exige elegir entre una fórmula arriesgada o una cuarentena estricta.",
+          "next": "decision"
+        },
+        {
+          "id": "decision",
+          "kind": "escena",
+          "title": "El remedio prohibido",
+          "backdrop": "plaza",
+          "beats": [
+            {
+              "who": "Arthur «Doc»",
+              "text": "Una fiebre extraña exige elegir entre una fórmula arriesgada o una cuarentena estricta."
+            },
+            {
+              "who": "Arthur «Doc»",
+              "text": "No queda mucho margen. ¿Qué camino tomamos?",
+              "options": [
+                {
+                  "id": "op1",
+                  "text": "Probar la fórmula",
+                  "reply": {
+                    "who": "Arthur «Doc»",
+                    "text": "El remedio salva rápido a los enfermos y consagra la fama de Doc."
+                  }
+                },
+                {
+                  "id": "op2",
+                  "text": "Sostener la cuarentena",
+                  "reply": {
+                    "who": "Arthur «Doc»",
+                    "text": "Más lento pero seguro: nadie empeora y la ciudad confía en el método."
+                  }
+                }
+              ]
+            }
+          ],
+          "routes": {
+            "op1": "fin1",
+            "op2": "fin2"
+          }
+        },
+        {
+          "id": "fin1",
+          "kind": "final",
+          "ending": "formula",
+          "effects": {
+            "bonds": 1,
+            "fame": 1,
+            "memory": "Probar la fórmula"
+          },
+          "back": 2
+        },
+        {
+          "id": "fin2",
+          "kind": "final",
+          "ending": "cuarentena",
+          "effects": {
+            "bonds": 1,
+            "fame": 1,
+            "memory": "Sostener la cuarentena"
+          },
+          "back": 2
+        }
+      ]
+    },
+    {
+      "id": "isolda-campana",
+      "kind": "mision",
+      "name": "Isolda · La campana de hierro",
+      "who": "Isolda",
+      "quest": "isolda-campana",
+      "start": "ida",
+      "steps": [
+        {
+          "id": "ida",
+          "kind": "viaje",
+          "to": "La ermita del monte",
+          "days": 3,
+          "text": "La campana que guiaba a los viajeros en la nieve se ha agrietado antes del invierno.",
+          "next": "decision"
+        },
+        {
+          "id": "decision",
+          "kind": "escena",
+          "title": "La campana de hierro",
+          "backdrop": "plaza",
+          "beats": [
+            {
+              "who": "Isolda",
+              "text": "La campana que guiaba a los viajeros en la nieve se ha agrietado antes del invierno."
+            },
+            {
+              "who": "Isolda",
+              "text": "No queda mucho margen. ¿Qué camino tomamos?",
+              "options": [
+                {
+                  "id": "op1",
+                  "text": "Refundir el bronce",
+                  "reply": {
+                    "who": "Isolda",
+                    "text": "El sonido vuelve más claro que nunca sobre todo el valle."
+                  }
+                },
+                {
+                  "id": "op2",
+                  "text": "Encender una baliza",
+                  "reply": {
+                    "who": "Isolda",
+                    "text": "Una hoguera eterna guía ahora los pasos incluso sin viento."
+                  }
+                }
+              ]
+            }
+          ],
+          "routes": {
+            "op1": "fin1",
+            "op2": "fin2"
+          }
+        },
+        {
+          "id": "fin1",
+          "kind": "final",
+          "ending": "refundir",
+          "effects": {
+            "bonds": 1,
+            "fame": 1,
+            "memory": "Refundir el bronce"
+          },
+          "back": 2
+        },
+        {
+          "id": "fin2",
+          "kind": "final",
+          "ending": "cambiar",
+          "effects": {
+            "bonds": 1,
+            "fame": 1,
+            "memory": "Encender una baliza"
+          },
+          "back": 2
+        }
+      ]
+    },
+    {
+      "id": "grimm-deuda",
+      "kind": "mision",
+      "name": "Grimm · La deuda del norte",
+      "who": "Grimm",
+      "quest": "grimm-deuda",
+      "start": "ida",
+      "steps": [
+        {
+          "id": "ida",
+          "kind": "viaje",
+          "to": "La posta del paso",
+          "days": 4,
+          "text": "Un viejo capitán reclama una promesa hecha años atrás en una emboscada de nieve.",
+          "next": "decision"
+        },
+        {
+          "id": "decision",
+          "kind": "escena",
+          "title": "La deuda del norte",
+          "backdrop": "plaza",
+          "beats": [
+            {
+              "who": "Grimm",
+              "text": "Un viejo capitán reclama una promesa hecha años atrás en una emboscada de nieve."
+            },
+            {
+              "who": "Grimm",
+              "text": "No queda mucho margen. ¿Qué camino tomamos?",
+              "options": [
+                {
+                  "id": "op1",
+                  "text": "Saldar la deuda",
+                  "reply": {
+                    "who": "Grimm",
+                    "text": "Grimm queda libre de su pasado y gana el respeto del norte."
+                  }
+                },
+                {
+                  "id": "op2",
+                  "text": "Negarse al pago",
+                  "reply": {
+                    "who": "Grimm",
+                    "text": "Defiende al grupo frente al pasado y carga con un rival nuevo."
+                  }
+                }
+              ]
+            }
+          ],
+          "routes": {
+            "op1": "fin1",
+            "op2": "fin2"
+          }
+        },
+        {
+          "id": "fin1",
+          "kind": "final",
+          "ending": "saldar",
+          "effects": {
+            "bonds": 1,
+            "fame": 1,
+            "memory": "Saldar la deuda"
+          },
+          "back": 2
+        },
+        {
+          "id": "fin2",
+          "kind": "final",
+          "ending": "romper",
+          "effects": {
+            "bonds": 1,
+            "fame": 1,
+            "memory": "Negarse al pago"
+          },
+          "back": 2
+        }
+      ]
     }
   ]
 }

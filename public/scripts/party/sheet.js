@@ -27,6 +27,8 @@ import { languagesOf } from '../game-engine/rules/languages.js';
 import { saveSet, applySet, readSets } from '../game-engine/rules/equipment-sets.js';
 import { giveItem } from '../game-engine/rules/give-item.js';
 import { setInjury } from '../game-engine/rules/injuries.js';
+import { socketRune, RUNE_CATALOG } from '../game-engine/rules/item-sockets.js';
+import { unlockSkillTreeNode } from '../game-engine/rules/skill-tree.js';
 import { canTakeOff, shownName, curseInjury } from '../game-engine/campaign/item-lore.js';
 import { getActiveRuleset } from '../game-engine/rules/ruleset.js';
 import { firstArt, isPlainFace, loadPixelManifest } from '../game-engine/ui/pixel-art.js';
@@ -36,8 +38,8 @@ import { extension_settings } from '../extensions.js';
 import { readHall } from '../game-engine/campaign/legacy.js';
 import { hallCampaignName } from '../game-engine/campaign/campaign-end.js';
 import { HUB_BOARD_NAME_KEY } from '../game-engine/campaign/hub.js';
-import { combatEncounter, partyMembers } from './state.js';
-import { lastHub, lastHubHome } from './world.js';
+import { combatEncounter, currentBoardName, partyMembers } from './state.js';
+import { lastHub, lastHubHome, hereLocation, currentSeason, weatherHere } from './world.js';
 import { getPlot } from './plot.js';
 import { canLevelUp, openLevelUpCard } from './level-up.js';
 import {
@@ -45,7 +47,11 @@ import {
     openFieldMagicModal, partyCastsOutside,
 } from './magic.js';
 import { getCurrentWorldFactions } from './factions.js';
-import { getCampaignBonds } from './time.js';
+import { getCampaignBonds, getCurrentSlotLabel } from './time.js';
+import { CLIMATE_KEY, GUILD_PROGRESSION_KEY } from './keys.js';
+import { rankProgressionView } from '../game-engine/campaign/guild-progression.js';
+import { readPartySurvival, openSurvivalHubPanel } from './survival.js';
+import { computeTemperature, defaultMemberVitals } from '../game-engine/rules/survival-vitals.js';
 import { getRank } from '../game-engine/campaign/bonds.js';
 import { bondSheetRows } from '../game-engine/combat/bond-moves.js';
 import { postCombatNarration, narratorMode } from './narration.js';
@@ -225,9 +231,38 @@ export async function openOwnSheet(member) {
 
     // Lo que se toca en la ficha (dar algo, ponerse un juego) la cierra; se vuelve a abrir
     // al día, hasta que se cierra sin tocar nada.
+    let activeTab = 'resumen';
     for (let open = 0; open < 20; open++) {
+        const survState = readPartySurvival();
+        const vitals = defaultMemberVitals(member, survState.vitals?.[String(member.id)]);
+        const loc = hereLocation();
+        const locType = String(loc?.locationType || loc?.type || '').toLowerCase();
+        const sheltered = !currentBoardName && ['village', 'city', 'ciudad', 'aldea', 'pueblo', 'port'].includes(locType);
+        const temperature = computeTemperature({
+            biome: String(loc?.biome || locType || 'exterior'),
+            season: String(currentSeason() || 'primavera'),
+            slot: String(getCurrentSlotLabel() || 'manana'),
+            weather: String(weatherHere() || chat_metadata?.[CLIMATE_KEY] || 'despejado'),
+            sheltered,
+            campStations: survState.stations,
+            member,
+            buffs: vitals.buffs,
+        });
+        const ailments = Array.isArray(survState.ailments?.[String(member.id)]) ? survState.ailments[String(member.id)] : [];
+        const gView = rankProgressionView(chat_metadata?.[GUILD_PROGRESSION_KEY]);
         const result = await openCharacterPanel({
             member,
+            survival: { vitals, temperature, ailments },
+            guildRank: {
+                rank: gView.rank,
+                material: gView.spec.material,
+                color: gView.spec.color,
+                icon: gView.spec.icon,
+                examReady: gView.examReady,
+            },
+            onOpenSurvival: !combatEncounter.active ? () => { void openSurvivalHubPanel(); } : null,
+            initialTab: activeTab,
+            onTabChange: (tab) => { activeTab = tab; },
             slotInfo: rules?.slotInfo ?? {},
             abilities: getAbilityCatalogue(),
             // J19: lo que sabe, con sus conjuros de 5e (los preparados y sus trucos).
@@ -244,6 +279,36 @@ export async function openOwnSheet(member) {
             // J19.9: sintonizarse con lo que lo pide.
             onAttune: (itemId, on) => attuneItem(member, itemId, on),
             attuneNote: attuneNoteOf(member),
+            // M4.2: engarzar una runa en un objeto equipado con ranuras libres.
+            onSocketRune: (itemId, runeId) => {
+                if (!Array.isArray(member.items)) return false;
+                const idx = member.items.findIndex((/** @type {any} */ i) => String(i?.id) === String(itemId));
+                if (idx < 0) return false;
+                const res = socketRune(member.items[idx], runeId);
+                if (!res.ok) {
+                    toastr.warning(res.reason, 'Runa');
+                    return false;
+                }
+                member.items[idx] = res.item;
+                savePartyState();
+                const rune = RUNE_CATALOG[runeId];
+                toastr.success(`${rune?.name ?? runeId} engarzada en ${res.item.name}.`, 'Runa');
+                return true;
+            },
+            // Árbol de habilidades: desbloquear nodo desde la pestaña «Árbol».
+            onUnlockSkillNode: (nodeId) => {
+                const res = unlockSkillTreeNode(member, nodeId);
+                if (!res.ok || !res.patch) {
+                    toastr.warning(res.reason || 'No se puede desbloquear ese nodo.', 'Árbol de habilidades');
+                    return false;
+                }
+                Object.assign(member, res.patch);
+                savePartyState();
+                renderPartyMembers();
+                postCombatNarration(`🌳 [NIVEL] ${res.line}`);
+                toastr.success(res.line, 'Árbol de habilidades');
+                return true;
+            },
             xpTable: rules?.progression?.xpThresholds ?? null,
             // E3.4: el rango de verdad (antes se leía mal y la ficha no lo decía nunca) y lo que da
             // en combate. Tu héroe y las invocaciones no tienen vínculo contigo.

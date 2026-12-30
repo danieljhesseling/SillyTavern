@@ -4695,4 +4695,570 @@ dialog.vs-card.vo-layer::backdrop {
     box-shadow: 0 0 0 4px rgba(244, 114, 182, 0.85);
 }
 
-/* ============================ fin de 9. LO QUE DA EL VÍNCULO ============================ */
+/* ==================== 10. FASE 3 · EFECTOS ELEMENTALES, AOE, COMBOS Y LEGENDARIAS ==================== */
+
+/* Proyectiles coloreados por elemento */
+.vfx-bolt-fire { background: radial-gradient(circle, #fff6cc 0%, #ff9d2e 45%, #e63900 100%) !important; box-shadow: 0 0 14px rgba(255, 110, 20, 0.9); }
+.vfx-bolt-cold { background: radial-gradient(circle, #ffffff 0%, #99e9ff 45%, #2b8cff 100%) !important; box-shadow: 0 0 14px rgba(100, 210, 255, 0.9); }
+.vfx-bolt-lightning { background: radial-gradient(circle, #ffffff 0%, #fff066 45%, #f59e0b 100%) !important; box-shadow: 0 0 16px rgba(255, 235, 90, 0.95); }
+.vfx-bolt-radiant { background: radial-gradient(circle, #ffffff 0%, #fde68a 50%, #f59e0b 100%) !important; box-shadow: 0 0 16px rgba(253, 224, 71, 0.9); }
+.vfx-bolt-necrotic { background: radial-gradient(circle, #e9d5ff 0%, #6b21a8 55%, #1e1b4b 100%) !important; box-shadow: 0 0 14px rgba(126, 34, 206, 0.85); }
+.vfx-bolt-poison, .vfx-bolt-acid { background: radial-gradient(circle, #ecfccb 0%, #84cc16 50%, #365314 100%) !important; box-shadow: 0 0 14px rgba(132, 204, 22, 0.85); }
+.vfx-bolt-force, .vfx-bolt-psychic { background: radial-gradient(circle, #f5f3ff 0%, #a78bfa 50%, #6d28d9 100%) !important; box-shadow: 0 0 14px rgba(167, 139, 250, 0.9); }
+
+/* Ondas de área (AoE) por casilla */
+.vfx-aoe-cell {
+    position: absolute;
+    transform: translate(-50%, -50%) scale(0.4);
+    border-radius: 30%;
+    pointer-events: none;
+    z-index: 18;
+    opacity: 0;
+    background: var(--vfx-aoe-color, rgba(167, 139, 250, 0.5));
+    box-shadow: 0 0 12px var(--vfx-aoe-color, rgba(167, 139, 250, 0.7));
+    animation: vfx-aoe-pulse 0.52s ease-out forwards;
+}
+
+.vfx-aoe-cell.vfx-still {
+    animation: none;
+    transform: translate(-50%, -50%) scale(0.95);
+    opacity: 0.55;
+}
+
+.vfx-aoe-fire { --vfx-aoe-color: rgba(255, 110, 30, 0.58); }
+.vfx-aoe-cold { --vfx-aoe-color: rgba(110, 215, 255, 0.55); }
+.vfx-aoe-lightning, .vfx-aoe-thunder { --vfx-aoe-color: rgba(253, 224, 71, 0.58); }
+.vfx-aoe-radiant { --vfx-aoe-color: rgba(254, 240, 138, 0.6); }
+.vfx-aoe-necrotic { --vfx-aoe-color: rgba(147, 51, 234, 0.55); }
+.vfx-aoe-poison, .vfx-aoe-acid { --vfx-aoe-color: rgba(132, 204, 22, 0.52); }
+.vfx-aoe-force, .vfx-aoe-psychic { --vfx-aoe-color: rgba(167, 139, 250, 0.55); }
+
+@keyframes vfx-aoe-pulse {
+    0% { opacity: 0; transform: translate(-50%, -50%) scale(0.35); }
+    35% { opacity: 0.85; transform: translate(-50%, -50%) scale(1.06); }
+    100% { opacity: 0; transform: translate(-50%, -50%) scale(1.18); }
+}
+
+/* Destello y rótulo de combo elemental */
+.vfx-combo-burst {
+    position: absolute;
+    inset: -35%;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 24;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.85) 0%, var(--vfx-aoe-color, rgba(250, 204, 21, 0.7)) 45%, transparent 72%);
+    animation: vfx-combo-pop 0.65s ease-out forwards;
+}
+
+.vfx-combo-banner {
+    position: absolute;
+    left: 50%;
+    bottom: 112%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: #fff;
+    background: rgba(20, 14, 18, 0.92);
+    border: 1px solid var(--vfx-aoe-color, #fbbf24);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+    pointer-events: none;
+    z-index: 28;
+    animation: vfx-legendary-in 1.5s ease-out forwards;
+}
+
+@keyframes vfx-combo-pop {
+    0% { opacity: 0; transform: scale(0.4); }
+    30% { opacity: 1; transform: scale(1.25); }
+    100% { opacity: 0; transform: scale(1.6); }
+}
+
+/* Anillo y rótulo de acción legendaria */
+.vfx-legendary-ring {
+    position: absolute;
+    inset: -28%;
+    border-radius: 50%;
+    border: 3px solid #ef4444;
+    box-shadow: 0 0 18px rgba(239, 68, 68, 0.85);
+    pointer-events: none;
+    z-index: 25;
+    animation: vfx-combo-pop 0.9s ease-out forwards;
+}
+
+.vfx-legendary-banner {
+    position: absolute;
+    left: 50%;
+    bottom: 118%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    padding: 4px 11px;
+    border-radius: 8px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: #fef2f2;
+    background: linear-gradient(135deg, rgba(127, 29, 29, 0.96), rgba(30, 12, 16, 0.96));
+    border: 1px solid #f87171;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.65);
+    pointer-events: none;
+    z-index: 29;
+    animation: vfx-legendary-in 2s ease-out forwards;
+}
+
+@keyframes vfx-legendary-in {
+    0% { opacity: 0; transform: translate(-50%, 6px) scale(0.92); }
+    15% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    80% { opacity: 1; }
+    100% { opacity: 0; transform: translate(-50%, -6px); }
+}
+
+/* Micro-sacudida del tablero en críticos / AoE grandes */
+.vfx-board-shake {
+    animation: vfx-shake 0.2s linear;
+}
+
+@keyframes vfx-shake {
+    0%, 100% { transform: translate(0, 0); }
+    20% { transform: translate(-3px, 1px); }
+    40% { transform: translate(3px, -2px); }
+    60% { transform: translate(-2px, 2px); }
+    80% { transform: translate(2px, -1px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .vfx-board-shake, .vfx-aoe-cell, .vfx-combo-burst, .vfx-legendary-ring { animation: none !important; }
+}
+
+/* ================================================================================
+   10. FASE 5 · REDISEÑO AAA DE INTERFAZ DE COMBATE VTT
+   Inspirado en BG3 / Divinity / Pillars: obsidiana forjada, latón-oro, identidad
+   cromática clara por tipo de acción y lectura táctica instantánea.
+   ================================================================================ */
+
+/* ---- Barra táctica inferior (Hotbar) ---- */
+.gs-actions-vtt .gs-vtt-bar {
+    background: linear-gradient(180deg, rgba(29, 23, 18, 0.96) 0%, rgba(12, 9, 7, 0.98) 100%);
+    border: 1px solid rgba(214, 180, 106, 0.44);
+    border-radius: 16px;
+    box-shadow:
+        0 18px 46px rgba(0, 0, 0, 0.82),
+        inset 0 1px 0 rgba(255, 238, 196, 0.18),
+        inset 0 0 0 1px rgba(214, 180, 106, 0.14);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+}
+
+.gs-root .gs-actions .gs-vtt-bar:not(.gs-vtt-waiting) {
+    border-color: rgba(235, 200, 122, 0.88);
+    box-shadow:
+        0 0 0 1px rgba(235, 200, 122, 0.35),
+        0 0 28px rgba(226, 194, 122, 0.28),
+        0 18px 46px rgba(0, 0, 0, 0.82),
+        inset 0 1px 0 rgba(255, 242, 204, 0.24);
+}
+
+.gs-vtt-bar .gs-actions-status {
+    border-right: 1px solid rgba(214, 180, 106, 0.22);
+}
+
+.gs-vtt-bar .gs-turn-label {
+    font-family: Georgia, "Palatino Linotype", serif;
+    letter-spacing: 0.02em;
+    color: #f6e0a4;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+}
+
+/* Gemas de economía de acciones */
+.gs-vtt-bar .gs-pill {
+    border-radius: 999px;
+    padding: 2px 8px;
+    font-size: 0.67rem;
+    letter-spacing: 0.02em;
+    background: rgba(0, 0, 0, 0.38);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.gs-vtt-bar .gs-pill.ready {
+    border-color: rgba(116, 204, 134, 0.72);
+    background: linear-gradient(180deg, rgba(46, 125, 74, 0.34), rgba(20, 58, 34, 0.42));
+    color: #bbf7c8;
+    box-shadow: 0 0 8px rgba(116, 204, 134, 0.2);
+}
+
+.gs-vtt-bar .gs-pill.spent {
+    background: rgba(0, 0, 0, 0.24);
+    color: rgba(168, 158, 142, 0.62);
+}
+
+/* Botones táctiles de acción */
+.gs-vtt-bar .gs-btn {
+    border: 1px solid rgba(214, 180, 106, 0.26);
+    border-radius: 10px;
+    background: linear-gradient(180deg, rgba(46, 38, 30, 0.92) 0%, rgba(22, 18, 14, 0.96) 100%);
+    color: #f4ebd8;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.46), inset 0 1px 0 rgba(255, 236, 194, 0.14);
+    transition: transform 0.14s ease, border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+}
+
+.gs-vtt-bar .gs-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    border-color: rgba(235, 200, 122, 0.78);
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.58), 0 0 14px rgba(226, 194, 122, 0.18), inset 0 1px 0 rgba(255, 240, 200, 0.24);
+}
+
+.gs-vtt-bar .gs-btn-attack {
+    border-color: rgba(224, 96, 90, 0.62);
+    background: linear-gradient(180deg, rgba(102, 34, 30, 0.9) 0%, rgba(44, 15, 13, 0.96) 100%);
+}
+
+.gs-vtt-bar .gs-btn-attack:hover:not(:disabled),
+.gs-vtt-bar .gs-btn-attack.active-menu {
+    border-color: #f87171;
+    background: linear-gradient(180deg, rgba(138, 42, 36, 0.95) 0%, rgba(62, 18, 16, 0.98) 100%);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6), 0 0 16px rgba(239, 68, 68, 0.28);
+}
+
+.gs-vtt-bar .gs-btn-magia {
+    border-color: rgba(139, 124, 246, 0.58);
+    background: linear-gradient(180deg, rgba(58, 42, 112, 0.9) 0%, rgba(24, 17, 52, 0.96) 100%);
+}
+
+.gs-vtt-bar .gs-btn-magia i {
+    color: #c4b5fd;
+}
+
+.gs-vtt-bar .gs-btn-magia:hover:not(:disabled),
+.gs-vtt-bar .gs-btn-magia.active-menu {
+    border-color: #a78bfa;
+    background: linear-gradient(180deg, rgba(78, 56, 148, 0.95) 0%, rgba(34, 24, 72, 0.98) 100%);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6), 0 0 16px rgba(139, 92, 246, 0.3);
+}
+
+.gs-vtt-bar .gs-btn-bonus {
+    border-color: rgba(74, 184, 198, 0.56);
+    background: linear-gradient(180deg, rgba(24, 74, 88, 0.9) 0%, rgba(12, 34, 42, 0.96) 100%);
+}
+
+.gs-vtt-bar .gs-btn-bonus i {
+    color: #7dd3fc;
+}
+
+.gs-vtt-bar .gs-btn-bonus:hover:not(:disabled),
+.gs-vtt-bar .gs-btn-bonus.active-menu {
+    border-color: #38bdf8;
+    background: linear-gradient(180deg, rgba(30, 96, 114, 0.95) 0%, rgba(14, 46, 58, 0.98) 100%);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6), 0 0 16px rgba(56, 189, 248, 0.26);
+}
+
+.gs-vtt-bar .gs-btn-end {
+    border-color: rgba(235, 194, 102, 0.78);
+    background: linear-gradient(180deg, rgba(134, 96, 30, 0.92) 0%, rgba(64, 42, 12, 0.96) 100%);
+    color: #fff6dc;
+}
+
+.gs-vtt-bar .gs-btn-end i {
+    color: #fde68a;
+}
+
+.gs-vtt-bar .gs-btn-end:hover:not(:disabled) {
+    border-color: #fde68a;
+    background: linear-gradient(180deg, rgba(168, 122, 38, 0.96) 0%, rgba(84, 56, 16, 0.98) 100%);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6), 0 0 18px rgba(245, 194, 80, 0.34);
+}
+
+.gs-vtt-bar .gs-btn-key {
+    padding: 1px 4px;
+    border-radius: 3px;
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: rgba(238, 224, 194, 0.85);
+}
+
+/* ---- Grimorio / Muelle táctico ---- */
+#game-shell .gs-actions-vtt .gs-targets.gs-grimoire {
+    background: linear-gradient(180deg, rgba(25, 20, 15, 0.98) 0%, rgba(12, 10, 8, 0.99) 100%);
+    border: 1px solid rgba(226, 194, 122, 0.56);
+    border-radius: 14px;
+    box-shadow:
+        0 20px 54px rgba(0, 0, 0, 0.9),
+        inset 0 1px 0 rgba(255, 238, 196, 0.16),
+        inset 0 0 0 1px rgba(214, 180, 106, 0.12);
+}
+
+.gs-grimoire .gs-grimoire-title {
+    font-family: Georgia, "Palatino Linotype", serif;
+    letter-spacing: 0.04em;
+    color: #f6e0a4;
+}
+
+.gs-grimoire .gs-card {
+    border-radius: 10px;
+    background: linear-gradient(180deg, rgba(38, 30, 23, 0.92), rgba(20, 16, 12, 0.95));
+    border: 1px solid rgba(214, 180, 106, 0.24);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 238, 196, 0.08);
+    transition: border-color 0.14s ease, background 0.14s ease, transform 0.12s ease, box-shadow 0.14s ease;
+}
+
+.gs-grimoire button.gs-card:hover:not(:disabled),
+.gs-grimoire button.gs-card:focus-visible {
+    border-color: rgba(235, 200, 122, 0.88);
+    background: linear-gradient(180deg, rgba(72, 54, 30, 0.9), rgba(34, 24, 14, 0.96));
+    transform: translateX(2px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45), 0 0 12px rgba(226, 194, 122, 0.16);
+}
+
+.gs-grimoire .gs-card-glyph {
+    border-radius: 8px;
+    border: 1px solid rgba(214, 180, 106, 0.28);
+    box-shadow: inset 0 1px 6px rgba(0, 0, 0, 0.5);
+}
+
+.gs-grimoire .gs-filter-pill.active,
+.gs-grimoire .gs-filter-pill:hover:not(:disabled) {
+    border-color: rgba(235, 200, 122, 0.82);
+    background: linear-gradient(180deg, rgba(226, 194, 122, 0.24), rgba(110, 82, 32, 0.22));
+    color: #fff2cc;
+}
+
+/* ---- Iniciativa y HUD lateral ---- */
+.vtt-init,
+.vtt-summary,
+.vtt-minimap {
+    background: linear-gradient(180deg, rgba(24, 19, 15, 0.93) 0%, rgba(12, 10, 8, 0.95) 100%);
+    border: 1px solid rgba(214, 180, 106, 0.34);
+    border-radius: 12px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 236, 192, 0.12);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+.vtt-init .wm-init-row {
+    border-radius: 8px;
+    border: 1px solid transparent;
+    border-left: 3px solid transparent;
+    transition: background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.vtt-init .wm-init-row.current {
+    border-left-color: #f4d685;
+    background: linear-gradient(90deg, rgba(226, 194, 122, 0.28) 0%, rgba(120, 86, 30, 0.12) 100%);
+    box-shadow: inset 0 0 0 1px rgba(235, 200, 122, 0.48), 0 0 14px rgba(226, 194, 122, 0.2);
+}
+
+.vtt-init .wm-init-row.current.enemy {
+    border-left-color: #f87171;
+    background: linear-gradient(90deg, rgba(224, 96, 90, 0.28) 0%, rgba(90, 26, 24, 0.14) 100%);
+    box-shadow: inset 0 0 0 1px rgba(248, 113, 113, 0.5), 0 0 14px rgba(224, 96, 90, 0.24);
+}
+
+.vtt-init .wm-init-hp-fill {
+    transition: width 0.28s ease;
+}
+
+.vtt-cam-btn {
+    background: linear-gradient(180deg, rgba(30, 24, 19, 0.92), rgba(14, 11, 8, 0.96));
+    border-color: rgba(214, 180, 106, 0.34);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.52);
+    transition: border-color 0.15s ease, color 0.15s ease, transform 0.14s ease;
+}
+
+.vtt-cam-btn:hover {
+    border-color: var(--vtt-gold, #e2c27a);
+    color: #fff2cc;
+    transform: translateY(-1px);
+}
+
+/* ---- Cartel de turno cinemático ---- */
+.vtt-turn-banner {
+    padding: 13px 34px;
+    font-family: Georgia, "Palatino Linotype", serif;
+    letter-spacing: 0.05em;
+    border-width: 1px;
+    border-top: 2px solid var(--vtt-gold, #e2c27a);
+    border-bottom: 2px solid var(--vtt-gold, #e2c27a);
+    background: linear-gradient(90deg, rgba(14, 11, 8, 0.72) 0%, rgba(28, 22, 16, 0.96) 24%, rgba(28, 22, 16, 0.96) 76%, rgba(14, 11, 8, 0.72) 100%);
+    box-shadow:
+        0 14px 40px rgba(0, 0, 0, 0.78),
+        0 0 32px rgba(226, 194, 122, 0.3),
+        inset 0 1px 0 rgba(255, 240, 204, 0.25);
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+}
+
+/* ---- Bandeja de dados (.vfx-card) ---- */
+.vfx-card {
+    border: 1px solid rgba(235, 200, 122, 0.68);
+    border-radius: 16px;
+    background: linear-gradient(180deg, rgba(36, 28, 20, 0.98) 0%, rgba(13, 10, 7, 0.98) 100%);
+    box-shadow:
+        0 18px 48px rgba(0, 0, 0, 0.8),
+        inset 0 0 0 1px rgba(226, 194, 122, 0.14),
+        inset 0 1px 0 rgba(255, 240, 204, 0.22);
+}
+
+.vfx-card-title {
+    font-family: Georgia, "Palatino Linotype", serif;
+    letter-spacing: 0.03em;
+}
+
+.vfx-card.vfx-crit {
+    border-color: #fde047;
+    box-shadow: 0 0 0 1px rgba(253, 224, 71, 0.55), 0 0 42px rgba(250, 204, 21, 0.52), 0 18px 48px rgba(0, 0, 0, 0.8);
+}
+
+.vfx-card.vfx-fumble {
+    border-color: #f87171;
+    box-shadow: 0 0 0 1px rgba(248, 113, 113, 0.45), 0 0 32px rgba(220, 38, 38, 0.42), 0 18px 48px rgba(0, 0, 0, 0.8);
+}
+
+/* ---- Placas de fichas más nítidas ---- */
+.vtt-board .wm-token-name::after {
+    background: rgba(12, 9, 7, 0.92);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.72);
+    font-weight: 600;
+}
+
+:root[data-gs-motion="none"] .gs-vtt-bar .gs-btn,
+:root[data-gs-motion="none"] .gs-grimoire .gs-card {
+    transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .gs-vtt-bar .gs-btn,
+    .gs-grimoire .gs-card,
+    .vtt-init .wm-init-row,
+    .vtt-cam-btn {
+        transition: none;
+    }
+}
+
+/* ============================ fin de 10. FASE 5 AAA UI ============================ */
+
+/* ===== Oleada U3: Economía de acciones BG3/Solasta y previsión de ataque ===== */
+.gs-vtt-bar .gs-btn[data-cost="action"] {
+    border-bottom: 2px solid var(--rpg-action-green, #34d399);
+}
+
+.gs-vtt-bar .gs-btn[data-cost="bonus"] {
+    border-bottom: 2px solid var(--rpg-bonus-amber, #fbbf24);
+}
+
+.gs-vtt-bar .gs-btn[data-cost="reaction"] {
+    border-bottom: 2px solid var(--rpg-react-violet, #a78bfa);
+}
+
+.vtt-init .wm-init-row.is-active {
+    box-shadow: inset 0 0 0 1px rgba(247, 215, 125, 0.7), 0 0 14px rgba(247, 215, 125, 0.25);
+}
+
+.vtt-attack-preview {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #ffe28a;
+    background: rgba(218, 175, 86, 0.16);
+    border: 1px solid rgba(218, 175, 86, 0.45);
+}
+
+
+/* === Oleadas C3–C6: Superficies vivas, Telegrafiados, AoO, Objetivo y Ritmo === */
+.wm-surface {
+    position: absolute;
+    pointer-events: none;
+    z-index: 2;
+    box-sizing: border-box;
+    border-radius: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+}
+.wm-surface[data-surface="agua"] { background: rgba(56, 189, 248, 0.34); border-color: rgba(125, 211, 252, 0.55); }
+.wm-surface[data-surface="aceite"] { background: rgba(24, 24, 27, 0.62); border-color: rgba(161, 161, 170, 0.45); }
+.wm-surface[data-surface="hielo"] { background: rgba(186, 230, 253, 0.46); border-color: rgba(224, 242, 254, 0.72); }
+.wm-surface[data-surface="fuego"] { background: rgba(234, 88, 12, 0.46); border-color: rgba(251, 146, 60, 0.8); box-shadow: inset 0 0 10px rgba(250, 204, 21, 0.45); }
+.wm-surface[data-surface="acido"] { background: rgba(132, 204, 22, 0.38); border-color: rgba(190, 242, 100, 0.72); }
+.wm-surface[data-surface="veneno"] { background: rgba(126, 34, 206, 0.36); border-color: rgba(192, 132, 252, 0.62); }
+.wm-surface[data-surface="vapor"] { background: rgba(226, 232, 240, 0.42); border-color: rgba(248, 250, 252, 0.5); }
+.wm-surface[data-surface="agua_electrificada"] { background: rgba(14, 165, 233, 0.46); border-color: rgba(250, 204, 21, 0.9); box-shadow: inset 0 0 12px rgba(250, 204, 21, 0.55); }
+.wm-surface[data-surface="tierra_consagrada"] { background: rgba(250, 204, 21, 0.24); border-color: rgba(254, 240, 138, 0.75); }
+
+.wm-surface-rounds {
+    position: absolute;
+    right: 2px;
+    bottom: 1px;
+    padding: 0 3px;
+    border-radius: 3px;
+    background: rgba(10, 10, 14, 0.72);
+    color: #f8fafc;
+    font-size: 9px;
+    line-height: 1.25;
+    font-weight: 700;
+}
+
+.wm-telegraph-cell {
+    position: absolute;
+    pointer-events: none;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    border: 2px dashed rgba(248, 113, 113, 0.95);
+    background: rgba(185, 28, 28, 0.28);
+    animation: wmTelegraphPulse 1.1s ease-in-out infinite;
+}
+.wm-telegraph-icon {
+    color: #fecaca;
+    font-size: 13px;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+}
+@keyframes wmTelegraphPulse {
+    0%, 100% { background-color: rgba(185, 28, 28, 0.22); }
+    50% { background-color: rgba(220, 38, 38, 0.46); }
+}
+
+.vtt-objective-banner {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    margin-bottom: 6px;
+    border-radius: 8px;
+    border: 1px solid rgba(212, 166, 86, 0.45);
+    background: rgba(18, 14, 12, 0.88);
+    color: #f3e8d2;
+    font-size: 12px;
+    line-height: 1.25;
+}
+.vtt-objective-banner i {
+    color: #eab308;
+}
+.vtt-objective-meta {
+    margin-left: auto;
+    font-size: 11px;
+    color: #cbd5e1;
+    white-space: nowrap;
+}
+
+.vtt-speed-btn,
+.vtt-react-btn {
+    padding: 4px 8px;
+    border-radius: 6px;
+    border: 1px solid rgba(212, 166, 86, 0.35);
+    background: rgba(24, 20, 18, 0.85);
+    color: #e7decb;
+    font-size: 11px;
+    cursor: pointer;
+}
+.vtt-speed-btn.is-fast,
+.vtt-react-btn.is-off {
+    border-color: rgba(251, 191, 36, 0.75);
+    color: #fde68a;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .wm-telegraph-cell { animation: none; }
+}

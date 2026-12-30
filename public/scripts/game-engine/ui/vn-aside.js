@@ -61,6 +61,51 @@ export function splitLines(lines) {
     return { box, aside };
 }
 
+/** Líneas mecánicas/spam de combate que viven en el Registro y no deben ensuciar la novela visual. */
+const NOISE_ASIDE_PATTERNS = [
+    /\bataca a\b.*\bsaca un \d+\b/i,
+    /\bcontra una defensa de \d+\b/i,
+    /\bel golpe hace \d+ de da[ñn]o\b/i,
+    /\bcae derrotad[oa]\b/i,
+    /\bpierde \d+ pg\b/i,
+    /^(ronda \d+|turno de |iniciativa)/i,
+    /^objetivos cumplidos\.?$/i,
+    /^combate (iniciado|terminado|finalizado)\.?$/i,
+    /\bpuede moverse \d+ pies\b/i,
+    /\btiene a su alcance a\b/i,
+    /\best[áa] a \d+ pies\b/i,
+    /\bse queda sin puntos de vida\b/i,
+    /\bsin enemigos a alcance\b/i,
+];
+
+/**
+ * Filtra avisos mecánicos y repetidos para que sobre la novela visual salgan solo las líneas
+ * interesantes para el jugador (máximo `max`, las más recientes).
+ *
+ * @template {{kind: string, text: string}} T
+ * @param {T[]} lines
+ * @param {number} [max]
+ * @returns {T[]}
+ */
+export function filterInterestingAsides(lines, max = 2) {
+    const cap = Math.max(0, Math.floor(Number(max) || 2));
+    if (cap === 0 || !Array.isArray(lines)) return [];
+    const seen = new Set();
+    /** @type {T[]} */
+    const kept = [];
+    for (let i = lines.length - 1; i >= 0 && kept.length < cap; i--) {
+        const line = lines[i];
+        const raw = String(line?.text ?? '').replace(/\s+/g, ' ').trim();
+        if (!raw) continue;
+        if (NOISE_ASIDE_PATTERNS.some(re => re.test(raw))) continue;
+        const key = raw.toLowerCase();
+        if (seen.has(key)) continue;
+        seen.add(key);
+        kept.unshift(line);
+    }
+    return kept;
+}
+
 /**
  * El sitio del aviso, vacío y escondido. Va dentro de la raíz de la ventana, fuera de la caja.
  *

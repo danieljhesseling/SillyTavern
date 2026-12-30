@@ -37,6 +37,16 @@ import { postCombatNarration } from './narration.js';
 import { lastCompendium } from './world.js';
 import { abilitiesFor } from '../game-engine/compendio/skills.js';
 import { classLevelPatch } from '../game-engine/rules/class-features.js';
+import {
+    needsSubclassChoice, subclassesForClass, applySubclass, subclassLevelPatch,
+} from '../game-engine/rules/subclasses.js';
+import { availableFeats, takeFeat } from '../game-engine/rules/feats.js';
+import { canPickFightingStyle, FIGHTING_STYLES, applyFightingStyle } from '../game-engine/rules/combat-stances.js';
+import { availableMulticlasses, applyMulticlassLevel, CLASS_DISPLAY } from '../game-engine/rules/multiclass.js';
+import {
+    availableNodesForMember, unlockSkillTreeNode, skillTreePoints,
+} from '../game-engine/rules/skill-tree.js';
+import { recommendCompanionBuild, configureCompanionBuild } from '../game-engine/campaign/companion-builds.js';
 import { savePartyState, renderPartyMembers, payFromParty } from './roster.js';
 
 /**
@@ -258,8 +268,16 @@ const ABILITY_LABELS = {
  * @param {string} input.perkLabel
  * @param {ReturnType<typeof applySpellPicks>|null} input.spellPick
  * @param {any} input.classRow
+ * @param {string} [input.subclassId]
+ * @param {string} [input.fightingStyleId]
+ * @param {string} [input.featId]
+ * @param {string} [input.multiclassId]
+ * @param {string} [input.skillNodeId]
  */
-function writeLevelUp({ member, plan, picks, perkId, perkLabel, spellPick, classRow }) {
+function writeLevelUp({
+    member, plan, picks, perkId, perkLabel, spellPick, classRow,
+    subclassId = '', fightingStyleId = '', featId = '', multiclassId = '', skillNodeId = '',
+}) {
     const beforeStats = Object.fromEntries(INJURABLE_STATS.map(stat => [stat, Number(member[stat]) || 0]));
     const fromLevel = Number(member.level) || 1;
     Object.assign(member, buildLevelUpPatch(member, plan, picks));
@@ -268,6 +286,41 @@ function writeLevelUp({ member, plan, picks, perkId, perkLabel, spellPick, class
     if (perkPatch) Object.assign(member, perkPatch);
     // Lo que da la clase sola al subir: el Movimiento sin armadura del monje (`class-features.js`).
     Object.assign(member, classLevelPatch(member, fromLevel, Number(member.level) || 1));
+    // Oleada 1 (M1.1): subclase elegida en nv. 3+ o hitos nuevos al subir.
+    if (subclassId) {
+        const subRes = applySubclass(member, subclassId);
+        if (subRes.ok && subRes.patch) {
+            Object.assign(member, subRes.patch);
+            postCombatNarration(`🏛️ [SUBCLASE] ${subRes.line}`);
+        }
+    } else if (member.subclass) {
+        const subLvl = subclassLevelPatch(member, fromLevel, Number(member.level) || 1);
+        if (Object.keys(subLvl).length > 0) Object.assign(member, subLvl);
+    }
+    // Oleada 1 (M2.3): estilo de combate.
+    if (fightingStyleId) {
+        const styleRes = applyFightingStyle(member, fightingStyleId);
+        if (styleRes.ok && styleRes.patch) {
+            Object.assign(member, styleRes.patch);
+            postCombatNarration(`⚔️ [ESTILO] ${styleRes.line}`);
+        }
+    }
+    // Oleada 1 (M2.1): dote elegida en lugar de +2 atributos.
+    if (featId) {
+        const featRes = takeFeat(member, featId);
+        if (featRes.ok && featRes.patch) {
+            Object.assign(member, featRes.patch);
+            postCombatNarration(`🏅 [DOTE] ${featRes.line}`);
+        }
+    }
+    // Oleada 1 (M1.4): multiclase opcional.
+    if (multiclassId) {
+        const mcRes = applyMulticlassLevel(member, multiclassId);
+        if (mcRes.ok && mcRes.patch) {
+            Object.assign(member, mcRes.patch);
+            postCombatNarration(`🔀 [MULTICLASE] ${member.name} añade un nivel en ${CLASS_DISPLAY[multiclassId] ?? multiclassId}.`);
+        }
+    }
     // Con una herida encima, lo ganado va también a sus números de antes de la herida:
     // si no, al curarse (o al pasar el día) volvería el máximo de vida del nivel anterior.
     keepGainsUnderInjuries(member, beforeStats);
@@ -296,10 +349,19 @@ function writeLevelUp({ member, plan, picks, perkId, perkLabel, spellPick, class
         member.abilities = [...had, ...taught.map((/** @type {any} */ a) => String(a.id))];
         postCombatNarration(`📖 [NIVEL] ${member.name} aprende: ${taught.map((/** @type {any} */ a) => String(a.name)).join(', ')}.`);
     }
+    if (skillNodeId) {
+        const treeRes = unlockSkillTreeNode(member, skillNodeId, Number(member.level) || 1);
+        if (treeRes.ok && treeRes.patch) {
+            Object.assign(member, treeRes.patch);
+            postCombatNarration(`🌳 [NIVEL] ${treeRes.line}`);
+        }
+    }
     savePartyState();
     renderPartyMembers();
     const perkNote = perkId ? ` Mejora: ${perkLabel || perkId}.` : '';
-    postCombatNarration(`⭐ [NIVEL] ${describeLevelUp(member, plan)}${perkNote}`);
+    const ptsLeft = skillTreePoints(member, Number(member.level) || 1).available;
+    const treeNote = !skillNodeId && ptsLeft > 0 ? ` (${ptsLeft} pt de Árbol disponible en su ficha.)` : '';
+    postCombatNarration(`⭐ [NIVEL] ${describeLevelUp(member, plan)}${perkNote}${treeNote}`);
 }
 
 /**
@@ -445,6 +507,78 @@ export async function openLevelUpCard(member) {
         root.append(grid);
     }
 
+    // Oleada 1 (M1.1, M2.1, M2.3, M1.4): Subclase, Estilo de combate, Dote opcional y Multiclase.
+    const subOptions = needsSubclassChoice(member, plan.to) ? subclassesForClass(member.class) : [];
+    let chosenSubclass = '';
+    if (subOptions.length > 0) {
+        root.append($('<div class="lu-subtitle"></div>').text('Elige tu subclase'));
+        const subBox = $('<div class="lu-perks lu-subclasses"></div>');
+        for (const sub of subOptions) {
+            const btn = $('<button type="button" class="menu_button lu-perk lu-subclass-btn"></button>').attr('data-subclass', sub.id);
+            btn.append($('<span class="lu-perk-name"></span>').text(sub.name));
+            btn.append($('<span class="lu-perk-desc"></span>').text(sub.note || sub.milestones[0]?.describe || ''));
+            btn.on('click', () => {
+                chosenSubclass = sub.id;
+                subBox.find('.lu-subclass-btn').removeClass('chosen');
+                btn.addClass('chosen');
+                refresh();
+            });
+            subBox.append(btn);
+        }
+        root.append(subBox);
+    }
+
+    const styleNeeded = canPickFightingStyle(member) || (['guerrero', 'soldado'].includes(String(member.class ?? '').toLowerCase()) && !member.fightingStyle);
+    let chosenStyle = '';
+    if (styleNeeded && canPickFightingStyle({ ...member, level: plan.to })) {
+        root.append($('<div class="lu-subtitle"></div>').text('Estilo de combate'));
+        const styleSelect = $('<select class="text_pole lu-style-select"></select>');
+        styleSelect.append($('<option value="">— Elige un estilo —</option>'));
+        for (const st of Object.values(FIGHTING_STYLES)) {
+            styleSelect.append($('<option></option>').attr('value', st.id).text(`${st.label}: ${st.describe}`));
+        }
+        styleSelect.on('change', () => {
+            chosenStyle = String(styleSelect.val() ?? '');
+            refresh();
+        });
+        root.append(styleSelect);
+    }
+
+    let chosenFeat = '';
+    const featPool = plan.pointsToSpend > 0 ? availableFeats({ ...member, level: plan.to }) : [];
+    if (featPool.length > 0) {
+        root.append($('<div class="lu-subtitle"></div>').text('O elige una Dote (en lugar de +2 atributos)'));
+        const featSelect = $('<select class="text_pole lu-feat-select"></select>');
+        featSelect.append($('<option value="">— Usar mejora de atributos (+2) —</option>'));
+        for (const f of featPool) {
+            featSelect.append($('<option></option>').attr('value', f.id).text(`${f.name} [${f.category}]: ${f.note}`));
+        }
+        featSelect.on('change', () => {
+            chosenFeat = String(featSelect.val() ?? '');
+            if (chosenFeat) {
+                for (const key of Object.keys(picks)) delete picks[key];
+                for (const paint of painters) paint();
+            }
+            refresh();
+        });
+        root.append(featSelect);
+    }
+
+    let chosenMulticlass = '';
+    const mcOptions = availableMulticlasses(member);
+    if (mcOptions.length > 0) {
+        root.append($('<div class="lu-subtitle"></div>').text('Multiclase (opcional)'));
+        const mcSelect = $('<select class="text_pole lu-mc-select"></select>');
+        mcSelect.append($('<option value="">— Seguir en mi clase principal —</option>'));
+        for (const cid of mcOptions) {
+            mcSelect.append($('<option></option>').attr('value', cid).text(`Añadir nivel de ${CLASS_DISPLAY[cid] ?? cid}`));
+        }
+        mcSelect.on('change', () => {
+            chosenMulticlass = String(mcSelect.val() ?? '');
+        });
+        root.append(mcSelect);
+    }
+
     // Idea 46: una mejora a elegir entre tres. Con la semilla de quién sube y a qué nivel.
     const offered = offeredPerks(member, plan.to);
     let chosenPerk = '';
@@ -465,6 +599,33 @@ export async function openLevelUpCard(member) {
             perksBox.append(button);
         }
         root.append(perksBox);
+    }
+
+    // Árbol de habilidades: +1 punto por nivel (opcional elegir aquí o luego en la ficha).
+    let chosenSkillNode = '';
+    const treePts = skillTreePoints(member, plan.to);
+    const treeChoices = treePts.available > 0 ? availableNodesForMember(member, plan.to) : [];
+    if (treeChoices.length > 0) {
+        root.append($('<div class="lu-subtitle"></div>').text(`Árbol de habilidades (${treePts.available} punto(s) disponible(s) · opcional)`));
+        const treeBox = $('<div class="lu-tree-grid"></div>');
+        for (const node of treeChoices) {
+            const btn = $('<button type="button" class="menu_button lu-tree-node"></button>').attr('data-tree-node', node.id);
+            btn.append($('<span class="lu-tree-branch"></span>').text(`${node.branchName} · T${node.tier}`));
+            btn.append($('<strong></strong>').append(`<i class="fa-solid ${node.icon}"></i> `).append(document.createTextNode(node.name)));
+            btn.append($('<span class="lu-perk-desc"></span>').text(node.desc));
+            btn.on('click', () => {
+                if (chosenSkillNode === node.id) {
+                    chosenSkillNode = '';
+                    btn.removeClass('chosen');
+                } else {
+                    chosenSkillNode = node.id;
+                    treeBox.find('.lu-tree-node').removeClass('chosen');
+                    btn.addClass('chosen');
+                }
+            });
+            treeBox.append(btn);
+        }
+        root.append(treeBox);
     }
 
     // J19.2: quien lanza con espacios elige aquí sus trucos y conjuros nuevos.
@@ -494,17 +655,19 @@ export async function openLevelUpCard(member) {
     const confirm = $('<button class="menu_button lu-btn lu-confirm" type="button"></button>').text('Subir de nivel');
 
     function refresh() {
-        const picked = validateAbilityPicks(picks, plan, member);
-        const verdict = picked.ok && offered.length > 0 && !chosenPerk
-            ? { ok: false, error: 'Falta elegir una mejora.' }
-            : picked.ok && !spellSection.ready()
-                ? { ok: false, error: 'Faltan conjuros por elegir.' }
-                : picked;
+        const picked = chosenFeat ? { ok: true, error: '' } : validateAbilityPicks(picks, plan, member);
+        const verdict = picked.ok && subOptions.length > 0 && !chosenSubclass
+            ? { ok: false, error: 'Falta elegir una subclase.' }
+            : picked.ok && offered.length > 0 && !chosenPerk
+                ? { ok: false, error: 'Falta elegir una mejora.' }
+                : picked.ok && !spellSection.ready()
+                    ? { ok: false, error: 'Faltan conjuros por elegir.' }
+                    : picked;
         confirm.prop('disabled', !verdict.ok);
         confirm.attr('title', verdict.ok ? 'Escribe el nivel en la ficha' : verdict.error);
         const spent = Object.values(picks).reduce((total, value) => total + value, 0);
-        remaining.text(`Quedan ${Math.max(0, plan.pointsToSpend - spent)} de ${plan.pointsToSpend} punto(s)`);
-        remaining.toggleClass('over', spent > plan.pointsToSpend);
+        remaining.text(chosenFeat ? 'Dote seleccionada: no se reparten puntos de atributo.' : `Quedan ${Math.max(0, plan.pointsToSpend - spent)} de ${plan.pointsToSpend} punto(s)`);
+        remaining.toggleClass('over', !chosenFeat && spent > plan.pointsToSpend);
     }
 
     actions.append(recommend, confirm);
@@ -517,7 +680,8 @@ export async function openLevelUpCard(member) {
     const popup = new Popup(root, POPUP_TYPE.TEXT, null, { okButton: 'Ahora no', wide: !spellSection.empty, allowVerticalScrolling: true });
 
     confirm.on('click', () => {
-        if (!validateAbilityPicks(picks, plan, member).ok) return;
+        if (!chosenFeat && !validateAbilityPicks(picks, plan, member).ok) return;
+        if (subOptions.length > 0 && !chosenSubclass) return;
         if (offered.length > 0 && !chosenPerk) return;
         // J19.2: los conjuros, comprobados antes de tocar la ficha.
         const spellPick = spellSection.empty ? null : spellSection.pick();
@@ -525,7 +689,13 @@ export async function openLevelUpCard(member) {
             toastr.warning(spellPick.errors.join(' '), 'Conjuros');
             return;
         }
-        writeLevelUp({ member, plan, picks, perkId: chosenPerk, perkLabel: offered.find(o => o.id === chosenPerk)?.label ?? chosenPerk, spellPick, classRow });
+        writeLevelUp({
+            member, plan, picks: chosenFeat ? {} : picks, perkId: chosenPerk,
+            perkLabel: offered.find(o => o.id === chosenPerk)?.label ?? chosenPerk,
+            spellPick, classRow,
+            subclassId: chosenSubclass, fightingStyleId: chosenStyle,
+            featId: chosenFeat, multiclassId: chosenMulticlass, skillNodeId: chosenSkillNode,
+        });
         void popup.complete(POPUP_RESULT.AFFIRMATIVE);
         renderLocationMapsPreview();
         if (isShellOpen()) refreshGameShell();

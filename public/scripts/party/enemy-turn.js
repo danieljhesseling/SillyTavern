@@ -61,7 +61,7 @@ import { floatOnToken, showCombatDiceRoll } from './combat-log.js';
 import { fxMark, stageAttack, stageMove } from './combat-fx.js';
 import { CONDITION_WORDS, judgeCurrentScenario, checkScenarioOutcome, endCombat, offerTruce } from './combat-flow.js';
 import { resolveFollowUpAttack, attackLine, shoveGround } from './player-actions.js';
-import { persistBoardTerrain, getActiveBoardContext, attackHindrance, boardVisibility, fireHazardsOnEnter } from './board.js';
+import { persistBoardTerrain, getActiveBoardContext, attackHindrance, boardVisibility, fireHazardsOnEnter, applySurfaceStepTo } from './board.js';
 import { getCampaignBonds, saveCampaignState, campaignDay } from './time.js';
 import { postCombatNarration } from './narration.js';
 import { savePartyState, renderPartyMembers } from './roster.js';
@@ -1040,6 +1040,8 @@ function insteadOfStrike2024(enemy, canAttack) {
  * @returns {boolean} Si ha habido alguno.
  */
 function chargePartyOpportunities(enemy, from, said) {
+    const surfLine = applySurfaceStepTo(enemy, Number(enemy.gridX) || 0, Number(enemy.gridY) || 0, 'enemy');
+    if (surfLine) said.push(surfLine);
     const attacks = partyOpportunities(enemy, from, { x: Number(enemy.gridX) || 0, y: Number(enemy.gridY) || 0 });
     if (attacks.length === 0) return false;
     if (said.length > 0) postCombatNarration(`[COMBAT] ${said.join('\n')}`);

@@ -23,22 +23,23 @@
     flex-direction: column;
     padding: 0;
     overflow: hidden;
-    border: 1px solid var(--SmartThemeBorderColor, #444);
-    border-radius: 10px;
-    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(214, 180, 106, 0.32);
+    border-radius: 12px;
+    background: linear-gradient(180deg, rgba(32, 25, 19, 0.92), rgba(14, 11, 8, 0.96));
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 236, 190, 0.1);
     color: inherit;
     font: inherit;
     text-align: left;
     cursor: pointer;
-    transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
 }
 
 .gs-town-place:hover,
 .gs-town-place:focus-visible {
     outline: none;
     transform: translateY(-2px);
-    border-color: var(--gs-accent-gold);
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    border-color: rgba(235, 200, 122, 0.88);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6), 0 0 16px rgba(226, 194, 122, 0.18);
 }
 
 /* El sitio en pixel (320×180), con quien lo atiende de pie a la derecha. */
@@ -197,6 +198,38 @@
     flex-wrap: wrap;
     gap: 8px;
     margin-top: 12px;
+}
+
+.gs-town-loose {
+    align-items: center;
+}
+
+.gs-town-extra-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(28, 24, 20, 0.92);
+    color: #f2e8d5;
+    border: 1px solid rgba(218, 175, 86, 0.34);
+    font-size: 0.86rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.gs-town-extra-btn:hover,
+.gs-town-extra-btn:focus-visible {
+    background: rgba(48, 39, 28, 0.96);
+    border-color: rgba(218, 175, 86, 0.75);
+    color: #fff6e0;
+    outline: none;
+}
+
+.gs-town-extra-btn.gs-town-wants {
+    border-color: rgba(218, 175, 86, 0.72);
+    color: #f6d98a;
 }
 
 /* ---- Dentro de un sitio: la escena ---- */
@@ -381,15 +414,15 @@
    EL MOSTRADOR TACTICO CON ARQUITECTURA DE SUBMENUS
    ========================================================== */
 .gs-hub-dock {
-    flex: 0 0 310px;
-    height: 310px;
+    flex: 0 0 clamp(330px, 44vh, 420px);
+    height: clamp(330px, 44vh, 420px);
     background: var(--gs-hub-bg, rgba(18, 15, 12, 0.95));
     border: 1px solid var(--SmartThemeBorderColor, rgba(214, 180, 106, 0.35));
     border-radius: 14px;
     backdrop-filter: blur(16px);
     box-shadow: 0 16px 40px rgba(0, 0, 0, 0.95);
     display: grid;
-    grid-template-columns: 260px 1fr;
+    grid-template-columns: 235px 1fr;
     gap: 16px;
     padding: 14px 18px;
     z-index: 20;
@@ -405,6 +438,8 @@
     flex-direction: column;
     gap: 10px;
     min-width: 0;
+    min-height: 0;
+    overflow: hidden;
     height: 100%;
 }
 
@@ -489,6 +524,8 @@
     display: flex;
     flex-direction: column;
     min-width: 0;
+    min-height: 0;
+    overflow: hidden;
     height: 100%;
 }
 
@@ -582,9 +619,10 @@
 /* GRID DE TARJETAS DE OFICIO / SERVICIOS DENTRO DEL SUBMENU */
 .gs-service-grid-sub {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
     gap: 8px;
     align-content: start;
+    padding-bottom: 6px;
 }
 
 .gs-trade-card {
@@ -1236,3 +1274,232 @@
     }
 }
 
+
+
+/* === Escena Panorámica del Pueblo (CRPG Artesanal Anti-SaaS) === */
+.gs-places.gs-places-town {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 100%;
+    padding: 32px 38px 26px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    background: #0c0907;
+}
+
+.gs-town-panorama {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image: var(--gs-town-pano, none);
+    background-size: cover;
+    background-position: center 32%;
+    image-rendering: pixelated;
+    opacity: 0.62;
+    filter: saturate(0.88) contrast(1.06) brightness(0.72);
+}
+
+.gs-places.gs-places-town.is-night .gs-town-panorama {
+    filter: saturate(0.78) contrast(1.08) brightness(0.54) hue-rotate(-6deg);
+}
+
+.gs-town-panorama::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(ellipse at 50% 30%, rgba(12, 9, 7, 0.08) 0%, rgba(12, 9, 7, 0.78) 78%, #0c0907 100%),
+        linear-gradient(180deg, rgba(12, 9, 7, 0.62) 0%, rgba(12, 9, 7, 0.14) 36%, rgba(12, 9, 7, 0.86) 82%, #0c0907 100%);
+}
+
+.gs-town-panorama::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.08) 0px,
+        rgba(0, 0, 0, 0.08) 1px,
+        transparent 1px,
+        transparent 3px
+    );
+    opacity: 0.35;
+}
+
+.gs-places.gs-places-town > :not(.gs-town-panorama) {
+    position: relative;
+    z-index: 1;
+}
+
+/* Monumento heráldico del pueblo */
+.gs-places.gs-places-town .gs-here.ex-head {
+    max-width: 720px;
+    margin: 0 0 18px;
+    padding: 0;
+    background: none;
+    border: none;
+    box-shadow: none;
+}
+
+.gs-places.gs-places-town .gs-here.ex-head::after {
+    content: '';
+    display: block;
+    width: 240px;
+    height: 1px;
+    margin-top: 14px;
+    background: linear-gradient(90deg, rgba(226, 194, 122, 0.85), rgba(226, 194, 122, 0.18), transparent);
+}
+
+.gs-places.gs-places-town .gs-here-name {
+    font-family: var(--rpg-font-display, Georgia, serif);
+    font-size: clamp(2rem, 3.2vw, 2.85rem);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: #f6e7c4;
+    text-shadow: 0 3px 16px rgba(0, 0, 0, 0.94), 0 1px 0 rgba(0, 0, 0, 0.96);
+}
+
+.gs-places.gs-places-town .gs-here-desc {
+    margin-top: 6px;
+    max-width: 60ch;
+    font-family: var(--rpg-font-body, Georgia, serif);
+    font-style: italic;
+    font-size: 1.02rem;
+    line-height: 1.48;
+    color: rgba(242, 232, 210, 0.9);
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.96);
+}
+
+/* Ocultar etiqueta SaaS "SITIOS DE ..." dejando intacto .ts-state-badge */
+.gs-places.gs-places-town .gs-town-title > i,
+.gs-places.gs-places-town .gs-town-title > span:not(.ts-state-badge) {
+    display: none;
+}
+
+.gs-places.gs-places-town .gs-town-title {
+    margin-bottom: 10px;
+    min-height: 0;
+}
+
+.gs-places.gs-places-town .gs-town {
+    margin-top: auto;
+    margin-bottom: 8px;
+    padding-top: 24px;
+}
+
+.gs-places.gs-places-town .gs-town-grid {
+    grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+    gap: 16px;
+}
+
+/* Placas arquitectónicas forjadas con esquinas de latón */
+.gs-places.gs-places-town .gs-town-place {
+    position: relative;
+    border-radius: 2px;
+    border: 1px solid rgba(196, 156, 84, 0.44);
+    background: rgba(14, 11, 8, 0.94);
+    box-shadow:
+        inset 0 0 0 3px rgba(10, 8, 6, 0.82),
+        inset 0 0 0 4px rgba(196, 156, 84, 0.14),
+        0 14px 30px rgba(0, 0, 0, 0.76);
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.gs-places.gs-places-town .gs-town-place::after {
+    content: '';
+    position: absolute;
+    inset: 3px;
+    pointer-events: none;
+    background:
+        linear-gradient(90deg, rgba(226, 194, 122, 0.65) 10px, transparent 10px) top left / 100% 1px no-repeat,
+        linear-gradient(180deg, rgba(226, 194, 122, 0.65) 10px, transparent 10px) top left / 1px 100% no-repeat,
+        linear-gradient(270deg, rgba(226, 194, 122, 0.65) 10px, transparent 10px) bottom right / 100% 1px no-repeat,
+        linear-gradient(0deg, rgba(226, 194, 122, 0.65) 10px, transparent 10px) bottom right / 1px 100% no-repeat;
+    opacity: 0.65;
+}
+
+.gs-places.gs-places-town .gs-town-place:hover,
+.gs-places.gs-places-town .gs-town-place:focus-visible {
+    transform: translateY(-4px);
+    border-color: rgba(240, 206, 128, 0.92);
+    box-shadow:
+        inset 0 0 0 3px rgba(10, 8, 6, 0.82),
+        inset 0 0 0 4px rgba(240, 206, 128, 0.26),
+        0 18px 36px rgba(0, 0, 0, 0.84),
+        0 0 22px rgba(226, 194, 122, 0.16);
+}
+
+.gs-places.gs-places-town .gs-town-place-art {
+    height: 158px;
+    overflow: hidden;
+    background-image:
+        linear-gradient(to top, rgba(12, 9, 6, 0.72) 0%, rgba(12, 9, 6, 0.08) 52%, rgba(12, 9, 6, 0.25) 100%),
+        var(--gs-town-art, none);
+    transition: transform 0.28s ease, filter 0.2s ease;
+}
+
+.gs-places.gs-places-town .gs-town-place:hover .gs-town-place-art {
+    transform: scale(1.03);
+}
+
+.gs-places.gs-places-town .gs-town-place-face {
+    height: 122px;
+    right: 6px;
+}
+
+.gs-places.gs-places-town .gs-town-place-body {
+    padding: 9px 11px 11px;
+    background: linear-gradient(180deg, rgba(22, 17, 13, 0.97), rgba(11, 8, 6, 0.99));
+    border-top: 1px solid rgba(196, 156, 84, 0.3);
+}
+
+.gs-places.gs-places-town .gs-town-place-name {
+    font-family: var(--rpg-font-display, Georgia, serif);
+    font-size: 1rem;
+    letter-spacing: 0.02em;
+    color: #f4e6c7;
+}
+
+.gs-places.gs-places-town .gs-town-place-who {
+    font-family: var(--rpg-font-body, Georgia, serif);
+    font-size: 0.84rem;
+    color: #c2b296;
+}
+
+/* Edificios cerrados: noche sobria en bronce apagado */
+.gs-places.gs-places-town .gs-town-place.gs-town-closed .gs-town-place-art {
+    filter: grayscale(0.55) brightness(0.58);
+}
+
+.gs-places.gs-places-town .gs-town-place.gs-town-closed .gs-town-place-who {
+    color: #c8a76a;
+    font-weight: 600;
+}
+
+/* Sellos de compañeros biselados (no pills redondeados) */
+.gs-places.gs-places-town .gs-town-you {
+    border-radius: 2px;
+    border: 1px solid rgba(196, 156, 84, 0.34);
+    background: rgba(18, 14, 10, 0.92);
+    padding: 2px 7px 2px 2px;
+    font-family: var(--rpg-font-display, Georgia, serif);
+    font-size: 0.78rem;
+}
+
+.gs-places.gs-places-town .gs-town-you-face,
+.gs-places.gs-places-town .gs-town-you-face-none,
+.gs-places.gs-places-town .gs-town-you-initial {
+    border-radius: 2px;
+}
+
+@media (max-width: 720px) {
+    .gs-places.gs-places-town {
+        padding: 18px 16px 16px;
+    }
+    .gs-places.gs-places-town .gs-town-place-art {
+        height: 128px;
+    }
+}

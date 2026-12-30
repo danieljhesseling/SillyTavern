@@ -1,0 +1,239 @@
+{
+  "locations": [
+    {
+      "name": "Ruinas de Berez",
+      "type": "ruins",
+      "hidden": true,
+      "region": "Río Luna",
+      "biome": "bosque",
+      "description": "Un pueblo que el río ahogó hace años. Casas hundidas en el barro, nubes de moscas y, en medio, una choza sobre un tocón enorme con raíces como patas.",
+      "sights": [
+        {
+          "verbo": "mirar",
+          "text": "propio: la choza sobre el tocón",
+          "skill": "perception",
+          "found": "propio: Las raíces del tocón se mueven despacio, como patas que se desperezan. La choza no está quieta."
+        },
+        {
+          "verbo": "examinar",
+          "text": "propio: los espantapájaros del pantano",
+          "skill": "investigation",
+          "found": "propio: Están rellenos de paja y de cuervos muertos, y en vez de manos llevan cuchillos cosidos."
+        }
+      ],
+      "routes": [
+        {
+          "to": "Bodega El Mago de los Vinos",
+          "days": 1,
+          "kind": "rio"
+        },
+        {
+          "to": "Argynvostholt",
+          "days": 1,
+          "kind": "rio"
+        }
+      ],
+      "map": {
+        "x": 44,
+        "y": 82
+      }
+    }
+  ],
+  "boards": [
+    {
+      "id": "choza_baba_lysaga",
+      "name": "La choza de Baba Lysaga",
+      "locationName": "Ruinas de Berez",
+      "map": [
+        "####################",
+        "#WWmm.....b....mmWW#",
+        "#Wm......#####...mW#",
+        "#m.......#.k.#....m#",
+        "#........#...#.....#",
+        "#..b.....##D##..b..#",
+        "#.................x#",
+        "#m....c.......c...m#",
+        "#wm.............mmw#",
+        "#wwm...b....b...mww#",
+        "####################"
+      ],
+      "partyStart": [
+        {
+          "x": 1,
+          "y": 6
+        },
+        {
+          "x": 2,
+          "y": 6
+        },
+        {
+          "x": 2,
+          "y": 7
+        },
+        {
+          "x": 3,
+          "y": 7
+        }
+      ],
+      "enemies": [
+        {
+          "name": "Baba Lysaga",
+          "x": 12,
+          "y": 4
+        },
+        {
+          "name": "Espantapájaros",
+          "x": 5,
+          "y": 3
+        },
+        {
+          "name": "Espantapájaros",
+          "x": 16,
+          "y": 6
+        },
+        {
+          "name": "Enjambre de insectos",
+          "x": 9,
+          "y": 8
+        }
+      ],
+      "avoid": [
+        {
+          "kind": "esconderse",
+          "text": "propio: Cruzar el barro cuando la bruja entre en la choza y sacar la gema por la ventana",
+          "dc": 15,
+          "success": {
+            "who": "{companero}",
+            "text": "propio: Los espantapájaros siguen mirando al camino. ¡La gema ya está fuera, por la ventana! Salgamos detrás."
+          }
+        },
+        {
+          "kind": "huir",
+          "text": "propio: Volver por el pantano antes de que os vean",
+          "dc": 12
+        }
+      ],
+      "parley": {
+        "leader": "Baba Lysaga",
+        "engañar": {
+          "text": "propio: Gritarle que su hijo, el conde, la llama al castillo",
+          "dc": 17,
+          "success": {
+            "who": "Baba Lysaga",
+            "text": "propio: ¿Me llama? ¿A mí? ¡Mi niño me llama! ¡Espantapájaros, conmigo, al castillo!"
+          },
+          "partial": {
+            "who": "Baba Lysaga",
+            "text": "propio: ¿Mi hijo? ¿Me llama a mí…?"
+          },
+          "failure": {
+            "who": "Baba Lysaga",
+            "text": "propio: Mi hijo nunca me llama."
+          }
+        },
+        "no": [
+          "entregarse",
+          "sobornar",
+          "convencer"
+        ]
+      }
+    }
+  ],
+  "quests": [
+    {
+      "id": "q-enc-choza-baba-lysaga",
+      "name": "La choza de Baba Lysaga",
+      "act": 3,
+      "boardId": "choza_baba_lysaga",
+      "description": "propio: La bruja guarda la gema de la bodega en su choza, en medio del pantano. Hay que sacarla y salir todos por el camino del este antes de que la choza se levante sobre sus patas, en la ronda 8.",
+      "objectives": [
+        {
+          "type": "loot",
+          "label": "propio: Sacar la gema de la choza",
+          "treasures": [
+            "Gema verde de Baba Lysaga"
+          ]
+        },
+        {
+          "type": "escape",
+          "label": "propio: Salir todos por el camino del este",
+          "beforeRound": 8
+        },
+        {
+          "type": "eliminate",
+          "label": "propio: Acabar con Baba Lysaga",
+          "target": "Baba Lysaga",
+          "optional": true
+        }
+      ]
+    }
+  ],
+  "npcs": [
+    {
+      "id": "muriel-vinshaw",
+      "name": "Muriel Vinshaw",
+      "trade": "Espía de los Guardianes de la Pluma",
+      "where": "Ruinas de Berez",
+      "wants": "Que nadie se acerque a la bruja sin saber lo que hace.",
+      "knows": "Que la bruja vuela en una calavera de gigante y manda en los espantapájaros del pantano.",
+      "secret": "Es una mujer cuervo de Vallaki.",
+      "voice": "Susurra desde detrás de una piedra. Hace señales con un farol.",
+      "service": "",
+      "aspecto": "propio: Mujer de unos veinticinco, pálida, con el pelo negro largo bajo una capucha negra. Manto negro; pide silencio con un dedo en los labios y lleva un farol en la mano."
+    },
+    {
+      "id": "lazlo-ulrich",
+      "name": "Lazlo Ulrich",
+      "trade": "Fantasma del último burgomaestre de Berez",
+      "where": "Ruinas de Berez",
+      "wants": "Que le dejen en paz en su casa hundida.",
+      "knows": "La historia de Marina, la chica de Berez que se parecía a la novia del conde.",
+      "secret": "Mató a Marina para que el conde no la convirtiera. Solo descansará si ve con sus ojos que ella volvió a nacer.",
+      "voice": "Un gigante destrozado que habla con miedo.",
+      "service": "",
+      "aspecto": "propio: Fantasma de un hombre enorme y calvo, de piel verde pálida, con una barba verde larga y los ojos blancos. Abrigo oscuro con una cadena gruesa cruzada al pecho."
+    }
+  ],
+  "contracts": [
+    {
+      "id": "e-la-gema-de-la-bruja",
+      "title": "La gema de la bruja",
+      "verb": "recuperar",
+      "chain": {
+        "id": "c-las-gemas-de-la-vid",
+        "part": 2,
+        "of": 3
+      },
+      "patron": "Davian Martikov",
+      "faction": {
+        "id": "los-guardianes-de-la-pluma",
+        "against": false
+      },
+      "where": "Ruinas de Berez",
+      "act": 3,
+      "noFight": false,
+      "reward": 40,
+      "rewardText": "40 de oro y un barril de Dragón Rojo",
+      "twist": "La bruja no robó la gema por gusto: con ella le ha dado vida a su choza, que se levanta sobre las raíces y anda.",
+      "boardId": "choza_baba_lysaga"
+    }
+  ],
+  "rumors": [
+    {
+      "id": "r-la-bruja-y-los-cuervos",
+      "by": "Muriel Vinshaw",
+      "where": "Ruinas de Berez",
+      "text": "La bruja hace espantapájaros para matar cuervos. Odia a los cuervos más que a nada en el mundo.",
+      "truth": "si",
+      "leadsTo": ""
+    },
+    {
+      "id": "r-marina",
+      "by": "Lazlo Ulrich",
+      "where": "Ruinas de Berez",
+      "text": "Maté a Marina para que el conde no la hiciera suya. Él ahogó mi pueblo por eso.",
+      "truth": "si",
+      "leadsTo": ""
+    }
+  ]
+}

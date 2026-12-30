@@ -48,7 +48,7 @@ export async function openRulesEditor({ pack, title = 'Reglas de la campaña', P
     const sections = listSections();
     let current = sections[0];
 
-    const root = $('<div class="rx-root"></div>');
+    const root = $('<div class="rx-root gs-panel"></div>');
     root.append(`
         <div class="rx-head">
             <div class="rx-title"><i class="fa-solid fa-scroll"></i> ${title}</div>

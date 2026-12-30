@@ -29,7 +29,12 @@ import {
 import { readNemeses, comeback, nemesisFalls } from '../game-engine/campaign/nemesis.js';
 import { isExit, leaveBoard, hasLeft, stillFighting, everyoneOut, leaveLine, exitCells } from '../game-engine/board/exits.js';
 import { truceLine } from '../game-engine/combat/morale-options.js';
-import { bossPhase } from '../game-engine/combat/boss-phases.js';
+import { bossPhase, createTelegraph, buildTelegraphShape, spendLegendaryResistance, pickLairAction, resolveTelegraphs } from '../game-engine/combat/boss-phases.js';
+import { tickSurfaces, placeSurfacePatch } from '../game-engine/board/surfaces.js';
+import { selectEncounterObjective, buildPostCombatReport } from '../game-engine/combat/encounter-director.js';
+import { relicTierOf } from '../game-engine/rules/evolving-relics.js';
+import { initLegendaryPool, rechargeLegendary, pickLegendaryAction, isLegendaryBoss } from '../game-engine/combat/legendary-actions.js';
+import { evaluateBoardRules } from '../game-engine/board/board-rules.js';
 import {
     boardBand, partyLevelOf, levelGap, levelAdjustment, adjustEnemy, adjustPlacements, levelNote,
     adjustForSize, adjustmentNotes, WRITTEN_PARTY_SIZE,
@@ -80,12 +85,14 @@ import { getActiveRuleset } from '../game-engine/rules/ruleset.js';
 import { knownAbilities } from '../game-engine/rules/abilities.js';
 import { isDying, rollDeathSave, clearDeathSaves } from '../game-engine/rules/death-saves.js';
 import {
-    GRAVES_KEY, LEVEL_SAID_KEY, MODE_HISTORY_KEY, NEMESES_KEY, PLOT_STATE_KEY, PRISONERS_KEY, SAFETY_KEY, SAFETY_ON_KEY, TAKEN_KEY,
+    GRAVES_KEY, GUILD_PROGRESSION_KEY, LEVEL_SAID_KEY, MODE_HISTORY_KEY, NEMESES_KEY, PLOT_STATE_KEY, PRISONERS_KEY, SAFETY_KEY, SAFETY_ON_KEY, TAKEN_KEY,
     OBJECTIVE_LEFT_KEY,
 } from './keys.js';
+import { recordNoticeProgress } from '../game-engine/campaign/notice-board.js';
+import { markRankExamCleared } from '../game-engine/campaign/guild-progression.js';
 import {
-    combatEncounter, currentBoardName, currentLocationName, partyMembers, setCombatBoardSelection,
-    setCombatEncounter, setCombatLogEntries, setCurrentBoardName, setUsedReactions,
+    combatEncounter, currentBoardName, currentLocationName, dynamicCombatBoard, partyMembers, setCombatBoardSelection,
+    setCombatEncounter, setCombatLogEntries, setCurrentBoardName, setDynamicCombatBoard, setUsedReactions,
 } from './state.js';
 import { saveCheckpoint, restoreCheckpoint } from './checkpoints.js';
 import { currentPet, offerTaming, petLivesIt } from './pet.js';
@@ -101,7 +108,7 @@ import {
     CONTROL_LABELS,
 } from './spell-turn.js';
 import { showCombatDiceRoll, showInitiativeRolls } from './combat-log.js';
-import { stageTurn } from './combat-fx.js';
+import { stageTurn, stageLegendary } from './combat-fx.js';
 // J12.21: la pantalla de victoria o de derrota.
 import { noteBeforeLoot, planOutcome } from './combat-outcome.js';
 import { resolveEnemyAttackOn, resolveEnemyTurnAction } from './enemy-turn.js';
@@ -112,13 +119,14 @@ import { weaponOf } from '../game-engine/rules/equipment.js';
 import {
     handlePlayerCombatMove, performManeuver, handlePlayerCombatAttack, endPlayerCombatTurn,
 } from './player-actions.js';
-import { collectedHere, awardEncounterLoot, dropBoardKey, openChest } from './loot.js';
+import { collectedHere, awardEncounterLoot, dropBoardKey, openChest, collectRemainingBoardChests } from './loot.js';
 import {
     persistBoardTerrain, getActiveBoardContext, explodeBarrels, recordBoardWon, boardVisibility, isBoardWon,
 } from './board.js';
 import { lastWaiting, renderLocationMapsPreview } from './board-view.js';
 import { beginAmbushPlacement } from './fight-entry.js';
 import { dungeonFightEnded } from './dungeon.js';
+import { buildDynamicBattleBoard } from '../game-engine/world-builder/dungeon-ecology.js';
 import { lastLevelPlan, getLocationBoards, hereLocation, lastCompendium, saveCurrentBoard, lastHub, lastHubHome } from './world.js';
 import { getCampaignCalendar, getCampaignBonds, saveCampaignState, markLocationComplete } from './time.js';
 import { notePlot, getPlot, scenesPending } from './plot.js';
@@ -562,8 +570,18 @@ function burnRound() {
     board.hazards = step.hazards;
     board.terrain = step.terrain;
     persistBoardTerrain(board);
-    // R6: si el fuego llega a un barril, revienta.
-    const blasts = explodeBarrels(step.burnt.filter(b => /barril/i.test(b.what)));
+    // R6 + Oleada C3: si el fuego llega a un barril, revienta y deja superficie de fuego.
+    const burntBarrels = step.burnt.filter(b => /barril/i.test(b.what));
+    const blasts = explodeBarrels(burntBarrels);
+    if (burntBarrels.length > 0) {
+        const encAny = /** @type {any} */ (combatEncounter);
+        encAny.surfaces = placeSurfacePatch(
+            Array.isArray(encAny.surfaces) ? encAny.surfaces : [],
+            burntBarrels.map(b => ({ x: Number(b.x) || 0, y: Number(b.y) || 0 })),
+            'fuego',
+            3,
+        );
+    }
     postCombatNarration(`[COMBAT] ${[...step.lines, ...blasts].join('\n')}`);
     renderLocationMapsPreview();
 }
@@ -580,6 +598,37 @@ function bossPhases() {
         if (!phase) continue;
         Object.assign(enemy, phase.patch);
         postCombatNarration(`👑 [COMBAT] ${phase.line}`);
+        const livingHero = partyMembers.find(m => m && !m.dead && (Number(m.hp) || 0) > 0);
+        if (livingHero) {
+            const heroX = Number(livingHero.mapPosition?.gridX) || 0;
+            const heroY = Number(livingHero.mapPosition?.gridY) || 0;
+            const bossX = Number(enemy.gridX) || 0;
+            const bossY = Number(enemy.gridY) || 0;
+            const ctx = getActiveBoardContext();
+            const shape = (enemy.role === 'lider' || enemy.role === 'bruto') ? 'line' : 'burst';
+            const cells = buildTelegraphShape({
+                shape,
+                origin: { x: bossX, y: bossY },
+                target: { x: heroX, y: heroY },
+                radius: 1,
+                length: 4,
+                gridWidth: ctx.gridWidth || 14,
+                gridHeight: ctx.gridHeight || 10,
+            });
+            const tg = createTelegraph({
+                bossId: String(enemy.instanceId ?? enemy.name),
+                name: shape === 'line' ? 'Embiste de fase' : 'Onda de fase',
+                cells,
+                damageDice: '3d6',
+                damageType: 'Fire',
+                saveAbility: 'dexterity',
+                saveDc: 14,
+                resolvesOnRound: (Number(combatEncounter.round) || 1) + 1,
+            });
+            const encAny = /** @type {any} */ (combatEncounter);
+            encAny.telegraphs = [...(Array.isArray(encAny.telegraphs) ? encAny.telegraphs : []), tg];
+            postCombatNarration(`⚠️ [COMBAT] ${enemy.name} telegrafía «${tg.name}» (${cells.length} casillas) para la ronda ${tg.resolvesOnRound}.`);
+        }
         if (phase.summon.length > 0) {
             const board = getActiveBoardContext().board;
             if (board) {
@@ -591,6 +640,46 @@ function bossPhases() {
         }
     }
     saveCombatState();
+}
+
+/**
+ * M5.1: resuelve ataques telegrafiados y acciones de guarida (iniciativa 20) de jefes vivos.
+ */
+function runBossLairAndTelegraphs() {
+    const encAny = /** @type {any} */ (combatEncounter);
+    const round = Number(combatEncounter.round) || 1;
+    const living = partyMembers.filter(m => m && !m.dead && (Number(m.hp) || 0) > 0);
+    if (Array.isArray(encAny.telegraphs) && encAny.telegraphs.length > 0) {
+        const res = resolveTelegraphs({
+            telegraphs: encAny.telegraphs,
+            round,
+            combatants: living,
+            random: nextRandom,
+        });
+        encAny.telegraphs = res.pending;
+        for (const hit of res.hits) {
+            postCombatNarration(hit.line);
+            const fullDmg = Math.max(1, rollDiceDetailed(hit.telegraph.damageDice || '3d6', 6).total);
+            for (const outcome of hit.outcomes ?? []) {
+                const target = outcome.target;
+                const dmg = outcome.saved ? Math.max(1, Math.floor(fullDmg / 2)) : fullDmg;
+                target.hp = Math.max(0, (Number(target.hp) || 0) - dmg);
+                const saveNote = outcome.saved ? ` (salva ${outcome.rollTotal} vs CD ${outcome.dc}: mitad)` : ` (falla ${outcome.rollTotal} vs CD ${outcome.dc})`;
+                postCombatNarration(`💥 [COMBAT] ${target.name} recibe ${dmg} de daño por ${hit.telegraph.name}${saveNote}.`);
+            }
+        }
+    }
+    const hasBoss = getAliveEnemies().some(e => e.boss || /** @type {any} */ (e).legendary);
+    if (hasBoss && round >= 2 && round % 2 === 0 && living.length > 0) {
+        const biome = String(getActiveBoardContext().board?.biome || hereLocation()?.biome || 'cripta');
+        const lair = pickLairAction({ biome, round, targets: living, random: () => rollDiceDetailed('1d100', 100).total / 100 });
+        postCombatNarration(lair.line);
+        if (lair.action?.damageDice && lair.target) {
+            const dmg = Math.max(1, rollDiceDetailed(lair.action.damageDice, 6).total);
+            lair.target.hp = Math.max(0, (Number(lair.target.hp) || 0) - dmg);
+            postCombatNarration(`🏰 [GUARIDA] ${lair.target.name} recibe ${dmg} de daño (${lair.action.name}).`);
+        }
+    }
 }
 
 /**
@@ -699,6 +788,38 @@ function advanceTurnIndex(depth = 0) {
     // llameante quema al final del turno de quien está dentro).
     if (ending && tellMagic(turnEndMagic(ending))) return null;
 
+    // Fase 3 (S7 + jefes épicos): acción legendaria al terminar el turno de un héroe.
+    if (ending && !ending.isEnemy && combatEncounter.active) {
+        for (const boss of getAliveEnemies()) {
+            if (!isLegendaryBoss(boss)) continue;
+            /** @type {any} */ (boss).legendaryPool ??= initLegendaryPool(boss);
+            const picked = pickLegendaryAction({
+                boss,
+                pool: /** @type {any} */ (boss).legendaryPool,
+                targets: getLivingPartyMembers(),
+                random: nextRandom,
+            });
+            if (!picked) continue;
+            /** @type {any} */ (boss).legendaryPool = picked.nextPool;
+            stageLegendary({ boss, actionName: picked.action.name, text: picked.line });
+            postCombatNarration(`👑 [LEGENDARIA] ${picked.line}`);
+            if (picked.action.kind === 'attack' && picked.target) {
+                postCombatNarration(resolveEnemyAttackOn(boss, picked.target));
+            } else if (picked.action.kind === 'fear' && picked.target) {
+                const saveRoll = rollDiceDetailed('1d20', 20).total + getAbilityModifier(Number(picked.target.wisdom) || 10);
+                if (saveRoll < 14) {
+                    const conds = Array.isArray(picked.target.activeConditions) ? picked.target.activeConditions : [];
+                    if (!conds.includes('Frightened')) picked.target.activeConditions = [...conds, 'Frightened'];
+                    postCombatNarration(`😨 ${picked.target.name} falla Sabiduría (${saveRoll} < 14) y queda asustado.`);
+                } else {
+                    postCombatNarration(`🛡️ ${picked.target.name} resiste el pavor (${saveRoll} ≥ 14).`);
+                }
+            }
+            if (checkScenarioOutcome()) return null;
+            break;
+        }
+    }
+
     // The machine owns the walk: it skips the fallen, wraps the order and counts the
     // round. This used to be a second implementation of the same thing, right here.
     const roundBefore = Number(combatEncounter.round) || 1;
@@ -710,6 +831,12 @@ function advanceTurnIndex(depth = 0) {
     // Lo que caduca cuando vuelve a tocarle a alguien: su esquivar, su destrabarse, su ayuda.
     const starting = getCurrentTurnEntry();
     if (starting) combatEncounter.maneuvers = startManeuverTurn(combatEncounter.maneuvers, String(starting.id));
+    if (starting?.isEnemy) {
+        const actingBoss = getEnemyByInstanceId(String(starting.id));
+        if (actingBoss && isLegendaryBoss(actingBoss)) {
+            /** @type {any} */ (actingBoss).legendaryPool = rechargeLegendary(/** @type {any} */ (actingBoss).legendaryPool ?? initLegendaryPool(actingBoss));
+        }
+    }
     // Idea 4: lo preparado dura hasta que vuelve a tocarle.
     if (starting) combatEncounter.readied = dropReadied(combatEncounter.readied, String(starting.id));
     saveCombatState();
@@ -731,12 +858,38 @@ function advanceTurnIndex(depth = 0) {
 
         // Ronda nueva, reacciones nuevas.
         setUsedReactions(new Set());
-        // Idea 23: el tablero cambia mientras se pelea.
+        // Idea 23 + Oleada C3: el tablero cambia mientras se pelea y las superficies avanzan 1 ronda.
         burnRound();
+        const surfEnc = /** @type {any} */ (combatEncounter);
+        if (Array.isArray(surfEnc.surfaces) && surfEnc.surfaces.length > 0) {
+            surfEnc.surfaces = tickSurfaces(surfEnc.surfaces);
+        }
         // R6: los refuerzos del tablero: se oyen una ronda antes, y llegan en la suya.
         arriveWaves();
         // R6: y los jefes que han bajado de la mitad cambian.
         bossPhases();
+        runBossLairAndTelegraphs();
+        // B6: reglas declarativas del tablero (`board.rules[]`).
+        const activeBoard = getActiveBoardContext().board;
+        if (Array.isArray(activeBoard?.rules) && activeBoard.rules.length > 0) {
+            const evaled = evaluateBoardRules({
+                rules: activeBoard.rules,
+                round: Number(combatEncounter.round) || 1,
+                trigger: 'round_start',
+                fired: Array.isArray(/** @type {any} */ (combatEncounter).rulesFired) ? /** @type {any} */ (combatEncounter).rulesFired : [],
+            });
+            /** @type {any} */ (combatEncounter).rulesFired = evaled.fired;
+            for (const eff of evaled.effects) {
+                if (eff.line) postCombatNarration(`📜 [TABLERO] ${eff.line}`);
+                if (eff.damage) {
+                    const dmg = Math.max(1, rollDiceDetailed(eff.damage, 6).total);
+                    for (const m of getLivingPartyMembers()) {
+                        m.hp = Math.max(0, (Number(m.hp) || 0) - dmg);
+                    }
+                    postCombatNarration(`⚠️ [TABLERO] ${eff.kind}: el grupo recibe ${dmg} de daño${eff.damageType ? ` (${eff.damageType})` : ''}.`);
+                }
+            }
+        }
         // A scenario won by the clock has no other moment to notice.
         if (checkScenarioOutcome()) return null;
         // E1.1: lo que tiene plazo, avisado una ronda antes.
@@ -1521,66 +1674,105 @@ export function sneakPastSleepers(movers) {
  * @param {number} count - Number of enemies to spawn
  * @param {number} [gridWidth=50] - Board grid width for random placement
  * @param {number} [gridHeight=50] - Board grid height for random placement
+ * @param {{arenaName?: string, biome?: string}} [options] - Arena táctica efímera si no hay tablero abierto
  * @returns {string} Initiative order summary string
  */
-export function startCombat(template, count, gridWidth = 50, gridHeight = 50) {
+export function startCombat(template, count, gridWidth = 50, gridHeight = 50, options = {}) {
     // A new fight starts with an empty log: the last one's blow-by-blow is already in
     // the chat, and leaving it here would read as if it were still happening.
     setCombatLogEntries([]);
+
+    // Si no hay ningún tablero abierto (combate en el Overworld, Abismo o Caza Élite),
+    // generar una arena táctica real con el bioma del encuentro para que nunca salga vacío.
+    let spawnBoard = getActiveBoardContext();
+    if (!spawnBoard.board) {
+        const living = partyMembers.filter(m => m && !m.dead);
+        const arena = buildDynamicBattleBoard({
+            name: String(options.arenaName || template?.name || 'Encuentro'),
+            biome: String(options.biome || hereLocation()?.biome || 'exterior'),
+            seed: `${currentLocationName}:${template?.name}:${count}:${Date.now()}`,
+            partySize: Math.max(1, living.length),
+            enemyCount: Math.max(1, Number(count) || 1),
+            enemyRoles: Array.from({ length: Math.max(1, Number(count) || 1) }, () => String(/** @type {any} */ (template)?.role || /** @type {any} */ (template)?.profile || '')),
+            cr: Number(template?.cr) || 2,
+            boss: Boolean(/** @type {any} */ (template)?.boss || /** @type {any} */ (template)?.role === 'lider'),
+        });
+        const encAny = /** @type {any} */ (combatEncounter);
+        encAny.surfaces = Array.isArray(arena.initialSurfaces) ? [...arena.initialSurfaces] : [];
+        encAny.combosTriggered = 0;
+        encAny.tacticalObjective = selectEncounterObjective({
+            biome: arena.biome,
+            cr: Number(template?.cr) || 2,
+            isBoss: Boolean(/** @type {any} */ (template)?.boss),
+            seed: `${currentLocationName}:${template?.name}:${count}`,
+        });
+        setDynamicCombatBoard(arena);
+        setCurrentBoardName(arena.name);
+        living.forEach((member, idx) => {
+            const cell = arena.partyStart[idx] ?? arena.partyStart[0];
+            member.mapPosition = { locationName: currentLocationName, gridX: cell.x, gridY: cell.y };
+        });
+        savePartyState();
+        spawnBoard = { terrain: arena.terrain, gridWidth: arena.gridWidth, gridHeight: arena.gridHeight, board: arena };
+    }
 
     // Donde los pone el tablero, si los pone. Un libro dibuja a sus monstruos donde
     // quiere — tras la cobertura, al otro lado de la sala — y ese dibujo es la mitad de
     // lo que hace que el encuentro sea el que es. Antes caian en una casilla al azar de
     // la esquina, muros incluidos.
-    const spawnBoard = getActiveBoardContext();
-    const spawnCells = planSpawnCells({
-        name: template.name,
-        count,
-        // Solo los que estan en una sala ya revelada: lo que duerme tras una puerta
-        // cerrada no aparece porque alguien escriba su nombre.
-        placements: awakePlacements(spawnBoard.board?.rooms, spawnBoard.board?.enemyPlacements ?? []),
-        terrain: spawnBoard.terrain,
-        gridWidth: spawnBoard.gridWidth || gridWidth,
-        gridHeight: spawnBoard.gridHeight || gridHeight,
-        taken: partyMembers.map(m => ({
-            x: Number(m.mapPosition?.gridX) || 0,
-            y: Number(m.mapPosition?.gridY) || 0,
-        })),
-        // Con el dado de la partida, no con Math.random. Cuando no hay nada dibujado que
-        // este despierto, la casilla se sortea — y una tirada que se salte la semilla hace
-        // que dos partidas con la misma semilla dejen de salir iguales, que es justo lo
-        // unico que la semilla promete.
-        random: nextRandom,
-    });
+    const spawnCells = spawnBoard.board?.dynamic && Array.isArray(spawnBoard.board.enemySpawns)
+        ? spawnBoard.board.enemySpawns
+        : planSpawnCells({
+            name: template.name,
+            count,
+            // Solo los que estan en una sala ya revelada: lo que duerme tras una puerta
+            // cerrada no aparece porque alguien escriba su nombre.
+            placements: awakePlacements(spawnBoard.board?.rooms, spawnBoard.board?.enemyPlacements ?? []),
+            terrain: spawnBoard.terrain,
+            gridWidth: spawnBoard.gridWidth || gridWidth,
+            gridHeight: spawnBoard.gridHeight || gridHeight,
+            taken: partyMembers.map(m => ({
+                x: Number(m.mapPosition?.gridX) || 0,
+                y: Number(m.mapPosition?.gridY) || 0,
+            })),
+            // Con el dado de la partida, no con Math.random. Cuando no hay nada dibujado que
+            // este despierto, la casilla se sortea — y una tirada que se salte la semilla hace
+            // que dos partidas con la misma semilla dejen de salir iguales, que es justo lo
+            // unico que la semilla promete.
+            random: nextRandom,
+        });
 
     /** @type {import('../dnd-system.js').EnemyInstance[]} */
     const newEnemies = [];
     for (let i = 0; i < count; i++) {
+        const extra = /** @type {any} */ (template);
         newEnemies.push({
             instanceId: generateEnemyInstanceId(),
             templateId: template.id,
             name: count > 1 ? `${template.name} ${i + 1}` : template.name,
             avatar: template.avatar,
             // Idea 24: el jefe del guion lo es también en el tablero.
-            boss: Boolean(/** @type {any} */ (template).boss),
+            boss: Boolean(extra.boss),
             currentHp: template.maxHp,
             maxHp: template.maxHp,
             armorClass: template.armorClass,
-            strength: template.strength,
-            dexterity: template.dexterity,
-            constitution: template.constitution,
-            intelligence: template.intelligence,
-            wisdom: template.wisdom,
-            charisma: template.charisma,
-            speed: template.speed,
+            strength: template.strength ?? 12,
+            dexterity: template.dexterity ?? 12,
+            constitution: template.constitution ?? 12,
+            intelligence: template.intelligence ?? 10,
+            wisdom: template.wisdom ?? 10,
+            charisma: template.charisma ?? 10,
+            speed: template.speed ?? 30,
             cr: template.cr,
+            ...(extra.attackBonus !== undefined ? { attackBonus: Number(extra.attackBonus) } : {}),
+            ...(extra.damage ? { damage: String(extra.damage) } : {}),
             // Sin esto, todos peleaban como agresivos de cuerpo a cuerpo: el arquero del
             // mundo bajaba a dar punetazos.
-            profile: /** @type {any} */ (template).profile,
-            attackRangeFeet: /** @type {any} */ (template).attackRangeFeet,
-            abilities: /** @type {any} */ (template).abilities,
+            profile: extra.profile,
+            attackRangeFeet: extra.attackRangeFeet,
+            abilities: extra.abilities,
             // J19.12: sus conjuros, si los lanza.
-            ...(/** @type {any} */ (template).spellcasting ? { spellcasting: /** @type {any} */ (template).spellcasting } : {}),
+            ...(extra.spellcasting ? { spellcasting: extra.spellcasting } : {}),
             // Lo que resiste y si se regenera (`combat/monster-traits.js`).
             ...traitsOf(template),
             gridX: spawnCells[i]?.x ?? 0,
@@ -2090,7 +2282,17 @@ export function endCombat(reason = 'ended', { said = '', told = '' } = {}) {
     boardWardsLeave(reason);
     // E2.3: quien peleó sin la armadura que se quitó para dormir, se la pone.
     dungeonFightEnded(reason);
+    const encReport = /** @type {any} */ (combatEncounter);
+    const postReport = buildPostCombatReport({
+        tally: encReport.tally ?? {},
+        party: partyMembers,
+        enemies: combatEncounter.enemies,
+        rounds: Number(combatEncounter.round) || 1,
+        objective: encReport.tacticalObjective ?? null,
+        combosTriggered: Number(encReport.combosTriggered) || 0,
+    });
     postCombatNarration(buildCombatSummary(/** @type {'victory'|'defeat'|'manual'|'ended'} */ (reason === 'fled' ? 'manual' : reason), said));
+    if (reason === 'victory') postCombatNarration(`📊 [RESUMEN] ${postReport.summaryLine}`);
 
     // Winning has to be worth something, or the tactical engine underneath is doing
     // careful work for nothing.
@@ -2240,6 +2442,77 @@ export function endCombat(reason = 'ended', { said = '', told = '' } = {}) {
         }
         // Idea 77: si el tablero tiene puertas con llave, el que mandaba la llevaba encima.
         dropBoardKey();
+        // M4.3: si cayó un jefe o leyenda, registrar hazaña y despertar fases de reliquias evolutivas.
+        const defeatedBoss = combatEncounter.enemies.some(e => (e.currentHp || 0) <= 0 && (e.boss || /** @type {any} */ (e).legendary));
+        if (defeatedBoss) {
+            for (const member of partyMembers.filter(m => m && !m.dead)) {
+                member.feats = member.feats && typeof member.feats === 'object' ? { ...member.feats } : {};
+                member.feats.bosses = (Number(member.feats.bosses) || 0) + 1;
+                if (!Array.isArray(member.items)) continue;
+                for (const item of member.items) {
+                    const anyItem = /** @type {any} */ (item);
+                    if (!anyItem || !Array.isArray(anyItem.evolution) || anyItem.evolution.length === 0) continue;
+                    const state = relicTierOf(anyItem, member.feats);
+                    const prev = Math.max(1, Number(anyItem._lastRelicTier) || 1);
+                    if (state.tier > prev) {
+                        anyItem._lastRelicTier = state.tier;
+                        postCombatNarration(`✨ [RELIQUIA] ${anyItem.name} despierta Fase ${state.tier}${state.title ? ` (${state.title})` : ''} en manos de ${member.name}.`);
+                    }
+                }
+            }
+            savePartyState();
+        }
+    }
+
+    const endedBoardName = currentBoardName;
+    const wasDynamicArena = Boolean(dynamicCombatBoard && currentBoardName === dynamicCombatBoard.name);
+    let boardFinishedAfterFight = wasDynamicArena;
+    if (reason === 'victory' && !wasDynamicArena) {
+        const { board, gridWidth, gridHeight } = getActiveBoardContext();
+        if (board) {
+            const leftovers = boardLeftovers({
+                board,
+                won: true,
+                fogOn: false,
+                gridWidth,
+                gridHeight,
+                party: [],
+            });
+            boardFinishedAfterFight = objectiveLeft.length === 0 && leftovers.rooms === 0 && leftovers.clues === 0;
+            // Si el tablero termina con esta pelea, recoger los cofres sin abrir antes de planOutcome
+            // para que su oro y objetos entren en el botín mostrado en la pantalla de victoria.
+            if (boardFinishedAfterFight && leftovers.chests > 0) {
+                collectRemainingBoardChests(board, { silent: true });
+            }
+        }
+    }
+
+    if (reason === 'victory' && chat_metadata) {
+        const examRes = markRankExamCleared(chat_metadata[GUILD_PROGRESSION_KEY], { arenaName: endedBoardName });
+        if (examRes.cleared) {
+            chat_metadata[GUILD_PROGRESSION_KEY] = examRes.state;
+            saveMetadata();
+            postCombatNarration(`🏆 [EXAMEN] ${examRes.line}`);
+            if (typeof toastr !== 'undefined' && toastr?.success) {
+                toastr.success(examRes.line, '¡Examen superado!', { timeOut: 8500 });
+            }
+        }
+        const maxEnemyCr = Math.max(1, ...combatEncounter.enemies.map(e => Number(e?.cr) || 1));
+        const nRes = recordNoticeProgress(chat_metadata[GUILD_PROGRESSION_KEY], {
+            kind: 'combat_win',
+            cr: maxEnemyCr,
+            arenaName: endedBoardName,
+        });
+        if (nRes.updated) {
+            chat_metadata[GUILD_PROGRESSION_KEY] = nRes.state;
+            saveMetadata();
+            if (nRes.justCompleted) {
+                postCombatNarration(`📌 [TABLÓN] ${nRes.line}`);
+                if (typeof toastr !== 'undefined' && toastr?.success) {
+                    toastr.success(nRes.line, 'Encargo listo para entregar', { timeOut: 7000 });
+                }
+            }
+        }
     }
 
     // J12.21: la pantalla de victoria o de derrota, cuando se haya visto el último golpe (la
@@ -2252,22 +2525,29 @@ export function endCombat(reason = 'ended', { said = '', told = '' } = {}) {
         });
     }
     victoryUpgrades = [];
+    const leaveBoardNow = wasDynamicArena || (reason === 'victory' && boardFinishedAfterFight);
+    if (wasDynamicArena) setDynamicCombatBoard(null);
+    if (leaveBoardNow) {
+        setCurrentBoardName('');
+        saveCurrentBoard();
+    }
     setCombatEncounter(createEmptyCombatEncounter());
     setCombatBoardSelection({ tokenId: null, boardName: '', locationName: '' });
     saveCombatState();
     restoreChatPlaceholder();
     // D-J45: ganada en un tablero, «Continuar» sigue el hilo desde aquí (`afterFightNow`).
     // Tanda 16: con la misión a medias, todavía no: lo pone `checkObjectiveLeft` al cumplirla.
-    lastWin = reason === 'victory' && currentBoardName && objectiveLeft.length === 0
-        ? { owner: chat_metadata, place: currentLocationName, board: currentBoardName }
+    lastWin = reason === 'victory' && !wasDynamicArena && endedBoardName && objectiveLeft.length === 0
+        ? { owner: chat_metadata, place: currentLocationName, board: boardFinishedAfterFight ? '' : endedBoardName }
         : null;
+    if (leaveBoardNow) renderLocationMapsPreview();
     // J14.1 y J14.2: la pelea de tablero se lleva su parte del día, y tras ganarla, a veces
     // alguien del grupo tiene algo que decir.
-    afterFight(reason, { board: currentBoardName });
+    afterFight(reason, { board: wasDynamicArena ? '' : endedBoardName });
     // J14.9: si era la pelea de una misión personal, la misión sigue por donde diga el final.
     // Mientras sigue, es lo que toca tras la pelea (D-J45).
     questFollowUps += 1;
-    void questAfterFight(reason, currentBoardName).finally(() => {
+    void questAfterFight(reason, wasDynamicArena ? '' : endedBoardName).finally(() => {
         questFollowUps = Math.max(0, questFollowUps - 1);
         if (isShellOpen()) refreshGameShell();
     });

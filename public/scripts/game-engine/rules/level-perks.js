@@ -28,6 +28,12 @@ import { ARC_PERKS } from '../campaign/companion-arcs.js';
 import { TREE_NODES, nextTreeSteps } from './class-trees.js';
 import { boonBonus } from './epic-boons.js';
 import { classBonus } from './class-features.js';
+import { subclassBonus } from './subclasses.js';
+import { featBonus } from './feats.js';
+import { styleBonus, stanceBonus } from './combat-stances.js';
+import { itemSetBonus } from './item-set-bonuses.js';
+import { socketBonus } from './item-sockets.js';
+import { relicBonus } from './evolving-relics.js';
 
 /** @type {Perk[]} */
 export const PERKS = [
@@ -127,7 +133,16 @@ export function perkBonus(member, kind, skill = '') {
         // E8.2: los dones épicos, después del nivel 20, suman donde suman las mejoras.
         + boonBonus(member, kind, skill)
         // Y lo que da la clase sin elegirlo: el Estilo de combate del paladín (`class-features.js`).
-        + classBonus(member, kind);
+        + classBonus(member, kind)
+        // Oleada 1: subclases, dotes, estilos de combate y posturas tácticas.
+        + subclassBonus(member, kind, skill)
+        + featBonus(member, kind, skill)
+        + styleBonus(member, kind)
+        + stanceBonus(member, kind)
+        // Oleada 2: sets 2/4, runas engarzadas y reliquias evolutivas.
+        + itemSetBonus(member, kind, skill)
+        + socketBonus(member, kind, skill)
+        + relicBonus(member, kind, skill);
 }
 
 /**

@@ -98,6 +98,29 @@ function el(tag, className = '', content = '') {
  */
 
 /**
+ * Oleada U5: Muestra un dado d20 animado al resolver una tirada en conversación (estilo BG3).
+ * Seguro en Node (sin DOM).
+ */
+function flashDialogueD20(container, roll, outcome) {
+    if (!container || !roll || typeof document === 'undefined') return;
+    container.querySelectorAll('.dw-d20-stage').forEach(el => el.remove());
+    const stage = el('div', 'dw-d20-stage');
+    const nat = Number(roll.natural ?? roll.die ?? roll.raw ?? 0);
+    const mod = Number(roll.modifier ?? roll.bonus ?? 0);
+    const total = Number(roll.total ?? (nat + mod));
+    const dc = Number(roll.dc ?? 0);
+    const tone = nat === 20 ? 'is-crit' : nat === 1 ? 'is-fumble' : outcome === 'bien' ? 'is-ok' : outcome === 'medias' ? 'is-mid' : 'is-fail';
+    stage.classList.add(tone);
+    const die = el('span', 'dw-d20-die');
+    die.appendChild(el('i', 'fa-solid fa-dice-d20'));
+    die.appendChild(el('strong', '', nat > 0 ? String(nat) : String(total)));
+    const info = el('span', 'dw-d20-info', `${mod >= 0 ? '+' : ''}${mod} = ${total}${dc > 0 ? ` vs CD ${dc}` : ''}`);
+    stage.append(die, info);
+    container.appendChild(stage);
+    setTimeout(() => stage.remove(), 2800);
+}
+
+/**
  * Las fichas de las opciones, como se ven: la tecla, la etiqueta, lo que se dice, la tirada y,
  * si está cerrada, por qué. Las que se pueden elegir se numeran primero.
  *
@@ -309,8 +332,8 @@ export async function openDialogueWindow({
             // que ha cambiado, en el aviso de fuera.
             const split = splitLines(said);
             for (const line of split.box) {
-                const p = el('p', `qd-line qd-${line.kind === 'you' ? 'you' : 'say'} dw-${line.kind}`);
-                if (line.kind === 'you') p.appendChild(el('span', 'qd-who', 'Tú'));
+                if (line.kind === 'you') continue;
+                const p = el('p', `qd-line qd-say dw-${line.kind}`);
                 p.appendChild(document.createTextNode(shownText(line.text)));
                 lines.appendChild(p);
             }
@@ -375,6 +398,22 @@ export async function openDialogueWindow({
                 button.appendChild(document.createTextNode(` ${extra.label}`));
                 foot.appendChild(button);
             }
+            const histBtn = chip('qd-leave dw-history-btn', () => {
+                let drawer = root.querySelector('.dw-history-drawer');
+                if (drawer) {
+                    drawer.remove();
+                    return;
+                }
+                drawer = el('div', 'dw-history-drawer');
+                for (const entry of state.log.slice(-14)) {
+                    const row = el('div', `dw-hist-row dw-hist-${entry.kind}`);
+                    row.textContent = `${entry.kind === 'hero' ? 'Tú: ' : ''}${shownText(entry.text)}`;
+                    drawer.appendChild(row);
+                }
+                box.appendChild(drawer);
+            });
+            histBtn.innerHTML = '<i class="fa-solid fa-clock-rotate-left"></i> Historial';
+            foot.appendChild(histBtn);
             const leave = chip('qd-leave dw-leave', () => close(false));
             leave.textContent = 'Despedirse';
             foot.appendChild(leave);
@@ -394,6 +433,7 @@ export async function openDialogueWindow({
                     return;
                 }
                 state = result.state;
+                if (result.roll) flashDialogueD20(root, result.roll, result.outcome ?? null);
                 const notes = await apply(result.effects, result.roll);
                 remembered = rememberDialogue(remembered, state);
                 onMemory(remembered);

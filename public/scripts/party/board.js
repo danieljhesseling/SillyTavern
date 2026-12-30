@@ -33,11 +33,17 @@ import { mechanismAt } from '../game-engine/board/mechanisms.js';
 import { useMechanism, stepOnRunes } from './board-mechanisms.js';
 // E1.1 y E1.3 de ROADMAP_ENTRETENIDO: los que duermen y el hielo que resbala.
 import { sleepersOf } from '../game-engine/board/sleepers.js';
+import {
+    enrichDungeonFloor, readDungeonNote, pickDungeonLock, activateDungeonMechanism, unlockDungeonShortcut,
+} from '../game-engine/world-builder/dungeon-ecology.js';
 import { firstIce, ICE_DC } from '../game-engine/board/falls.js';
 import { isIndoors, carriesLight, combatVisibility } from '../game-engine/world/visibility.js';
 import { stairsReached, nextLevel } from '../game-engine/board/dungeon-levels.js';
+import { readDungeonMemory, floorKey, snapshotFloorState, applyFloorState } from '../game-engine/board/multi-floor.js';
+import { DUNGEON_MEMORY_KEY } from './keys.js';
 import { planWalk, canWalk } from '../game-engine/board/walk.js';
 import { fireCellsOf } from '../game-engine/board/pathfinding.js';
+import { surfaceHazardCells, evaluateSurfaceStep } from '../game-engine/board/surfaces.js';
 import { planGroupMove, describeGroupMove } from '../game-engine/board/group-move.js';
 export { walkFrames, hoverOf } from '../game-engine/board/group-move.js';
 import { enterCell, describeHazard, passiveSpot } from '../game-engine/board/hazards.js';
@@ -55,7 +61,7 @@ import { roleOf } from '../game-engine/combat/crits.js';
 import { deriveRooms, openDoor, normalizeRooms } from '../game-engine/campaign/campaign-map.js';
 import { BOARDS_WON_KEY, CASES_KEY, PLOT_STATE_KEY } from './keys.js';
 import {
-    combatEncounter, currentBoardName, currentLocationName, partyMembers, setCurrentBoardName,
+    combatEncounter, currentBoardName, currentLocationName, dynamicCombatBoard, partyMembers, setCurrentBoardName,
     setCurrentLocationName,
 } from './state.js';
 import { revealClue } from './cases.js';
@@ -77,6 +83,7 @@ import { savePartyState } from './roster.js';
 import { getPartyFormation } from './companions.js';
 import { inMarchOrder } from '../game-engine/campaign/formation.js';
 import { lightHindrance, lookingLight, tryLockedDoor } from './dungeon.js';
+import { awardSkillMastery } from './survival.js';
 
 /**
  * Writes terrain and fog back into the world info file that owns the board.
@@ -97,7 +104,7 @@ export function persistBoardTerrain(board) {
  * @returns {Promise<void>}
  */
 async function persistBoardTerrainNow(board) {
-    if (!currentLocationName || !board) return;
+    if (!currentLocationName || !board || board.dynamic) return;
     try {
         const worldName = chat_metadata?.[METADATA_KEY];
         if (!worldName) return;
@@ -138,6 +145,8 @@ async function persistBoardTerrainNow(board) {
         }
         // E1.5: las gemas cogidas que aún no se han puesto en su estatua.
         if (board.gemsCarried !== undefined && Number.isFinite(Number(board.gemsCarried))) stored.gemsCarried = Number(board.gemsCarried);
+        // SK2: ecología persistente de la planta (notas leídas, cerraduras, atajo).
+        if (board.ecology) stored.ecology = board.ecology;
         await saveWorldInfo(worldName, data);
     } catch (e) {
         console.warn('[party] could not persist board terrain', e);
@@ -229,9 +238,12 @@ export function getActiveBoardContext() {
     const location = currentLocationName
         ? getCurrentWorldLocationMaps().find(l => l.name === currentLocationName)
         : null;
-    const board = (currentLocationName && currentBoardName)
+    let board = (currentLocationName && currentBoardName)
         ? getLocationBoards(location).find((/** @type {any} */ b) => b.name === currentBoardName)
         : null;
+    if (!board && dynamicCombatBoard && (currentBoardName === dynamicCombatBoard.name || combatEncounter.active)) {
+        board = dynamicCombatBoard;
+    }
 
     const terrain = normalizeTerrain(board?.terrain);
     return {
@@ -293,10 +305,63 @@ function overlayOf(terrain, board) {
             if (flags.blocksSight) blindCells.push(key);
         }
     }
-    // Tanda 8: el fuego a la vista (lo que arde en el tablero y las zonas de fuego), que el
-    // camino rodea si hay por dónde.
+    // Tanda 8 + Oleada C3: el fuego a la vista y las superficies dañinas activas, que el
+    // camino y la IA rodean si hay por dónde.
     const hotCells = fireCellsOf({ hazards: board?.hazards, zones });
+    for (const key of surfaceHazardCells(/** @type {any} */ (combatEncounter).surfaces)) {
+        hotCells.add(key);
+    }
     return withOverlay(terrain, { elevation: normalizeElevation(board?.elevation), slowCells, blindCells, hotCells });
+}
+
+/**
+ * Oleada C3 — Aplica el efecto mecánico de la superficie activa en `(x, y)` cuando una unidad
+ * entra o es empujada allí.
+ *
+ * @param {any} unit
+ * @param {number} x
+ * @param {number} y
+ * @param {'party'|'enemy'} side
+ * @returns {string} Línea narrativa o cadena vacía.
+ */
+export function applySurfaceStepTo(unit, x, y, side = 'party') {
+    const surfaces = Array.isArray(/** @type {any} */ (combatEncounter).surfaces)
+        ? /** @type {any} */ (combatEncounter).surfaces
+        : [];
+    if (!unit || surfaces.length === 0) return '';
+    const step = evaluateSurfaceStep({ surfaces, x, y, actorName: String(unit.name || '') });
+    if (!step) return '';
+    const lines = [];
+    if (step.damageDice) {
+        const dmg = Math.max(1, rollDiceDetailed(step.damageDice, 6).total);
+        if (side === 'party') unit.hp = Math.max(0, (Number(unit.hp) || 0) - dmg);
+        else unit.currentHp = Math.max(0, (Number(unit.currentHp) || 0) - dmg);
+        lines.push(`${unit.name} recibe ${dmg} de daño por ${step.label.toLowerCase()}.`);
+    }
+    if (step.healDice) {
+        const heal = Math.max(1, rollDiceDetailed(step.healDice, 4).total);
+        if (side === 'party') unit.hp = Math.min(Number(unit.maxHp) || heal, (Number(unit.hp) || 0) + heal);
+        else unit.currentHp = Math.min(Number(unit.maxHp) || heal, (Number(unit.currentHp) || 0) + heal);
+        lines.push(`${unit.name} recupera ${heal} PG en ${step.label.toLowerCase()}.`);
+    }
+    if (step.condition) {
+        let applies = true;
+        if (step.saveAbility && step.saveDc > 0) {
+            const abilityScore = Number(unit[step.saveAbility]) || 10;
+            const mod = getAbilityModifier(abilityScore);
+            const save = rollDiceDetailed('1d20', 20).total + mod;
+            if (save >= step.saveDc) {
+                applies = false;
+                lines.push(`${unit.name} resiste ${step.label.toLowerCase()} (${save} vs CD ${step.saveDc}).`);
+            }
+        }
+        if (applies) {
+            const conds = Array.isArray(unit.activeConditions) ? unit.activeConditions : [];
+            if (!conds.includes(step.condition)) unit.activeConditions = [...conds, step.condition];
+            lines.push(`${unit.name} queda ${step.condition} por ${step.label.toLowerCase()}.`);
+        }
+    }
+    return lines.join(' ');
 }
 
 /**
@@ -1483,10 +1548,42 @@ export function enterBoard(name) {
     const match = boards.find((/** @type {any} */ b) => b.name.toLowerCase() === wanted.toLowerCase());
     if (!match) return '';
 
+    // S5: persistencia de enemigos derrotados, cofres, puertas y niebla entre visitas.
+    const memory = readDungeonMemory(chat_metadata?.[DUNGEON_MEMORY_KEY]);
+    const snap = memory[floorKey(currentLocationName, match.name)] ?? null;
+    const effective = snap ? applyFloorState(match, snap) : match;
+
     setCurrentBoardName(match.name);
     saveCurrentBoard();
-    placePartyAtStart(match);
+    placePartyAtStart(effective);
     return match.name;
+}
+
+/**
+ * S5: guarda la memoria persistente de la planta actual (puertas abiertas, niebla, derrotados).
+ *
+ * @param {number} [day]
+ */
+export function saveCurrentFloorMemory(day = 1) {
+    if (!chat_metadata || !currentLocationName || !currentBoardName) return;
+    const ctx = getActiveBoardContext();
+    if (!ctx.board) return;
+    const cells = ctx.terrain?.cells ?? {};
+    const openedDoors = Object.entries(cells).filter(([, c]) => c?.type === 'door' && c?.open).map(([k]) => k);
+    const fog = ctx.board?.fog?.explored ?? {};
+    const defeated = isBoardWon(currentLocationName, currentBoardName)
+        ? (Array.isArray(ctx.board?.enemyPlacements) ? ctx.board.enemyPlacements.map((/** @type {any} */ e) => String(e?.name ?? '')).filter(Boolean) : [])
+        : [];
+    chat_metadata[DUNGEON_MEMORY_KEY] = snapshotFloorState({
+        memory: chat_metadata[DUNGEON_MEMORY_KEY],
+        locationName: currentLocationName,
+        boardName: currentBoardName,
+        defeated,
+        openedDoors,
+        fog,
+        day,
+    });
+    saveMetadata();
 }
 
 /**
@@ -1511,4 +1608,80 @@ export function placePartyAtStart(board) {
     // J12.11: si se empieza dentro de una sala con nombre, su nota, como al entrar andando.
     const leader = partyMembers.find(m => !m.dead);
     if (leader && board?.name === currentBoardName) noteZoneEntry(leader, null, { x: Number(leader.mapPosition?.gridX) || 0, y: Number(leader.mapPosition?.gridY) || 0 });
+}
+
+/**
+ * SK2: Asegura que el tablero tenga ecología de mazmorra estilo Skyrim y la devuelve.
+ *
+ * @param {any} [board]
+ * @returns {import('../game-engine/world-builder/dungeon-ecology.js').DungeonEcology|null}
+ */
+export function ensureBoardEcology(board = getActiveBoardContext().board) {
+    if (!board) return null;
+    if (!board.ecology) {
+        board.ecology = enrichDungeonFloor({
+            board,
+            seed: `${currentLocationName}:${board.name}`,
+            biome: String(board.biome || 'cripta'),
+            cr: Number(board.cr) || 2,
+        }).ecology;
+    }
+    return board.ecology;
+}
+
+/**
+ * SK2: Lee una nota ambiental del tablero activo y persiste su estado leído.
+ *
+ * @param {string} [noteId]
+ */
+export function readCurrentBoardNote(noteId = '') {
+    const { board } = getActiveBoardContext();
+    if (!board) return { ok: false, board: null, note: null, line: 'No hay ningún tablero activo.' };
+    ensureBoardEcology(board);
+    const res = readDungeonNote(board, noteId);
+    if (res.ok && res.board?.ecology) {
+        board.ecology = res.board.ecology;
+        void persistBoardTerrain(board);
+        postCombatNarration(`📜 [EXPLORAR] ${res.line}`);
+    }
+    return res;
+}
+
+/**
+ * SK2: Intenta forzar una cerradura física de la ecología del tablero activo.
+ *
+ * @param {string} [lockId]
+ * @param {number} [rollTotal]
+ * @param {boolean} [hasTools]
+ */
+export function pickCurrentBoardLock(lockId = '', rollTotal = 15, hasTools = true) {
+    const { board } = getActiveBoardContext();
+    if (!board) return { ok: false, success: false, brokenTools: false, board: null, lock: null, line: 'No hay ningún tablero activo.' };
+    ensureBoardEcology(board);
+    const res = pickDungeonLock(board, lockId, { rollTotal, hasTools });
+    if (res.ok && res.board?.ecology) {
+        board.ecology = res.board.ecology;
+        void persistBoardTerrain(board);
+        if (res.success) awardSkillMastery('cerraduras', 15);
+        postCombatNarration(`🔓 [EXPLORAR] ${res.line}`);
+    }
+    return res;
+}
+
+/**
+ * SK2: Acciona la palanca/mecanismo o desbloquea directamente el atajo de salida.
+ */
+export function unlockCurrentBoardShortcut() {
+    const { board } = getActiveBoardContext();
+    if (!board) return { ok: false, board: null, line: 'No hay ningún tablero activo.' };
+    ensureBoardEcology(board);
+    const res = board.ecology?.mechanism?.activated
+        ? unlockDungeonShortcut(board)
+        : activateDungeonMechanism(board);
+    if (res.ok && res.board?.ecology) {
+        board.ecology = res.board.ecology;
+        void persistBoardTerrain(board);
+        postCombatNarration(`🚪 [ATAJO] ${res.line}`);
+    }
+    return res;
 }

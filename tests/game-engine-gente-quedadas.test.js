@@ -58,7 +58,7 @@ describe('el contenido: compendio/quedadas.json', () => {
         expect(DOMAINS).toContain('quedadas');
         expect(validateBattery('quedadas', file)).toEqual([]);
         expect(data.people.length).toBe(18);
-        expect(data.unlocks.length).toBe(22);
+        expect(data.unlocks.length).toBe(32);
         expect(data.scenes.length).toBe(file.rows.filter((/** @type {any} */ r) => r.kind === 'escena').length);
     });
 
@@ -146,7 +146,7 @@ describe('el contenido: compendio/quedadas.json', () => {
         const perks = BOND_PERKS.map(p => p.id);
         expect(data.unlocks.filter(u => !UNLOCK_TYPES.includes(u.type) || (u.perk && !perks.includes(u.perk))).map(u => u.id)).toEqual([]);
         expect(data.unlocks.filter(u => u.type === 'descuento').map(u => u.on).sort()).toEqual(['herreria', 'posada', 'tienda']);
-        expect(data.unlocks.filter(u => u.type === 'mision').map(u => u.quest.endings.length)).toEqual([2, 2, 2]);
+        expect(data.unlocks.filter(u => u.type === 'mision').map(u => u.quest.endings.length)).toEqual(Array(13).fill(2));
     });
 
     test('J14.6: cada confidente de Strahd y de 1387 tiene su pueblo, una localización de su campaña; los del gremio, Puerto Alba', () => {
@@ -387,7 +387,8 @@ describe('quedar tres veces con Gerd y subir un rango; se ve lo que abre', () =>
         expect(three).toEqual([expect.objectContaining({ type: 'apoyo', perk: 'follow_up', label: 'Detrás de ti' })]);
         // Quien no tiene nada escrito abre las de siempre.
         expect(unlocksAt(data, 'Ismark Kolyanovich', 3)).toEqual([expect.objectContaining({ id: 'vinculo-follow_up', label: 'Ataque de seguimiento' })]);
-        expect(unlocksAt(data, 'Ismark Kolyanovich', 4)).toEqual([]);
+        expect(unlocksAt(data, 'Ismark Kolyanovich', 4)).toEqual([expect.objectContaining({ id: 'rango-ismark-4', type: 'mision' })]);
+        expect(unlocksAt(data, 'Fulano', 4)).toEqual([]);
         expect(unlocksBetween(data, 'Gerd el Mellado', 1, 5).map(u => u.id)).toEqual(['rango-gerd-2', 'rango-gerd-3', 'rango-gerd-4', 'rango-gerd-5', 'vinculo-baton_pass']);
         expect(unlockedFor(data, 'Gerd el Mellado', 1)).toEqual([]);
     });

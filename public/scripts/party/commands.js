@@ -63,6 +63,7 @@ import { savePartyState } from './roster.js';
 import { changeAttitude, setMemberStance } from './companions.js';
 import { acceptOffer, lookAt, offerItem, pryNpc, runSkillCheck, startTalk } from './talk.js';
 import { campNight, runForage, travelWithTime } from './travel.js';
+import { openSurvivalHubPanel } from './survival.js';
 import { handlePrisoner, hearRumor } from './town.js';
 import { toggleGameMode } from './shell.js';
 import {
@@ -1318,4 +1319,22 @@ export function registerPartyCommands() {
 
     // J14: `/quedar` y `/charlar`, con tu gente.
     registerSocialCommands();
+
+    // Supervivencia, cocina, crafteo y campamento estilo Ark / Palworld.
+    SlashCommandParser.addCommandObject(SlashCommand.fromProps({
+        name: 'supervivencia',
+        helpString: '<div>Abre el panel de Supervivencia, Cocina, Crafteo y Campamento. Uso: <code>/supervivencia [estado|recolectar|cocina|crafteo|campamento]</code></div>',
+        unnamedArgumentList: [
+            SlashCommandArgument.fromProps({
+                description: 'Pestaña inicial opcional',
+                typeList: [ARGUMENT_TYPE.STRING],
+                isRequired: false,
+            }),
+        ],
+        callback: async (_args, value) => {
+            const tab = String(value ?? '').trim().toLowerCase() || 'estado';
+            await openSurvivalHubPanel(tab);
+            return '';
+        },
+    }));
 }

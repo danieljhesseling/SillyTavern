@@ -1,0 +1,3237 @@
+{
+  "regionOrder": [
+    "el-valle-oriental",
+    "rio-ivlis",
+    "el-valle-central",
+    "las-colinas-occidentales",
+    "lago-baratok",
+    "rio-luna",
+    "borde-de-la-niebla"
+  ],
+  "world": {
+    "synopsis": "propio: Bajo nubes de tormenta, el conde vampiro Strahd von Zarovich gobierna el valle de Barovia, una prisión envuelta en una niebla mortal. La niebla te ha traído hasta aquí y ya no te deja salir: estás {atrapado|atrapada} en su dominio. Para salir, tendrás que enfrentarte a su oscuro señor, descubrir sus antiguos secretos y entrar en el Castillo Ravenloft.",
+    "season": "otono",
+    "draws": [
+      {
+        "id": "simbolo-ravenkind",
+        "name": "El Símbolo Sagrado de Ravenkind",
+        "deck": "tarokka",
+        "options": [
+          { "id": "argynvost", "card": "El Paladín", "label": "Bajo la vigilia de los caballeros caídos", "place": "Argynvostholt", "item": "Símbolo Sagrado de Ravenkind", "note": "Reposa entre los huesos de Argynvostholt, donde los muertos aún guardan rencor." },
+          { "id": "krezk", "card": "El Sacerdote", "label": "Junto al manantial bendito", "place": "Aldea de Krezk", "item": "Símbolo Sagrado de Ravenkind", "note": "Se esconde en las alturas de Krezk, cerca del estanque sagrado." },
+          { "id": "berez", "card": "La Bruja", "label": "En el barro del pantano", "place": "Ruinas de Berez", "item": "Símbolo Sagrado de Ravenkind", "note": "Permanece oculto entre las ruinas anegadas de Berez." }
+        ]
+      },
+      {
+        "id": "espada-del-sol",
+        "name": "La Espada del Sol",
+        "deck": "tarokka",
+        "options": [
+          { "id": "yester", "card": "El Druida", "label": "Bajo la tierra oscura", "place": "Colina Yester", "item": "Espada del Sol", "note": "Aguarda enterrada en la Colina Yester, bajo las raíces que miran al castillo." },
+          { "id": "torre", "card": "El Artífice", "label": "Entre sellos de protección", "place": "Torre de Van Richten", "item": "Espada del Sol", "note": "El cazador la escondió en la Torre de Van Richten." },
+          { "id": "ravenloft", "card": "El Tirano", "label": "En la propia boca del lobo", "place": "Castillo Ravenloft", "item": "Espada del Sol", "note": "Duerme en una cripta olvidada del propio Castillo Ravenloft." }
+        ]
+      },
+      {
+        "id": "aliado-destino",
+        "name": "El Aliado del Destino",
+        "deck": "tarokka",
+        "options": [
+          { "id": "urwin", "card": "El Cuervo", "label": "Quien escucha entre vigas", "place": "Ciudad de Vallaki", "npc": "Urwin Martikov", "note": "Busca al hombre cuervo Urwin Martikov en Vallaki." },
+          { "id": "donavich", "card": "El Inocente", "label": "El padre quebrado", "place": "Aldea de Barovia", "npc": "Donavich", "note": "La fe desesperada de Donavich puede arder contra la sombra." },
+          { "id": "stanimir", "card": "El Errante", "label": "El cuentacuentos del fuego", "place": "Campamento del Estanque Tser", "npc": "Stanimir", "note": "Stanimir conoce viejos caminos y aún respeta un trato justo." }
+        ]
+      }
+    ],
+    "hunter": {
+      "name": "Strahd von Zarovich",
+      "title": "Señor de Barovia",
+      "enemyName": "Strahd von Zarovich",
+      "cadenceDays": 3,
+      "startDay": 2,
+      "maxPressure": 6,
+      "regions": ["El Valle Central", "Las Colinas Occidentales", "Río Ivlis", "Río Luna", "Lago Baratok"],
+      "omens": [
+        "Un carruaje negro sin conductor se detiene a lo lejos entre la niebla y desaparece antes de que parpadeéis.",
+        "Tres lobos de ojos rojos os observan desde la loma sin atacar; luego se retiran como si hubieran tomado nota.",
+        "Una nota lacrada con el blasón del castillo aparece sobre vuestras mochilas: «Bienvenidos a mi valle».",
+        "El viento trae un eco de órgano lejano y el nombre de uno de vosotros susurrado desde la espesura."
+      ]
+    },
+    "factions": [
+      {
+        "id": "los-vistani",
+        "name": "Los Vistani",
+        "goals": "Viajar libres en sus carromatos, beber, cantar y contarle al conde todo lo que ven. Son los únicos que pueden cruzar la niebla.",
+        "onSuccess": "Los vistani encuentran la torre donde se escondía el cazador de vampiros y se lo cuentan al conde. Desde su campamento sale un sendero nuevo hasta el lago.",
+        "reputation": 0,
+        "seat": "Campamento del Estanque Tser",
+        "holds": [
+          "Campamento del Estanque Tser"
+        ],
+        "enemies": [
+          "la-orden-del-dragon-de-plata"
+        ],
+        "goal": {
+          "kind": "encontrar",
+          "target": "Torre de Van Richten",
+          "pace": 8
+        },
+        "magia": "comercia"
+      },
+      {
+        "id": "la-orden-del-dragon-de-plata",
+        "name": "La Orden del Dragón de Plata",
+        "goals": "Los caballeros que murieron defendiendo el valle volvieron de la tumba. Ya no quieren salvar a nadie: quieren que el conde sufra para siempre, y matan a todo el que le sirve.",
+        "onSuccess": "Los caballeros muertos bajan de noche al campamento del estanque y no dejan un carromato en pie: para ellos, quien sirve al conde merece morir.",
+        "reputation": 0,
+        "seat": "Argynvostholt",
+        "holds": [
+          "Argynvostholt"
+        ],
+        "enemies": [
+          "la-corte-de-strahd",
+          "los-vistani"
+        ],
+        "goal": {
+          "kind": "destruir",
+          "target": "Campamento del Estanque Tser",
+          "pace": 10
+        },
+        "magia": "tolera"
+      },
+      {
+        "id": "la-corte-de-strahd",
+        "name": "La corte de Strahd",
+        "goals": "El conde, su chambelán Rahadin, sus brujas y sus engendros. Quieren a Ireena como novia del conde, y a los forasteros, para jugar con ellos.",
+        "onSuccess": "La señora Wachter echa al barón y manda en Vallaki en nombre del conde. De noche, las calles son de los engendros.",
+        "reputation": -2,
+        "seat": "Castillo Ravenloft",
+        "holds": [
+          "Castillo Ravenloft",
+          "Aldea de Barovia"
+        ],
+        "enemies": [
+          "la-orden-del-dragon-de-plata",
+          "los-guardianes-de-la-pluma"
+        ],
+        "goal": {
+          "kind": "controlar",
+          "target": "Ciudad de Vallaki",
+          "pace": 9
+        },
+        "magia": "tolera"
+      },
+      {
+        "id": "los-guardianes-de-la-pluma",
+        "name": "Los Guardianes de la Pluma",
+        "goals": "Una sociedad secreta de hombres cuervo. No pueden con el conde solos, así que vigilan a sus siervos y ayudan a quien se le enfrenta.",
+        "onSuccess": "Los hombres cuervo echan a la bruja de Berez y recuperan una de las gemas: la bodega vuelve a dar vino bueno.",
+        "reputation": 0,
+        "seat": "Bodega El Mago de los Vinos",
+        "holds": [
+          "Bodega El Mago de los Vinos"
+        ],
+        "enemies": [
+          "la-corte-de-strahd",
+          "los-hijos-de-la-madre-noche"
+        ],
+        "goal": {
+          "kind": "recuperar",
+          "target": "Ruinas de Berez",
+          "pace": 10
+        },
+        "magia": "tolera"
+      },
+      {
+        "id": "los-hijos-de-la-madre-noche",
+        "name": "Los Hijos de la Madre Noche",
+        "goals": "La manada de hombres lobo de Kiril. Sirven al conde por miedo, roban niños y los convierten en lobos para que la manada no se acabe.",
+        "onSuccess": "Una noche de luna llena la manada salta el muro de Krezk. Por la mañana faltan niños en tres casas.",
+        "reputation": -1,
+        "seat": "Guarida de los Hombres Lobo",
+        "holds": [
+          "Guarida de los Hombres Lobo"
+        ],
+        "enemies": [
+          "los-guardianes-de-la-pluma",
+          "la-orden-del-dragon-de-plata"
+        ],
+        "goal": {
+          "kind": "destruir",
+          "target": "Aldea de Krezk",
+          "pace": 8
+        },
+        "magia": "tolera"
+      }
+    ],
+    "regions": [
+      {
+        "id": "el-valle-oriental",
+        "name": "El Valle Oriental",
+        "biome": "bosque",
+        "danger": 2,
+        "levels": [
+          1,
+          3
+        ],
+        "description": "Pinos húmedos, niebla espesa y el camino viejo entre la aldea y la sombra del castillo.",
+        "encounters": [
+          {
+            "id": "vo_lobos_dia",
+            "weight": 3,
+            "franjas": [
+              "manana",
+              "tarde"
+            ],
+            "enemies": [
+              "Lobo gris",
+              "Lobo gris"
+            ],
+            "label": "Dos lobos grises entre la niebla"
+          },
+          {
+            "id": "vo_plagas_dia",
+            "weight": 2,
+            "franjas": [
+              "manana",
+              "tarde"
+            ],
+            "enemies": [
+              "Plaga de agujas",
+              "Plaga de agujas"
+            ],
+            "label": "Ramas que se mueven solas"
+          },
+          {
+            "id": "vo_suceso_dia",
+            "weight": 2,
+            "franjas": [
+              "manana",
+              "tarde"
+            ],
+            "suceso": "viaje-barovia",
+            "label": "Un viajero asustado avisa de los lobos del conde"
+          },
+          {
+            "id": "vo_lobo_noche",
+            "weight": 3,
+            "franjas": [
+              "noche"
+            ],
+            "enemies": [
+              "Lobo Terrible"
+            ],
+            "label": "Un lobo terrible aúlla desde el borde del camino"
+          },
+          {
+            "id": "vo_zombis_noche",
+            "weight": 2,
+            "franjas": [
+              "noche"
+            ],
+            "enemies": [
+              "Zombi de Strahd",
+              "Zombi de Strahd"
+            ],
+            "label": "Zombis del conde bloquean la senda"
+          },
+          {
+            "id": "vo_engendro_noche",
+            "weight": 1,
+            "franjas": [
+              "noche"
+            ],
+            "enemies": [
+              "Engendro hambriento"
+            ],
+            "label": "Un engendro hambriento os acecha desde los árboles"
+          }
+        ]
+      },
+      {
+        "id": "rio-ivlis",
+        "name": "Río Ivlis",
+        "biome": "exterior",
+        "danger": 1,
+        "levels": [
+          2,
+          4
+        ],
+        "description": "La ribera fría del Ivlis, el cruce de caminos y los fuegos del campamento vistani.",
+        "encounters": [
+          {
+            "id": "ri_lobos_dia",
+            "weight": 2,
+            "franjas": [
+              "manana",
+              "tarde"
+            ],
+            "enemies": [
+              "Lobo gris"
+            ],
+            "label": "Un lobo gris sigue el rastro del río"
+          },
+          {
+            "id": "ri_murcielagos_dia",
+            "weight": 2,
+            "franjas": [
+              "manana",
+              "tarde"
+            ],
+            "enemies": [
+              "Enjambre de murciélagos"
+            ],
+            "label": "Una nube de murciélagos sale de bajo el puente"
+          },
+          {
+            "id": "ri_suceso_dia",
+            "weight": 3,
+            "franjas": [
+              "manana",
+              "tarde"
+            ],
+            "suceso": "encrucijada-ivlis",
+            "label": "Una horca vacía cruje con el viento junto al río"
+          },
+          {
+            "id": "ri_lobo_noche",
+            "weight": 3,
+            "franjas": [
+              "noche"
+            ],
+            "enemies": [
+              "Lobo Terrible"
+            ],
+            "label": "Un lobo terrible ronda la orilla"
+          },
+          {
+            "id": "ri_zombis_noche",
+            "weight": 2,
+            "franjas": [
+              "noche"
+            ],
+            "enemies": [
+              "Zombi de Strahd",
+              "Zombi de Strahd"
+            ],
+            "label": "Cuerpos hinchados salen del agua negra"
+          }
+        ]
+      },
+      {
+        "id": "el-valle-central",
+        "name": "El Valle Central",
+        "biome": "bosque",
+        "danger": 2,
+        "levels": [
+          3,
+          5
+        ],
+        "description": "Los alrededores de Vallaki, el molino viejo y las ruinas sombrías de Argynvostholt.",
+        "encounters": [
+          {
+            "id": "vc_plagas_dia",
+            "weight": 2,
+            "franjas": [
+              "manana",
+              "tarde"
+            ],
+            "enemies": [
+              "Plaga de agujas",
+              "Plaga de agujas"
+            ],
+            "label": "Plagas de agujas brotan de la maleza"
+          },
+          {
+            "id": "vc_espantapajaros_dia",
+            "weight": 2,
+            "franjas": [
+              "manana",
+              "tarde"
+            ],
+            "enemies": [
+              "Espantapájaros"
+            ],
+            "label": "Un espantapájaros baja de su estaca"
+          },
+          {
+            "id": "vc_suceso_dia",
+            "weight": 3,
+            "franjas": [
+              "manana",
+              "tarde"
+            ],
+            "suceso": "carreta-vallaki",
+            "label": "Una carreta volcada esparce cestas de pan por el camino"
+          },
+          {
+            "id": "vc_vampiro_noche",
+            "weight": 2,
+            "franjas": [
+              "noche"
+            ],
+            "enemies": [
+              "Engendro Vampírico"
+            ],
+            "label": "Un engendro vampírico cae desde una rama alta"
+          },
+          {
+            "id": "vc_bruja_noche",
+            "weight": 2,
+            "franjas": [
+              "noche"
+            ],
+            "enemies": [
+              "Bruja Baroviana"
+            ],
+            "label": "Una bruja baroviana murmura tras la niebla"
+          },
+          {
+            "id": "vc_lobo_noche",
+            "weight": 2,
+            "franjas": [
+              "noche"
+            ],
+            "enemies": [
+              "Lobo Terrible",
+              "Lobo gris"
+            ],
+            "label": "Una jauría cruza el valle central"
+          }
+        ]
+      },
+      {
+        "id": "las-colinas-occidentales",
+        "name": "Las Colinas Occidentales",
+        "biome": "exterior",
+        "danger": 2,
+        "levels": [
+          4,
+          6
+        ],
+        "description": "Viñedos en cuesta, senderos pedregosos y las murallas altas de Krezk.",
+        "encounters": [
+          {
+            "id": "co_plagas_dia",
+            "weight": 2,
+            "franjas": [
+              "manana",
+              "tarde"
+            ],
+            "enemies": [
+              "Plaga de agujas",
+              "Plaga de agujas"
+            ],
+            "label": "Arbustos espinosos se abalanzan entre las cepas"
+          },
+          {
+            "id": "co_druida_dia",
+            "weight": 2,
+            "franjas": [
+              "manana",
+              "tarde"
+            ],
+            "enemies": [
+              "Druida de Yester"
+            ],
+            "label": "Un druida de Yester os cierra el sendero"
+          },
+          {
+            "id": "co_suceso_dia",
+            "weight": 3,
+            "franjas": [
+              "manana",
+              "tarde"
+            ],
+            "suceso": "barril-vino",
+            "label": "Un carro del viñedo espera ayuda junto a la cuesta"
+          },
+          {
+            "id": "co_licantropo_noche",
+            "weight": 2,
+            "franjas": [
+              "noche"
+            ],
+            "enemies": [
+              "Hombre Lobo"
+            ],
+            "label": "Un hombre lobo salta desde los peñascos"
+          },
+          {
+            "id": "co_lobos_noche",
+            "weight": 2,
+            "franjas": [
+              "noche"
+            ],
+            "enemies": [
+              "Lobo Terrible",
+              "Lobo gris"
+            ],
+            "label": "Lobos famélicos bajan de las colinas"
+          }
+        ]
+      },
+      {
+        "id": "lago-baratok",
+        "name": "Lago Baratok",
+        "biome": "bosque",
+        "danger": 3,
+        "levels": [
+          5,
+          7
+        ],
+        "description": "Orillas heladas, pinares cerrados y el territorio de caza de la manada.",
+        "encounters": [
+          {
+            "id": "lb_lobo_dia",
+            "weight": 2,
+            "franjas": [
+              "manana",
+              "tarde"
+            ],
+            "enemies": [
+              "Lobo Terrible"
+            ],
+            "label": "Un lobo terrible os corta el paso hacia el lago"
+          },
+          {
+            "id": "lb_licantropo_dia",
+            "weight": 2,
+            "franjas": [
+              "manana",
+              "tarde"
+            ],
+            "enemies": [
+              "Hombre Lobo"
+            ],
+            "label": "Un hombre lobo de la manada vigila la orilla"
+          },
+          {
+            "id": "lb_suceso_dia",
+            "weight": 2,
+            "franjas": [
+              "manana",
+              "tarde"
+            ],
+            "suceso": "huellas-baratok",
+            "label": "Huellas enormes rodean una hoguera aún tibia"
+          },
+          {
+            "id": "lb_licantropo_noche",
+            "weight": 3,
+            "franjas": [
+              "noche"
+            ],
+            "enemies": [
+              "Hombre Lobo"
+            ],
+            "label": "Un aullido precede al salto del hombre lobo"
+          },
+          {
+            "id": "lb_vampiro_noche",
+            "weight": 2,
+            "franjas": [
+              "noche"
+            ],
+            "enemies": [
+              "Engendro Vampírico"
+            ],
+            "label": "Un engendro vampírico ronda la torre del lago"
+          },
+          {
+            "id": "lb_gargola_noche",
+            "weight": 1,
+            "franjas": [
+              "noche"
+            ],
+            "enemies": [
+              "Gárgola"
+            ],
+            "label": "Una gárgola desciende entre la lluvia fría"
+          }
+        ]
+      },
+      {
+        "id": "rio-luna",
+        "name": "Río Luna",
+        "biome": "pantano",
+        "danger": 3,
+        "levels": [
+          5,
+          7
+        ],
+        "description": "Marismas anegadas, casas hundidas y la niebla fétida de Berez.",
+        "encounters": [
+          {
+            "id": "rl_insectos_dia",
+            "weight": 3,
+            "franjas": [
+              "manana",
+              "tarde"
+            ],
+            "enemies": [
+              "Enjambre de insectos"
+            ],
+            "label": "Un enjambre negro emerge del lodo"
+          },
+          {
+            "id": "rl_espantapajaros_dia",
+            "weight": 2,
+            "franjas": [
+              "manana",
+              "tarde"
+            ],
+            "enemies": [
+              "Espantapájaros",
+              "Espantapájaros"
+            ],
+            "label": "Dos espantapájaros custodian los juncos"
+          },
+          {
+            "id": "rl_suceso_dia",
+            "weight": 2,
+            "franjas": [
+              "manana",
+              "tarde"
+            ],
+            "suceso": "campana-berez",
+            "label": "Se oye una campana lejana desde el agua estancada"
+          },
+          {
+            "id": "rl_bruja_noche",
+            "weight": 2,
+            "franjas": [
+              "noche"
+            ],
+            "enemies": [
+              "Bruja Baroviana"
+            ],
+            "label": "Una bruja baroviana os tienta con una luz falsa"
+          },
+          {
+            "id": "rl_saga_noche",
+            "weight": 1,
+            "franjas": [
+              "noche"
+            ],
+            "enemies": [
+              "Saga Nocturna"
+            ],
+            "label": "Una saga nocturna se materializa sobre el fango"
+          },
+          {
+            "id": "rl_revenant_noche",
+            "weight": 1,
+            "franjas": [
+              "noche"
+            ],
+            "enemies": [
+              "Revenant"
+            ],
+            "label": "Un revenant avanza sin hacer ruido entre el agua"
+          }
+        ]
+      },
+      {
+        "id": "borde-de-la-niebla",
+        "name": "Borde de la niebla",
+        "biome": "bosque",
+        "danger": 3,
+        "levels": [
+          5,
+          7
+        ],
+        "description": "La ladera yerma de la Colina Yester donde la niebla cierra el mundo.",
+        "encounters": [
+          {
+            "id": "bn_druida_dia",
+            "weight": 3,
+            "franjas": [
+              "manana",
+              "tarde"
+            ],
+            "enemies": [
+              "Druida de Yester"
+            ],
+            "label": "Un druida de Yester protege el círculo de piedras"
+          },
+          {
+            "id": "bn_plagas_dia",
+            "weight": 2,
+            "franjas": [
+              "manana",
+              "tarde"
+            ],
+            "enemies": [
+              "Plaga de agujas",
+              "Plaga de agujas"
+            ],
+            "label": "Las raíces del borde cobran vida"
+          },
+          {
+            "id": "bn_suceso_dia",
+            "weight": 2,
+            "franjas": [
+              "manana",
+              "tarde"
+            ],
+            "suceso": "niebla-espejo",
+            "label": "Una figura borrosa os observa desde la muralla de niebla"
+          },
+          {
+            "id": "bn_druida_noche",
+            "weight": 2,
+            "franjas": [
+              "noche"
+            ],
+            "enemies": [
+              "Druida de Yester",
+              "Plaga de agujas"
+            ],
+            "label": "El culto de Yester avanza bajo la oscuridad"
+          },
+          {
+            "id": "bn_espantapajaros_noche",
+            "weight": 2,
+            "franjas": [
+              "noche"
+            ],
+            "enemies": [
+              "Espantapájaros"
+            ],
+            "label": "Un espantapájaros vigila la loma"
+          },
+          {
+            "id": "bn_murcielagos_noche",
+            "weight": 2,
+            "franjas": [
+              "noche"
+            ],
+            "enemies": [
+              "Enjambre de murciélagos"
+            ],
+            "label": "Murciélagos salen en tromba del muro gris"
+          }
+        ]
+      }
+    ]
+  },
+  "contracts": [
+    {
+      "id": "e-el-ataud-del-burgomaestre",
+      "title": "El ataúd del burgomaestre",
+      "verb": "entregar",
+      "chain": {
+        "id": "c-el-funeral",
+        "part": 1,
+        "of": 2
+      },
+      "patron": "Ireena Kolyana",
+      "faction": null,
+      "where": "Aldea de Barovia",
+      "act": 1,
+      "noFight": true,
+      "reward": 10,
+      "rewardText": "10 de oro que Ismark tenía guardados, y la confianza de Ireena",
+      "twist": "Nadie del pueblo quiere ayudar a llevar el ataúd a la iglesia: tienen miedo de que el conde se fije en ellos. Desde la ventana de la taberna, alguien apunta quién lo carga.",
+      "boardId": ""
+    },
+    {
+      "id": "e-la-vela-del-entierro",
+      "title": "La vela del entierro",
+      "verb": "aguantar",
+      "chain": {
+        "id": "c-el-funeral",
+        "part": 2,
+        "of": 2
+      },
+      "patron": "Donavich",
+      "faction": null,
+      "where": "Aldea de Barovia",
+      "act": 1,
+      "noFight": true,
+      "reward": 5,
+      "rewardText": "5 de oro y la bendición del padre Donavich",
+      "twist": "A medianoche, del cementerio sale una fila de fantasmas con espadas que sube hacia el castillo. No atacan: son aventureros que murieron antes que {vosotros|vosotras}, y cada noche lo vuelven a intentar.",
+      "boardId": ""
+    },
+    {
+      "id": "e-la-hija-de-maria",
+      "title": "La hija de María la Loca",
+      "verb": "investigar",
+      "chain": null,
+      "patron": "María la Loca",
+      "faction": null,
+      "where": "Aldea de Barovia",
+      "act": 1,
+      "noFight": true,
+      "reward": 0,
+      "rewardText": "Nada: María no tiene nada que dar, solo las gracias",
+      "twist": "Gertruda no se perdió en el bosque: subió sola al castillo, deslumbrada. Está viva en un dormitorio de Ravenloft y cree que vive en un cuento.",
+      "boardId": ""
+    },
+    {
+      "id": "e-los-huesos-que-faltan",
+      "title": "Los huesos que faltan",
+      "verb": "investigar",
+      "chain": {
+        "id": "c-san-andral",
+        "part": 1,
+        "of": 2
+      },
+      "patron": "Padre Lucian Petrovich",
+      "faction": null,
+      "where": "Ciudad de Vallaki",
+      "act": 2,
+      "noFight": true,
+      "reward": 15,
+      "rewardText": "15 de oro del cepillo de la iglesia",
+      "twist": "Los huesos del santo los robó Milivoj, el sepulturero, para vendérselos al ataudero a cambio de comida para sus hermanos. El ataudero no los quería para él.",
+      "boardId": ""
+    },
+    {
+      "id": "e-los-papeles-de-la-senora",
+      "title": "Los papeles de la señora Wachter",
+      "verb": "robar",
+      "chain": null,
+      "patron": "Barón Vargas Vallakovich",
+      "faction": {
+        "id": "la-corte-de-strahd",
+        "against": true
+      },
+      "where": "Ciudad de Vallaki",
+      "act": 2,
+      "noFight": true,
+      "reward": 25,
+      "rewardText": "25 de oro y permiso del barón para ir armados por el pueblo",
+      "twist": "Entre los papeles hay cartas de un tal Vasili von Holtz dando las gracias a los Wachter por siglos de lealtad. La letra es la del conde.",
+      "boardId": ""
+    },
+    {
+      "id": "e-el-zapatero-del-armario",
+      "title": "El zapatero del armario",
+      "verb": "negociar",
+      "chain": null,
+      "patron": "Padre Lucian Petrovich",
+      "faction": null,
+      "where": "Ciudad de Vallaki",
+      "act": 2,
+      "noFight": true,
+      "reward": 10,
+      "rewardText": "10 de oro que junta la madre de Udo, y unas botas nuevas",
+      "twist": "El barón tiene encadenado en un armario de su casa a Udo, el zapatero, por llevar un cartel contra él. Si le soltáis sin permiso, el barón querrá saber quién fue.",
+      "boardId": ""
+    },
+    {
+      "id": "e-la-nina-del-lago",
+      "title": "La niña del lago",
+      "verb": "recuperar",
+      "chain": null,
+      "patron": "Luvash",
+      "faction": {
+        "id": "los-vistani",
+        "against": false
+      },
+      "where": "Ciudad de Vallaki",
+      "act": 2,
+      "noFight": true,
+      "reward": 20,
+      "rewardText": "Luvash os deja elegir una cosa de su carro del tesoro",
+      "twist": "Arabelle no se perdió: Bluto, el borracho del pueblo, la tiene metida en un saco en su barca. Cree que si la echa al lago, el lago le dará peces.",
+      "boardId": ""
+    },
+    {
+      "id": "e-el-vino-que-no-llega",
+      "title": "El vino que no llega",
+      "verb": "investigar",
+      "chain": {
+        "id": "c-las-gemas-de-la-vid",
+        "part": 1,
+        "of": 3
+      },
+      "patron": "Urwin Martikov",
+      "faction": {
+        "id": "los-guardianes-de-la-pluma",
+        "against": false
+      },
+      "where": "Bodega El Mago de los Vinos",
+      "act": 3,
+      "noFight": true,
+      "reward": 20,
+      "rewardText": "Cama y comida gratis en El Agua Azul mientras estéis en Vallaki",
+      "twist": "El viejo Davian, el dueño de la bodega, es el padre de Urwin, y no se hablan desde hace años. Los dos son hombres cuervo.",
+      "boardId": ""
+    },
+    {
+      "id": "e-un-vestido-de-novia",
+      "title": "Un vestido de novia",
+      "verb": "entregar",
+      "chain": null,
+      "patron": "El Abad",
+      "faction": null,
+      "where": "Aldea de Krezk",
+      "act": 3,
+      "noFight": true,
+      "reward": 30,
+      "rewardText": "El Abad cura del todo, una vez, a quien se lo pidáis",
+      "twist": "El vestido es para una novia cosida con trozos de muertas del cementerio de Krezk. El Abad quiere regalársela al conde para que deje de sufrir.",
+      "boardId": ""
+    }
+  ],
+  "rumors": [
+    {
+      "id": "r-el-nido-de-la-pluma",
+      "by": "Urwin Martikov",
+      "where": "",
+      "text": "propio: Si algún día necesitáis ayuda contra el conde, id al campanario viejo del bosque, a un día de aquí. Decid que os manda Urwin. Y no lo contéis en voz alta.",
+      "truth": "si",
+      "leadsTo": "El Nido de la Pluma"
+    }
+  ],
+  "confidants": [
+    {
+      "name": "Ismark Kolyanovich",
+      "className": "guerrero",
+      "motive": "bond",
+      "scenes": [
+        {
+          "rank": 2,
+          "title": "El Menor",
+          "scene": "En la taberna, Ismark paga el vino y te cuenta que en el pueblo le llaman «el Menor» desde niño, porque su padre lo hacía todo mejor. Te pregunta si alguna vez has cargado con un nombre que no elegiste."
+        },
+        {
+          "rank": 4,
+          "title": "El ataúd de madera",
+          "scene": "Bajáis juntos el ataúd de su padre por la cuesta y nadie del pueblo sale a ayudar. A mitad de camino, Ismark se para y te pide la verdad: ¿de verdad crees que su hermana estará más segura lejos de casa?"
+        },
+        {
+          "rank": 6,
+          "title": "La espada del padre",
+          "scene": "Ismark entrena de madrugada con la espada de Kolyan y falla más de lo que acierta. Te pide que le enseñes a pelear contra algo que no sangra. ¿Le enseñas, o le dices que se quede con Ireena?"
+        },
+        {
+          "rank": 8,
+          "title": "Burgomaestre",
+          "scene": "Llega un recado de la aldea: sin Kolyan, alguien tiene que mandar, y quieren que sea él. Ismark no quiere el cargo; quiere seguir contigo hasta el castillo. ¿Le empujas a volver o le dejas venir?"
+        },
+        {
+          "rank": 10,
+          "title": "Ya no es el Menor",
+          "scene": "Ante las puertas de Ravenloft, Ismark se ata la capa de su padre. «Si caigo, que en mi tumba no pongan el Menor.» Te pide que cuides de Ireena si él no vuelve."
+        }
+      ],
+      "arrivals": [
+        {
+          "place": "Aldea de Barovia",
+          "line": "Aquí nadie abre la puerta después de anochecer. Ni siquiera a mí."
+        },
+        {
+          "place": "Ciudad de Vallaki",
+          "line": "Dicen que Vallaki tiene murallas. Las murallas no paran lo que llega volando."
+        },
+        {
+          "place": "Castillo Ravenloft",
+          "line": "Mi padre murió mirando estas torres por la ventana."
+        }
+      ],
+      "aspecto": "propio: Hombre de unos veinticinco, con el pelo castaño oscuro alborotado y cara seria. Bufanda gruesa verde oscuro, jubón de cuero marrón con hombreras de acero y el puño de una espada a la espalda."
+    },
+    {
+      "name": "Ireena Kolyana",
+      "className": "guerrera",
+      "motive": "bond",
+      "scenes": [
+        {
+          "rank": 2,
+          "title": "Dos mordiscos",
+          "scene": "Ireena se aparta el pelo del cuello y te enseña dos marcas que no se cierran. De las noches en que él entró en casa solo recuerda sus ojos. Te pregunta si te da miedo estar cerca de ella."
+        },
+        {
+          "rank": 4,
+          "title": "Sin recuerdos",
+          "scene": "Ireena te confiesa que no recuerda nada de antes de que Kolyan la encontrara, de niña, al borde del bosque. A veces sueña con un castillo que nunca ha pisado. ¿Le cuentas lo que se dice de la dama del retrato?"
+        },
+        {
+          "rank": 6,
+          "title": "Un nombre que no es el suyo",
+          "scene": "Un vistani os para en el camino y la llama «Tatyana». Ireena se enfada y luego no dice nada en todo el día. Por la noche te pregunta: «¿Y si soy ella y no lo sé?»"
+        },
+        {
+          "rank": 8,
+          "title": "Aprender a pelear",
+          "scene": "Ireena te pide que le enseñes a usar la espada: está harta de que la escondan. A la tercera tarde ya para un golpe. ¿La dejarás ir delante la próxima vez?"
+        },
+        {
+          "rank": 10,
+          "title": "Mi decisión",
+          "scene": "Frente al castillo, Ireena dice que no va a esconderse más: si el conde la quiere, la tendrá delante con una espada en la mano. Te pregunta si irás a su lado."
+        }
+      ],
+      "arrivals": [
+        {
+          "place": "Aldea de Krezk",
+          "line": "Dicen que aquí hay un estanque bendito. No sé por qué, pero quiero verlo."
+        },
+        {
+          "place": "Castillo Ravenloft",
+          "line": "Conozco este sitio. No sé de qué."
+        },
+        {
+          "place": "Ciudad de Vallaki",
+          "line": "Aquí nadie me conoce. Por primera vez, eso me gusta."
+        }
+      ],
+      "aspecto": "propio: Mujer de unos veinte, de piel muy pálida, con el pelo castaño rojizo largo y suelto. Vestido granate de cuello alto bajo una capa gris; dos rasguños rojos en la mejilla."
+    },
+    {
+      "name": "Madam Eva",
+      "className": "clériga",
+      "stranger": "la adivina",
+      "motive": "bond",
+      "spells": [
+        "hab-bendicion",
+        "hab-curar",
+        "mag-hablar-muertos"
+      ],
+      "scenes": [
+        {
+          "rank": 2,
+          "title": "Las cartas no mienten",
+          "scene": "Madam Eva baraja sin mirarte. Dice tu nombre antes de que lo digas y algo que hiciste hace años. Luego te pregunta qué es lo que más miedo te da perder aquí."
+        },
+        {
+          "rank": 4,
+          "title": "El vino de la hoguera",
+          "scene": "Junto al fuego, la vieja bebe con los suyos y se ríe de tu cara seria. Te cuenta que los vistani cruzan la niebla cuando quieren y los demás no. ¿Le preguntas por qué el conde se lo permite?"
+        },
+        {
+          "rank": 6,
+          "title": "Una deuda vieja",
+          "scene": "Madam Eva te cuenta que el conde, de joven, cayó herido en una guerra y los vistani le curaron y le llevaron a casa. Desde entonces les debe algo. Te pregunta si crees que las deudas se pagan también después de muerto."
+        },
+        {
+          "rank": 8,
+          "title": "La criada del castillo",
+          "scene": "Muy tarde, Eva te dice algo que no ha contado a nadie: sirvió en el castillo el día de la boda de Sergei y vio correr a la novia. No dice más. ¿Le preguntas quién es ella de verdad?"
+        },
+        {
+          "rank": 10,
+          "title": "La última carta",
+          "scene": "Antes de que subáis al castillo, Eva saca una sola carta y no te la enseña. «Lo que haya que ver, lo verás dentro.» Te pide que no mates a los vistani que sirven al conde. ¿Se lo prometes?"
+        }
+      ],
+      "arrivals": [
+        {
+          "place": "Campamento del Estanque Tser",
+          "line": "Aquí siempre hay fuego y vino. Es lo único que el conde no nos quita."
+        },
+        {
+          "place": "Castillo Ravenloft",
+          "line": "Estas losas las fregué yo. Hace mucho."
+        }
+      ],
+      "aspecto": "propio: Anciana de unos ochenta, flaca, con el pelo blanco largo en trenzas bajo un pañuelo morado bordado en oro. Túnica morada, collares y aros de oro; una baraja de cartas en las manos."
+    },
+    {
+      "name": "Rudolph van Richten",
+      "className": "clérigo",
+      "motive": "bond",
+      "spells": [
+        "hab-curar",
+        "hab-luz-severa",
+        "hab-bendicion"
+      ],
+      "scenes": [
+        {
+          "rank": 2,
+          "title": "El bardo que no canta",
+          "scene": "El bardo del sombrero de colores que se hace llamar Rictavio cuenta historias imposibles en la posada. A solas, se quita el sombrero y es un anciano cansado: Rudolph van Richten, cazador de vampiros. ¿Le guardarás el secreto?"
+        },
+        {
+          "rank": 4,
+          "title": "El carro cerrado",
+          "scene": "Van Richten te lleva al corral donde guarda su carro de feria. Algo grande se mueve dentro. Te pide que no preguntes todavía y que no dejes que se acerque ningún vistani."
+        },
+        {
+          "rank": 6,
+          "title": "Erasmus",
+          "scene": "Una noche te cuenta por qué caza: unos vistani vendieron a su hijo a un vampiro, y él tuvo que clavarle la estaca cuando el chico se lo pidió. Te pregunta si un padre puede perdonarse eso."
+        },
+        {
+          "rank": 8,
+          "title": "La maldición",
+          "scene": "Van Richten está seguro de que una vieja vistani le maldijo: todo el que se le acerca acaba muerto. Por eso trabaja solo, y te pide que te alejes de él. ¿Te quedas?"
+        },
+        {
+          "rank": 10,
+          "title": "El último cazador",
+          "scene": "Antes del castillo te da la mejor estaca de su maletín. «Si caigo yo, que esto no quede a medias.» Te pregunta si estás {dispuesto|dispuesta} a terminarlo aunque cueste."
+        }
+      ],
+      "arrivals": [
+        {
+          "place": "Ciudad de Vallaki",
+          "line": "Aquí me llaman Rictavio. No lo olvides."
+        },
+        {
+          "place": "Torre de Van Richten",
+          "line": "Mi torre. Bueno, la de un mago muerto. Tiene buenas cerraduras."
+        },
+        {
+          "place": "Castillo Ravenloft",
+          "line": "Treinta años esperando esta puerta."
+        }
+      ],
+      "aspecto": "propio: Hombre de unos sesenta y cinco, delgado, con el pelo blanco peinado hacia atrás y barba blanca puntiaguda. Abrigo negro de cuello alto y un colgante de plata; una lanza larga en la mano."
+    },
+    {
+      "name": "Ezmerelda d'Avenir",
+      "className": "maga",
+      "motive": "bond",
+      "spells": [
+        "hab-rayo-fuego",
+        "hab-escudo-arcano",
+        "mag-relampago"
+      ],
+      "scenes": [
+        {
+          "rank": 2,
+          "title": "La pierna de madera",
+          "scene": "Ezmerelda se sienta a ajustar la correa de su pierna: la de verdad se la arrancó un hombre lobo hace años. Te pide que no lo cuentes. ¿Qué le cuentas tú a cambio?"
+        },
+        {
+          "rank": 4,
+          "title": "El maestro",
+          "scene": "Te pregunta si has visto a un anciano cazador de vampiros: lo busca desde hace meses. Fue su maestro, aunque nunca se fió del todo de ella por ser vistana. ¿Le dices lo que sabes?"
+        },
+        {
+          "rank": 6,
+          "title": "Lo que vio de niña",
+          "scene": "Ezmerelda te confiesa que su familia secuestró al hijo de van Richten, y que ella lo vio todo. Por eso caza: para pagar esa deuda. Te pregunta si las culpas de la familia se heredan."
+        },
+        {
+          "rank": 8,
+          "title": "El carro",
+          "scene": "Te enseña su carro: estacas, ajos, agua bendita y cien frascos de fuego colgados. «Si alguien abre la puerta sin mi permiso, vuela.» Te ofrece viajar en él. ¿Aceptas?"
+        },
+        {
+          "rank": 10,
+          "title": "La cazadora",
+          "scene": "En la puerta del castillo, Ezmerelda revisa su equipo dos veces. Ya entró una vez sola y salió de milagro. Esta vez quiere entrar con alguien de confianza. ¿Eres tú?"
+        }
+      ],
+      "arrivals": [
+        {
+          "place": "Torre de Van Richten",
+          "line": "Mi carro está aquí. Que nadie toque la puerta."
+        },
+        {
+          "place": "Aldea de Krezk",
+          "line": "En la abadía hay algo que no es un abad."
+        }
+      ],
+      "aspecto": "propio: Mujer de unos veinticinco, con el pelo negro largo y rizado, una cinta morada en la frente, ojos violeta y aros de oro. Chaqueta granate de cuello alto con correas de cuero cruzadas y un collar de plata."
+    }
+  ],
+  "bestiary": [
+    {
+      "name": "Kiril Stoyanovich",
+      "hp": 55,
+      "armorClass": 12,
+      "cr": 4,
+      "boss": true,
+      "profile": "aggressive",
+      "attackRangeFeet": 5,
+      "abilities": [
+        "hab-furia",
+        "hab-embate",
+        "romper_rodilla"
+      ],
+      "description": "El jefe de la manada de hombres lobo: enorme, con la barba llena de sangre seca. Pelea medio hombre, medio lobo.",
+      "weakness": "Se enfada si le desafían delante de la manada, y entonces ataca al que le ha desafiado sin mirar a nadie más.",
+      "aspecto": "Hombre enorme de unos cuarenta, con la melena y la barba negras llenas de sangre seca y los ojos amarillos. Pecho desnudo lleno de cicatrices y una capa de piel de lobo."
+    },
+    {
+      "name": "Baba Lysaga",
+      "hp": 55,
+      "armorClass": 13,
+      "cr": 4,
+      "boss": true,
+      "profile": "skirmisher",
+      "attackRangeFeet": 30,
+      "abilities": [
+        "rayo_de_fuego",
+        "lanzar_tierra",
+        "hab-esfumarse"
+      ],
+      "description": "propio: Una vieja flaquísima y durísima, la partera que trajo al conde al mundo. Dice que es su verdadera madre.",
+      "weakness": "Odia a los cuervos. Si oye uno, se distrae buscándolo.",
+      "aspecto": "Vieja flaquísima, de piel cetrina y arrugada, con el pelo blanco ralo y los ojos hundidos y brillantes. Vestido negro raído y un collar de huesos pequeños."
+    },
+    {
+      "name": "Espantapájaros",
+      "hp": 20,
+      "armorClass": 11,
+      "cr": 1,
+      "profile": "aggressive",
+      "attackRangeFeet": 5,
+      "abilities": [
+        "romper_rodilla"
+      ],
+      "description": "Un pelele de saco con cuchillos oxidados en vez de manos y la tripa llena de cuervos muertos.",
+      "weakness": "Es de paja: arde muy bien.",
+      "tamable": ""
+    },
+    {
+      "name": "Enjambre de insectos",
+      "hp": 12,
+      "armorClass": 12,
+      "cr": 0.5,
+      "profile": "aggressive",
+      "attackRangeFeet": 5,
+      "description": "Una nube negra de moscas del pantano que se mete en la boca y en los ojos.",
+      "weakness": "El fuego y el humo lo espantan.",
+      "tamable": ""
+    },
+    {
+      "name": "Druida de Yester",
+      "hp": 22,
+      "armorClass": 11,
+      "cr": 1,
+      "profile": "skirmisher",
+      "attackRangeFeet": 30,
+      "abilities": [
+        "rayo_de_fuego",
+        "lanzar_tierra"
+      ],
+      "description": "Un adorador del conde, descalzo y cubierto de barro gris, que se ríe como un loco.",
+      "weakness": "Si caen todas sus plantas, huye hacia la colina.",
+      "aspecto": "Hombre de unos treinta, descalzo y cubierto de barro gris de la cabeza a los pies, con el pelo enmarañado lleno de ramitas y una sonrisa de loco. Túnica de arpillera."
+    },
+    {
+      "name": "Plaga de agujas",
+      "hp": 11,
+      "armorClass": 12,
+      "cr": 0.25,
+      "profile": "skirmisher",
+      "attackRangeFeet": 30,
+      "description": "Una figura encorvada de ramas de pino, cubierta de agujas que dispara como flechas.",
+      "weakness": "Es madera seca: el fuego la tumba.",
+      "tamable": ""
+    },
+    {
+      "name": "Enjambre de murciélagos",
+      "hp": 11,
+      "armorClass": 12,
+      "cr": 0.25,
+      "profile": "aggressive",
+      "attackRangeFeet": 5,
+      "description": "Cientos de murciélagos del conde que chillan y muerden todos a la vez.",
+      "weakness": "La luz fuerte los dispersa.",
+      "tamable": ""
+    },
+    {
+      "name": "Tótem de ramas",
+      "hp": 15,
+      "armorClass": 13,
+      "cr": 0,
+      "profile": "object",
+      "attackRangeFeet": 5,
+      "abilities": [],
+      "boss": false,
+      "description": "propio: Un poste de ramas atadas con tripas y untado de sangre. Mientras siga en pie, el canto de los druidas llega al muñeco de ramas. No se mueve ni ataca: hay que romperlo."
+    },
+    {
+      "name": "Engendro hambriento",
+      "perception": 3,
+      "hp": 28,
+      "armorClass": 12,
+      "cr": 1,
+      "profile": "aggressive",
+      "attackRangeFeet": 5,
+      "abilities": [
+        "hab-embate"
+      ],
+      "description": "propio: El hijo del padre Donavich, convertido en vampiro y encerrado bajo la iglesia. Tiene hambre."
+    },
+    {
+      "name": "Strahd von Zarovich",
+      "aspecto": "propio: Hombre que aparenta unos cuarenta, de piel blanca de muerto, con el pelo negro peinado hacia atrás, un mechón en la frente y los ojos rojos. Capa negra de cuello alto forrado de granate y una joya de ámbar en el pecho; sonrisa fría.",
+      "hp": 120,
+      "armorClass": 16,
+      "cr": 6,
+      "boss": true,
+      "abilities": [
+        "hab-esfumarse",
+        "hab-burla",
+        "hab-embate"
+      ],
+      "spellcasting": {
+        "ability": "intelligence",
+        "saveDc": 14,
+        "attackBonus": 6,
+        "casterLevel": 5,
+        "slots": {
+          "3": 1
+        },
+        "spells": [
+          "mag-escarcha",
+          "mag-toque-vampirico"
+        ]
+      }
+    },
+    {
+      "name": "Engendro Vampírico",
+      "aspecto": "Hombre de edad imposible de decir, con la piel gris azulada, los ojos rojos sin párpados y la boca llena de colmillos. Restos de una armadura de aventurero hecha jirones.",
+      "hp": 40,
+      "armorClass": 14,
+      "cr": 3,
+      "abilities": [
+        "hab-embate"
+      ]
+    },
+    {
+      "name": "Lobo Terrible",
+      "hp": 26,
+      "armorClass": 13,
+      "cr": 1,
+      "abilities": [
+        "romper_rodilla"
+      ]
+    },
+    {
+      "name": "Zombi de Strahd",
+      "hp": 22,
+      "armorClass": 8,
+      "cr": 0.5
+    },
+    {
+      "name": "Bruja Baroviana",
+      "aspecto": "propio: Mujer flaca de unos sesenta, de piel gris lila, con el pelo gris lacio, ojos rojos y una sonrisa de dientes afilados. Túnica negra con capucha; manos huesudas como garras.",
+      "hp": 16,
+      "armorClass": 10,
+      "cr": 0.5,
+      "abilities": [
+        "rayo_de_fuego"
+      ],
+      "spellcasting": {
+        "ability": "intelligence",
+        "saveDc": 11,
+        "attackBonus": 3,
+        "casterLevel": 1,
+        "slots": {
+          "1": 1
+        },
+        "spells": [
+          "mag-escarcha",
+          "conj-proyectil-magico"
+        ]
+      }
+    },
+    {
+      "name": "Hombre Lobo",
+      "aspecto": "Hombre de unos cuarenta a medio transformar: hocico de lobo, pelo gris por la cara y los brazos, ojos amarillos y dientes largos. Camisa de lana rota por los hombros.",
+      "hp": 45,
+      "armorClass": 12,
+      "cr": 3,
+      "boss": true,
+      "abilities": [
+        "hab-furia",
+        "hab-embate"
+      ]
+    },
+    {
+      "name": "Saga Nocturna",
+      "aspecto": "Vieja horrible de piel morada y arrugada, con el pelo negro enredado, nariz ganchuda y uñas largas y negras. Delantal de panadera manchado de harina y de algo peor.",
+      "hp": 55,
+      "armorClass": 15,
+      "cr": 3,
+      "boss": true,
+      "abilities": [
+        "rayo_de_fuego",
+        "hab-esfumarse"
+      ]
+    },
+    {
+      "name": "Gárgola",
+      "hp": 30,
+      "armorClass": 15,
+      "cr": 2
+    },
+    {
+      "name": "Revenant",
+      "aspecto": "Caballero muerto de piel gris y ojos de luz azul fría. Armadura de placas con un dragón de plata grabado en el peto, abollada y cubierta de verdín.",
+      "hp": 70,
+      "armorClass": 13,
+      "cr": 4,
+      "boss": true,
+      "abilities": [
+        "hab-embate",
+        "hab-segundo-aliento"
+      ]
+    },
+    {
+      "name": "Lobo gris",
+      "hp": 11,
+      "armorClass": 13,
+      "cr": 0.25,
+      "profile": "aggressive",
+      "attackRangeFeet": 5,
+      "abilities": [
+        "hab-rastrear"
+      ],
+      "description": "propio: Un lobo flaco de los bosques de Barovia. Caza en manada y huye si se queda solo."
+    }
+  ],
+  "items": [
+    {
+      "name": "Símbolo Sagrado de Ravenkind",
+      "boundTo": {
+        "kind": "milestone",
+        "id": "el-caballero-sin-descanso"
+      }
+    },
+    {
+      "name": "Espada del Sol",
+      "boundTo": {
+        "kind": "milestone",
+        "id": "el-vinedo-asediado"
+      }
+    },
+    {
+      "name": "Armadura de Placas +2 de Sergei",
+      "boundTo": {
+        "kind": "milestone",
+        "id": "la-cena-esta-servida"
+      }
+    },
+    {
+      "name": "Icono de Ravenloft",
+      "type": "gear",
+      "rarity": "Very Rare",
+      "weight": 5,
+      "slot": "accessory",
+      "description": "Una estatuilla de plata de un clérigo arrodillado. La regalaron para bendecir el castillo, y a los muertos vivientes no les gusta tenerla cerca.",
+      "boundTo": {
+        "kind": "milestone",
+        "id": "las-puertas-del-diablo"
+      }
+    },
+    {
+      "name": "Muslo de Santa Markovia",
+      "type": "weapon",
+      "rarity": "Rare",
+      "weight": 1,
+      "damageDice": "1d6",
+      "damageType": "contundente",
+      "slot": "weapon",
+      "description": "El hueso del muslo de la santa que plantó cara al conde. Se usa como una maza, y parte a los no muertos.",
+      "boundTo": {
+        "kind": "milestone",
+        "id": "lobos-a-las-puertas"
+      }
+    },
+    {
+      "name": "Bastón Gulthias",
+      "type": "weapon",
+      "rarity": "Rare",
+      "weight": 4,
+      "damageDice": "1d6",
+      "damageType": "contundente",
+      "slot": "weapon",
+      "description": "Una vara negra y esponjosa, cortada de un árbol que bebe sangre. Los animales se ponen nerviosos cerca.",
+      "boundTo": {
+        "kind": "contract",
+        "id": "e-la-colina-de-los-druidas"
+      }
+    },
+    {
+      "name": "Hoja del diario de van Richten",
+      "type": "gear",
+      "rarity": "Uncommon",
+      "weight": 0,
+      "description": "Una página medio quemada. Van Richten cuenta en ella la maldición de una vieja vistani: todo el que se le acerca, muere.",
+      "boundTo": {
+        "kind": "contract",
+        "id": "e-aullidos-en-la-torre"
+      }
+    },
+    {
+      "name": "Anillo de calor",
+      "type": "gear",
+      "rarity": "Rare",
+      "weight": 0,
+      "slot": "accessory",
+      "description": "Un anillo vistani sencillo. Quien lo lleva no pasa frío ni en la nieve del paso.",
+      "boundTo": {
+        "kind": "contract",
+        "id": "e-la-nina-del-lago"
+      }
+    },
+    {
+      "name": "Carta de Kolyan Indirovich",
+      "type": "gear",
+      "rarity": "Common",
+      "weight": 0,
+      "description": "La carta del burgomaestre pidiendo ayuda para su hija. Está escrita con prisa y miedo.",
+      "boundTo": {
+        "kind": "milestone",
+        "id": "sangrienta-bienvenida"
+      }
+    },
+    {
+      "name": "Gema verde de Baba Lysaga",
+      "type": "gear",
+      "rarity": "Rare",
+      "weight": 1,
+      "description": "Una de las tres gemas de la bodega, grande como una piña. Brilla verde por dentro, como una antorcha."
+    },
+    {
+      "name": "Gema verde de la colina Yester",
+      "type": "gear",
+      "rarity": "Rare",
+      "weight": 1,
+      "description": "Otra de las gemas de la bodega. Los druidas la metieron en el pecho del muñeco de ramas para despertarlo."
+    },
+    {
+      "name": "Huesos de San Andral",
+      "type": "gear",
+      "rarity": "Rare",
+      "weight": 3,
+      "description": "Los huesos del santo, en un saco. Bajo el altar de la iglesia de Vallaki, no dejan entrar a los vampiros."
+    },
+    {
+      "name": "Símbolo de Tasha Petrovna",
+      "type": "gear",
+      "rarity": "Uncommon",
+      "weight": 0,
+      "slot": "accessory",
+      "description": "Un sol de metal de una sacerdotisa antigua. Quien lo toca oye una voz que habla de una tumba con rosas en Krezk."
+    },
+    {
+      "name": "Lanza de sangre de Kavan",
+      "type": "weapon",
+      "rarity": "Rare",
+      "weight": 3,
+      "damageDice": "1d6",
+      "damageType": "perforante",
+      "slot": "weapon",
+      "description": "La lanza manchada de un jefe de las montañas muerto hace siglos. Cuando mata, quien la empuña recupera fuerzas."
+    },
+    {
+      "name": "Espada corta plateada",
+      "type": "weapon",
+      "rarity": "Uncommon",
+      "weight": 2,
+      "damageDice": "1d6",
+      "damageType": "perforante",
+      "slot": "weapon",
+      "description": "Una hoja cubierta de plata, de las que usan los cazadores de hombres lobo."
+    },
+    {
+      "name": "Agua bendita",
+      "type": "gear",
+      "rarity": "Common",
+      "weight": 0.5,
+      "slot": "consumable",
+      "description": "Un frasco de agua bendecida. Quema a los no muertos."
+    },
+    {
+      "name": "Estaca de madera",
+      "type": "gear",
+      "rarity": "Common",
+      "weight": 0.5,
+      "description": "Afilada y endurecida al fuego. Para el corazón de un vampiro que duerme."
+    },
+    {
+      "name": "Ristra de ajos",
+      "type": "gear",
+      "rarity": "Common",
+      "weight": 0.5,
+      "description": "Huele fuerte. Los vampiros no se acercan a gusto."
+    },
+    {
+      "name": "Pastelito de los sueños",
+      "type": "gear",
+      "rarity": "Common",
+      "weight": 0,
+      "slot": "consumable",
+      "description": "Un pastelito de carne de la vieja del molino. Quien se lo come se queda dormido horas, soñando con un sitio bonito. Mejor no preguntar con qué está hecho."
+    },
+    {
+      "name": "Muñeca de Blinsky",
+      "type": "gear",
+      "rarity": "Common",
+      "weight": 0.5,
+      "description": "Una muñeca con una sonrisa rara y un vestido de saco. En la etiqueta pone: «Si no es divertido, no es Blinsky»."
+    },
+    {
+      "name": "Estuche de repuesto de Van Richten",
+      "type": "gear",
+      "rarity": "Uncommon",
+      "weight": 2,
+      "description": "propio: Un estuche de cuero escondido bajo el suelo de la torre: tres estacas de fresno, un mazo, dos frascos de agua bendita y un espejo de plata.",
+      "boundTo": {
+        "kind": "milestone",
+        "id": "la-puerta-sin-pomo"
+      }
+    }
+  ],
+  "dialogues": [
+    {
+      "id": "ismark-el-menor",
+      "speaker": "Ismark Kolyanovich",
+      "title": "propio: Ismark, el Menor",
+      "start": "inicio",
+      "nodes": [
+        {
+          "id": "inicio",
+          "mood": "triste",
+          "line": "propio: Siéntate, si no te importa beber con un hombre que no ha podido enterrar a su padre. Soy Ismark. En el pueblo me llaman el Menor.",
+          "again": [
+            {
+              "if": {
+                "said": "vigilo"
+              },
+              "text": "propio: Dormí. Por primera vez en tres noches, dormí. Siéntate: esta ronda la pago yo."
+            },
+            {
+              "if": [
+                {
+                  "said": "ayudar"
+                },
+                {
+                  "said": "miedo-ayudo"
+                }
+              ],
+              "text": "propio: Has vuelto. Lo del ataúd sigue en pie, ¿verdad? No me hagas pedírtelo dos veces."
+            },
+            "propio: Otra vez tú. Siéntate, que el vino aquí es malo pero está caliente.",
+            "propio: Has vuelto. Aquí poca gente vuelve, ¿sabes? Siéntate.",
+            "propio: Llevo un buen rato mirando la puerta. Prefiero que entres tú a cualquier otra cosa."
+          ],
+          "more": [
+            "propio: ¿Qué más quieres saber?",
+            "propio: Pregunta. Esta noche no voy a dormir de todos modos.",
+            "propio: Sigue. Hablar me quita la ventana de la cabeza.",
+            "propio: Dime."
+          ],
+          "options": [
+            {
+              "id": "padre",
+              "text": "propio: ¿Qué le pasó a tu padre?",
+              "next": "padre"
+            },
+            {
+              "id": "ireena",
+              "text": "propio: ¿Por qué te preocupa tanto tu hermana?",
+              "next": "ireena"
+            },
+            {
+              "id": "carta",
+              "text": "propio: Enseñarle la carta de su padre.",
+              "if": {
+                "item": "Carta de Kolyan Indirovich"
+              },
+              "next": "carta"
+            },
+            {
+              "id": "bruja",
+              "text": "propio: Ya nos ocupamos de la bruja de la taberna.",
+              "if": {
+                "milestone": "sangrienta-bienvenida"
+              },
+              "effects": [
+                {
+                  "attitude": 1
+                }
+              ],
+              "next": "bruja"
+            },
+            {
+              "id": "clerigo",
+              "text": "propio: Puedo rezar por tu padre y bendecir su tumba.",
+              "if": {
+                "class": "Clérigo"
+              },
+              "effects": [
+                {
+                  "bond": 1
+                }
+              ],
+              "next": "clerigo"
+            },
+            {
+              "id": "elfo",
+              "text": "propio: Los míos viven siglos. He visto a otros como ese conde.",
+              "if": {
+                "species": [
+                  "Elfo",
+                  "Media elfa"
+                ]
+              },
+              "next": "elfo"
+            },
+            {
+              "id": "espada",
+              "text": "propio: Llevas mal la espada. ¿Quieres que te enseñe?",
+              "if": [
+                {
+                  "class": [
+                    "Guerrero",
+                    "Soldado"
+                  ]
+                },
+                {
+                  "background": "soldado"
+                }
+              ],
+              "effects": [
+                {
+                  "bond": 1
+                }
+              ],
+              "next": "espada"
+            },
+            {
+              "id": "adios",
+              "text": "propio: Tengo que irme.",
+              "end": true,
+              "repeat": true
+            }
+          ]
+        },
+        {
+          "id": "padre",
+          "mood": "triste",
+          "line": "propio: Murió hace tres días. El corazón no le aguantó tantas noches con los lobos arañando la puerta. Y no encuentro a nadie que me ayude a llevar el ataúd a la iglesia.",
+          "journal": "propio: Kolyan, el burgomaestre de la aldea, murió hace tres días. Ismark no encuentra quien le ayude a enterrarlo.",
+          "effects": [
+            {
+              "rumor": "r-el-burgomaestre-muerto"
+            }
+          ],
+          "options": [
+            {
+              "id": "ayudar",
+              "text": "propio: Te ayudo a llevarlo.",
+              "effects": [
+                {
+                  "bond": 1
+                }
+              ],
+              "next": "gracias"
+            },
+            {
+              "id": "nadie",
+              "text": "propio: ¿Por qué nadie te ayuda?",
+              "next": "miedo"
+            },
+            {
+              "id": "padre-siento",
+              "text": "propio: Lo siento mucho.",
+              "reply": {
+                "text": "propio: Gracias. Era terco como una mula, pero era un buen hombre. Aquí no quedan muchos.",
+                "mood": "triste"
+              },
+              "next": "inicio"
+            }
+          ]
+        },
+        {
+          "id": "miedo",
+          "mood": "enfadado",
+          "line": "propio: Porque tienen miedo. Quien ayuda a la familia del burgomaestre llama la atención del conde. Y aquí nadie quiere que el conde se fije en él.",
+          "options": [
+            {
+              "id": "miedo-ayudo",
+              "text": "propio: Pues te ayudo yo.",
+              "effects": [
+                {
+                  "bond": 1
+                }
+              ],
+              "next": "gracias"
+            },
+            {
+              "id": "miedo-vale",
+              "text": "propio: Entiendo.",
+              "reply": "propio: No los culpo del todo. Aquí el miedo se hereda, como las casas.",
+              "next": "inicio"
+            }
+          ]
+        },
+        {
+          "id": "gracias",
+          "mood": "alegre",
+          "line": "propio: Gracias. De verdad. Mañana al amanecer, en la mansión: tiene que estar bajo tierra antes de que anochezca.",
+          "journal": "propio: Has prometido a Ismark ayudarle a enterrar a su padre, mañana al amanecer.",
+          "options": [
+            {
+              "id": "gracias-alli",
+              "text": "propio: Allí estaré.",
+              "reply": {
+                "text": "propio: Te creo. No sé muy bien por qué, pero te creo.",
+                "mood": "alegre"
+              },
+              "next": "inicio"
+            }
+          ]
+        },
+        {
+          "id": "ireena",
+          "mood": "triste",
+          "line": "propio: Porque el conde la quiere para él. Ya ha entrado dos veces en casa, y ella tiene las marcas en el cuello. Quiero llevarla a Vallaki: allí hay murallas y una iglesia con reliquias.",
+          "journal": "propio: El conde Strahd quiere a Ireena. Ismark quiere llevarla a Vallaki, que tiene murallas.",
+          "options": [
+            {
+              "id": "convencer",
+              "text": "propio: Las murallas no la salvarán. Que venga con nosotros.",
+              "check": {
+                "skill": "persuasion",
+                "dc": 14,
+                "success": {
+                  "next": "acepta",
+                  "effects": [
+                    {
+                      "bond": 1
+                    }
+                  ]
+                },
+                "partial": {
+                  "next": "duda"
+                },
+                "failure": {
+                  "next": "no-acepta",
+                  "effects": [
+                    {
+                      "attitude": -1
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "calar",
+              "text": "propio: Mirarle bien. Tiene cara de no dormir.",
+              "check": {
+                "skill": "insight",
+                "dc": 12,
+                "success": {
+                  "next": "cansado"
+                },
+                "failure": {
+                  "next": "bien"
+                }
+              }
+            },
+            {
+              "id": "ireena-vale",
+              "text": "propio: Entiendo.",
+              "reply": "propio: Si de verdad lo entiendes, ayúdame a sacarla de aquí.",
+              "next": "inicio"
+            }
+          ]
+        },
+        {
+          "id": "acepta",
+          "mood": "alegre",
+          "line": "propio: Tienes razón. Con {vosotros|vosotras} estará más segura que detrás de cualquier muralla. Pero se lo dices tú, que a mí no me hace caso.",
+          "journal": "propio: Ismark acepta que Ireena viaje con {vosotros|vosotras}.",
+          "options": [
+            {
+              "id": "acepta-vale",
+              "text": "propio: Se lo diré.",
+              "reply": {
+                "text": "propio: Suerte. Es más terca que yo, y eso ya es decir.",
+                "mood": "alegre"
+              },
+              "next": "inicio"
+            }
+          ]
+        },
+        {
+          "id": "duda",
+          "mood": "neutral",
+          "line": "propio: Puede que tengas razón. Déjame pensarlo esta noche.",
+          "options": [
+            {
+              "id": "duda-vale",
+              "text": "propio: Piénsalo.",
+              "reply": "propio: Lo pensaré. Total, de noche es lo único que hago.",
+              "next": "inicio"
+            }
+          ]
+        },
+        {
+          "id": "no-acepta",
+          "mood": "enfadado",
+          "line": "propio: No. Es mi hermana, y la llevo yo a Vallaki. Tú no la conoces.",
+          "options": [
+            {
+              "id": "no-acepta-vale",
+              "text": "propio: Como quieras.",
+              "reply": {
+                "text": "propio: Perdona. No es contigo. Es que ya no sé de quién fiarme.",
+                "mood": "triste"
+              },
+              "next": "inicio"
+            }
+          ]
+        },
+        {
+          "id": "cansado",
+          "mood": "triste",
+          "line": "propio: Me has pillado. Llevo tres noches sin dormir, sentado frente a su ventana. Si me duermo, él entra.",
+          "journal": "propio: Ismark lleva tres noches sin dormir, vigilando la ventana de Ireena.",
+          "options": [
+            {
+              "id": "ajos",
+              "text": "propio: Toma: cuelga estos ajos en su ventana.",
+              "if": {
+                "item": "Ristra de ajos"
+              },
+              "effects": [
+                {
+                  "take": "Ristra de ajos"
+                },
+                {
+                  "bond": 1
+                }
+              ],
+              "next": "ajos"
+            },
+            {
+              "id": "vigilo",
+              "text": "propio: Duerme un poco. Esta noche vigilo yo.",
+              "effects": [
+                {
+                  "bond": 1
+                },
+                {
+                  "time": true
+                }
+              ],
+              "next": "vigilo"
+            },
+            {
+              "id": "cansado-vale",
+              "text": "propio: Cuídate.",
+              "reply": "propio: Lo intento. Pero él no se cansa nunca.",
+              "next": "inicio"
+            }
+          ]
+        },
+        {
+          "id": "bien",
+          "mood": "neutral",
+          "line": "propio: Estoy bien. No te preocupes por mí.",
+          "options": [
+            {
+              "id": "bien-vale",
+              "text": "propio: Si tú lo dices.",
+              "reply": "propio: Lo digo. Y casi me lo creo.",
+              "next": "inicio"
+            }
+          ]
+        },
+        {
+          "id": "ajos",
+          "mood": "alegre",
+          "line": "propio: Ajos. Mi madre decía que funcionan. Gracias: esta noche dormiré un poco.",
+          "options": [
+            {
+              "id": "ajos-vale",
+              "text": "propio: Descansa.",
+              "reply": "propio: Lo intentaré. Ireena dirá que la casa apesta, pero que lo diga viva.",
+              "next": "inicio"
+            }
+          ]
+        },
+        {
+          "id": "vigilo",
+          "mood": "alegre",
+          "line": "propio: ¿Harías eso por mí? Eres {el primero|la primera} que se ofrece. Despiértame si ves algo en la ventana, lo que sea.",
+          "journal": "propio: Hiciste guardia en la ventana de Ireena para que Ismark durmiera.",
+          "options": [
+            {
+              "id": "vigilo-vale",
+              "text": "propio: Duerme tranquilo.",
+              "reply": {
+                "text": "propio: Tranquilo, no. Pero dormiré.",
+                "mood": "alegre"
+              },
+              "next": "inicio"
+            }
+          ]
+        },
+        {
+          "id": "carta",
+          "mood": "triste",
+          "line": "propio: Es la letra de mi padre. La escribió pidiendo ayuda para Ireena. Llegáis tarde para él, pero no para ella.",
+          "journal": "propio: Kolyan escribió la carta para pedir ayuda para su hija Ireena.",
+          "options": [
+            {
+              "id": "carta-vale",
+              "text": "propio: Haremos lo que podamos.",
+              "reply": "propio: Con eso me basta. Es más de lo que ha hecho nadie en esta aldea.",
+              "next": "inicio"
+            }
+          ]
+        },
+        {
+          "id": "bruja",
+          "mood": "alegre",
+          "line": "propio: ¿Fuisteis {vosotros|vosotras}? Esa vieja llevaba semanas rondando la taberna. Os debo una.",
+          "options": [
+            {
+              "id": "bruja-vale",
+              "text": "propio: No es nada.",
+              "reply": {
+                "text": "propio: Para la aldea, sí que lo es. Es la primera buena noticia en un mes.",
+                "mood": "alegre"
+              },
+              "next": "inicio"
+            }
+          ]
+        },
+        {
+          "id": "clerigo",
+          "mood": "triste",
+          "line": "propio: Nuestro cura, Donavich, no sale de la iglesia desde hace días. Si lo haces tú, mi padre descansará mejor.",
+          "journal": "propio: El padre Donavich no sale de la iglesia desde hace días.",
+          "options": [
+            {
+              "id": "clerigo-vale",
+              "text": "propio: Lo haré.",
+              "reply": "propio: Gracias. Él no era muy de rezar, pero creo que le habría gustado.",
+              "next": "inicio"
+            }
+          ]
+        },
+        {
+          "id": "elfo",
+          "mood": "neutral",
+          "line": "propio: ¿Siglos? Entonces sabes que esto no se arregla en una noche. Me alegra no ser el único que lo piensa.",
+          "options": [
+            {
+              "id": "elfo-vale",
+              "text": "propio: No estás solo.",
+              "reply": {
+                "text": "propio: Hacía tiempo que nadie me lo decía.",
+                "mood": "triste"
+              },
+              "next": "inicio"
+            }
+          ]
+        },
+        {
+          "id": "espada",
+          "mood": "alegre",
+          "line": "propio: ¿Tanto se nota? Era de mi padre. Sí, enséñame. Contra lo que viene de noche no basta con agitarla.",
+          "journal": "propio: Le enseñas a Ismark a usar la espada de su padre.",
+          "options": [
+            {
+              "id": "espada-vale",
+              "text": "propio: Mañana empezamos.",
+              "reply": {
+                "text": "propio: Al amanecer, entonces. Y no me tengas lástima: prefiero los moratones.",
+                "mood": "alegre"
+              },
+              "next": "inicio"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "sucesos": [
+    {
+      "id": "la-barca-de-nikolai",
+      "name": "propio: La barca de Nikolai",
+      "weight": 8,
+      "when": {
+        "momento": "llegada",
+        "sitio": [
+          "Aldea de Krezk",
+          "Argynvostholt"
+        ]
+      },
+      "who": "Nikolai",
+      "text": "propio: Un barquero de manos agrietadas, Nikolai, vende pescado ahumado junto al camino. Cuenta que el viejo de la torre del lago se fue sin pagarle, y que su barca es la única que llega al islote.",
+      "options": [
+        {
+          "label": "propio: Pagarle lo que le deben",
+          "cost": {
+            "oro": 8
+          },
+          "effects": [
+            "llave:La barca de Nikolai"
+          ],
+          "then": "propio: Cuando queráis ir a la torre, la barca es vuestra. Remad despacio: los lobos rondan la orilla."
+        },
+        {
+          "label": "propio: Convencerle de que os la preste",
+          "check": {
+            "skill": "persuasion",
+            "dc": 14
+          },
+          "success": {
+            "effects": [
+              "llave:La barca de Nikolai"
+            ],
+            "then": "propio: Bueno… Si alguien tiene que ir a esa torre, mejor que sea gente con armas. La barca es vuestra."
+          },
+          "fail": {
+            "then": "propio: No. Sin paga, no hay barca."
+          }
+        },
+        {
+          "label": "propio: Dejarlo estar",
+          "then": "propio: Como queráis. Pescado ahumado, ¿alguien? ¿No?"
+        }
+      ]
+    },
+    {
+      "id": "murcielagos-del-conde",
+      "name": "propio: Los murciélagos del conde",
+      "weight": 4,
+      "when": {
+        "momento": "viaje",
+        "reputacion": {
+          "la-corte-de-strahd": [
+            -5,
+            -2
+          ]
+        }
+      },
+      "who": "{companero}",
+      "text": "propio: Camino de {destino}, una nube de murciélagos os sigue a plena luz, demasiado baja y demasiado callada. {bando} sabe por dónde vais.",
+      "options": [
+        {
+          "label": "propio: Esconderse bajo los árboles hasta que se vayan",
+          "effects": [
+            "hora"
+          ],
+          "then": "propio: Quietos bajo los árboles… Ya se alejan hacia el castillo. Respira."
+        },
+        {
+          "label": "propio: Espantarlos con fuego",
+          "check": {
+            "skill": "survival",
+            "dc": 12
+          },
+          "success": {
+            "effects": [
+              "reloj:la-corte-de-strahd:-1"
+            ],
+            "then": "propio: ¡Se dispersan chillando! Esta vez el conde no sabrá dónde dormimos."
+          },
+          "fail": {
+            "effects": [
+              "herida:1d4"
+            ],
+            "then": "propio: ¡Ay! Nos han dejado unos cuantos mordiscos antes de irse."
+          }
+        }
+      ]
+    },
+    {
+      "id": "te-en-el-campamento-vistani",
+      "name": "propio: Té en el campamento vistani",
+      "weight": 5,
+      "when": {
+        "momento": "llegada",
+        "faccion": "los-vistani",
+        "reputacionAqui": [
+          1,
+          5
+        ]
+      },
+      "who": "Una mujer vistani",
+      "text": "propio: Desde lo de la tienda de Madam Eva, {bando} os tratan como a gente de la casa. Una mujer os sirve té dulce junto al fuego y os habla de los senderos del valle.",
+      "options": [
+        {
+          "label": "propio: Sentarse con ellos un rato",
+          "effects": [
+            "hora",
+            "comida",
+            "faccion:los-vistani:+1"
+          ],
+          "then": "propio: Música, pan y risas, ¿lo veis? Por un rato, Barovia parece menos gris."
+        },
+        {
+          "label": "propio: Preguntar por los senderos",
+          "effects": [
+            "rumor"
+          ],
+          "then": "propio: Por el sendero del molino no pasan los lobos. Y no durmáis nunca junto al río: ahí es mejor no dormir."
+        }
+      ]
+    }
+  ],
+  "abilitiesFrom": {
+    "pack": "public/mundos/1387.pack.json",
+    "ids": [
+      "rayo_de_fuego",
+      "hab-embate",
+      "hab-segundo-aliento",
+      "hab-furia",
+      "hab-esfumarse",
+      "hab-burla",
+      "hab-rastrear",
+      "romper_rodilla",
+      "lanzar_tierra"
+    ]
+  },
+  "plot": {
+    "title": "La Maldición de Strahd",
+    "chapters": [
+      {
+        "act": 1,
+        "title": "propio: La aldea de Barovia",
+        "summary": "propio: La niebla os ha dejado en un valle sin salida. En la primera aldea, las casas están cerradas a cal y canto, y alguien pide ayuda a gritos."
+      },
+      {
+        "act": 2,
+        "title": "propio: El campamento vistani",
+        "summary": "propio: Una adivina vistani puede deciros dónde buscar las armas contra el conde. Su campamento está junto al estanque, y los lobos rondan cerca."
+      },
+      {
+        "act": 3,
+        "title": "propio: Vallaki y sus alrededores",
+        "summary": "propio: Vallaki es una ciudad amurallada que celebra fiestas para no tener miedo. Alrededor quedan un molino, una bodega y una fortaleza en ruinas, cada uno con su problema."
+      },
+      {
+        "act": 4,
+        "title": "propio: Camino del castillo",
+        "summary": "propio: Krezk es la última aldea antes de las montañas. Desde allí sale el camino al castillo del conde."
+      },
+      {
+        "act": 5,
+        "title": "propio: El castillo Ravenloft",
+        "summary": "propio: Estáis en la casa del conde. Aquí se acaba la historia: para él, o para {vosotros|vosotras}."
+      }
+    ],
+    "milestones": [
+      {
+        "id": "sangrienta-bienvenida",
+        "quest": "q_taberna",
+        "scene": "Una Bruja Baroviana está acechando a los clientes de la taberna Sangre de la Enredadera. Es hora de demostrar de qué estáis {hechos|hechas}.",
+        "backdrop": "posada",
+        "beats": [
+          {
+            "who": "Ismark Kolyanovich",
+            "mood": "triste",
+            "text": "propio: {Forasteros|Forasteras}. Hacía tiempo que la niebla no dejaba pasar a nadie. Soy Ismark; aquí me llaman el Menor."
+          },
+          {
+            "who": "Bruja Baroviana",
+            "mood": "alegre",
+            "text": "propio: Qué suerte la mía. Hacía mucho que la niebla no me traía a nadie tan fresco."
+          },
+          {
+            "who": "Ismark Kolyanovich",
+            "mood": "enfadado",
+            "text": "propio: Esa no es de aquí. En Barovia, las viejas que sonríen así no venden hierbas.",
+            "options": [
+              {
+                "id": "a-mi-lado",
+                "text": "propio: Quédate detrás de mí, Ismark.",
+                "effects": [
+                  {
+                    "attitude": 1
+                  }
+                ],
+                "reply": {
+                  "who": "Ismark Kolyanovich",
+                  "mood": "alegre",
+                  "text": "propio: Detrás no: a tu lado. Mi padre no crió a un cobarde."
+                }
+              },
+              {
+                "id": "que-sabes",
+                "text": "propio: ¿Qué sabes de ella?",
+                "effects": [
+                  {
+                    "rumor": "r-no-invitar"
+                  }
+                ],
+                "reply": {
+                  "who": "Ismark Kolyanovich",
+                  "mood": "triste",
+                  "text": "propio: Nada bueno. Aquí se aprende pronto a no abrir la puerta de noche."
+                }
+              }
+            ]
+          },
+          {
+            "who": "Bruja Baroviana",
+            "mood": "enfadado",
+            "text": "propio: ¿No queréis acercaros a la abuela? Pues ya voy yo."
+          }
+        ],
+        "opens": {
+          "kind": "start"
+        },
+        "open": [
+          "asedio-en-la-mansion",
+          "el-grito-en-el-sotano"
+        ]
+      },
+      {
+        "id": "asedio-en-la-mansion",
+        "quest": "q_asedio_mansion",
+        "after": "sangrienta-bienvenida",
+        "backdrop": "Aldea de Barovia",
+        "beats": [
+          {
+            "who": "Ismark Kolyanovich",
+            "mood": "triste",
+            "text": "propio: Esta es la casa de mi familia. Mirad la verja, toda arañada, y esas huellas de pies descalzos en el barro."
+          },
+          {
+            "who": "Ismark Kolyanovich",
+            "mood": "triste",
+            "text": "propio: Mi padre murió hace tres noches. Desde entonces, los muertos vienen a llamar a la puerta, y mi hermana Ireena no quiere irse de casa."
+          },
+          {
+            "who": "Ismark Kolyanovich",
+            "mood": "neutral",
+            "text": "propio: Esta es mi hermana, Ireena. Desde que murió padre, abre la puerta con la espada en la mano. Y no le miréis el cuello: esas dos marcas rojas son cosa de él."
+          },
+          {
+            "who": "Ireena Kolyana",
+            "mood": "enfadado",
+            "text": "propio: ¿Estos son los que traes, hermano? Ya se les oye en el cementerio. Vienen."
+          },
+          {
+            "who": "Ireena Kolyana",
+            "mood": "neutral",
+            "text": "propio: Esta casa es mía, y la defiendo yo. ¿Qué vais a hacer {vosotros|vosotras}?",
+            "options": [
+              {
+                "id": "a-tu-lado",
+                "text": "propio: Pelearemos a tu lado, Ireena.",
+                "effects": [
+                  {
+                    "attitude": 1
+                  }
+                ],
+                "reply": {
+                  "who": "Ireena Kolyana",
+                  "mood": "alegre",
+                  "text": "propio: Por fin alguien que no me manda a esconderme."
+                }
+              },
+              {
+                "id": "dentro",
+                "text": "propio: Entra y atranca la puerta. Es a ti a quien buscan.",
+                "effects": [
+                  {
+                    "give": "Agua bendita"
+                  }
+                ],
+                "reply": {
+                  "who": "Ireena Kolyana",
+                  "mood": "triste",
+                  "text": "propio: Está bien. Toma esto: era de mi padre. Con ellos, funciona."
+                }
+              }
+            ]
+          },
+          {
+            "who": "Ireena Kolyana",
+            "mood": "enfadado",
+            "text": "propio: ¿Lo oís? Pies que se arrastran, desde el cementerio. Muchos pies. Ya están aquí."
+          }
+        ],
+        "open": [
+          "lectura-interrumpida"
+        ]
+      },
+      {
+        "id": "el-grito-en-el-sotano",
+        "quest": "q_sotano_iglesia",
+        "after": "sangrienta-bienvenida",
+        "backdrop": "templo",
+        "beats": [
+          {
+            "who": "Donavich",
+            "mood": "triste",
+            "text": "propio: Señor de la Mañana, líbranos del mal… Líbranos del mal…"
+          },
+          {
+            "who": "Donavich",
+            "mood": "triste",
+            "text": "propio: ¿Lo oís? Ese grito, debajo del suelo. No es de dolor: es de hambre."
+          },
+          {
+            "who": "Donavich",
+            "mood": "triste",
+            "text": "propio: Soy Donavich, el cura de esta aldea. Lo que grita es mi hijo, Doru. Fue al castillo a matar al conde, y volvió así."
+          },
+          {
+            "who": "Donavich",
+            "mood": "triste",
+            "text": "propio: Lo tengo encerrado, sin comer. No puedo abrir esa trampilla, y tampoco puedo dejarlo ahí para siempre.",
+            "options": [
+              {
+                "id": "rapido",
+                "text": "propio: Lo haremos rápido, padre. No sufrirá.",
+                "irreversible": true,
+                "effects": [
+                  {
+                    "give": "Estaca de madera"
+                  }
+                ],
+                "reply": {
+                  "who": "Donavich",
+                  "mood": "triste",
+                  "text": "propio: Entonces llevaos esto. Yo nunca he tenido valor de usarla."
+                }
+              },
+              {
+                "id": "otra-forma",
+                "text": "propio: Buscaremos otra forma. Tiene que haberla.",
+                "effects": [
+                  {
+                    "attitude": 1
+                  }
+                ],
+                "reply": {
+                  "who": "Donavich",
+                  "mood": "alegre",
+                  "text": "propio: Que Dios os oiga. Pero si os muerde, no dudéis."
+                },
+                "later": {
+                  "days": 4,
+                  "name": "propio: Donavich, antes del alba",
+                  "who": "Donavich",
+                  "text": "propio: Donavich llama a vuestra puerta antes de que amanezca. Tiene los ojos rojos de no dormir: «Doru no para de gritar. ¿Habéis encontrado esa otra forma?»",
+                  "options": [
+                    {
+                      "label": "propio: Decirle que seguís buscando",
+                      "effects": [
+                        "comida",
+                        "fama:+1"
+                      ],
+                      "then": "propio: Sí… Tenéis razón. Comed algo antes de iros, aunque en la iglesia no sobra nada."
+                    },
+                    {
+                      "label": "propio: Decirle que no la hay",
+                      "effects": [
+                        "rumor"
+                      ],
+                      "then": "propio: Mi hijo… Os contaré todo lo que sé de lo que le pasó en el castillo. Sentaos."
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "who": "Donavich",
+            "mood": "triste",
+            "text": "propio: Tomad la llave de la trampilla. Perdonad: me tiemblan las manos."
+          }
+        ],
+        "open": []
+      },
+      {
+        "id": "lectura-interrumpida",
+        "quest": "q_campamento_vistani",
+        "after": "asedio-en-la-mansion",
+        "backdrop": "Campamento del Estanque Tser",
+        "beats": [
+          {
+            "who": "Stanimir",
+            "mood": "alegre",
+            "text": "propio: ¡Forasteros en el campamento del estanque! Pasad, que hay fuego y música. Seguro que es la primera que oís en Barovia."
+          },
+          {
+            "who": "Stanimir",
+            "mood": "neutral",
+            "text": "propio: La adivina os espera en la tienda grande. No le preguntéis cómo lo sabía: siempre lo sabe."
+          },
+          {
+            "who": "Madam Eva",
+            "mood": "neutral",
+            "text": "propio: Me llaman Madam Eva. Llegáis tarde: las cartas llevan tres noches esperándoos."
+          },
+          {
+            "who": "Madam Eva",
+            "mood": "triste",
+            "text": "propio: Él os ha dejado entrar en su valle, y no os dejará salir. Quiere ver de qué estáis {hechos|hechas}. Siéntate.",
+            "options": [
+              {
+                "id": "leeme-las-cartas",
+                "text": "propio: Léeme las cartas.",
+                "effects": [
+                  {
+                    "attitude": 1
+                  }
+                ],
+                "reply": {
+                  "who": "Madam Eva",
+                  "mood": "alegre",
+                  "text": "propio: Bien. Quien no tiene miedo de su suerte suele durar más."
+                }
+              },
+              {
+                "id": "por-que-ayudas",
+                "text": "propio: ¿Por qué nos ayudas?",
+                "effects": [
+                  {
+                    "clue": "propio: Madam Eva dice que las armas contra el conde están repartidas por el valle, y que las cartas dirán dónde."
+                  }
+                ],
+                "reply": {
+                  "who": "Madam Eva",
+                  "mood": "triste",
+                  "text": "propio: Porque mi gente también vive en esta jaula, aunque a nosotros nos deje ir y venir. Todo tiene un precio en este valle."
+                }
+              }
+            ]
+          },
+          {
+            "who": "Madam Eva",
+            "mood": "neutral",
+            "text": "propio: La primera carta… Esperad. ¿Oís a los lobos? Aúllan justo ahora."
+          },
+          {
+            "who": "Madam Eva",
+            "mood": "enfadado",
+            "text": "propio: Los manda él. No quiere que oigáis lo que dicen las cartas. Que no entren en mi tienda."
+          }
+        ],
+        "open": [
+          "panico-en-el-festival"
+        ],
+        "standing": {
+          "los-vistani": 1
+        }
+      },
+      {
+        "id": "panico-en-el-festival",
+        "quest": "q_festival_vallaki",
+        "after": "lectura-interrumpida",
+        "backdrop": "Ciudad de Vallaki",
+        "beats": [
+          {
+            "who": "Barón Vargas Vallakovich",
+            "mood": "alegre",
+            "text": "propio: ¡{Bienvenidos|Bienvenidas} a la fiesta del Sol Ardiente! En Vallaki la gente está contenta, quiera o no. Es una orden."
+          },
+          {
+            "who": "Izek Strazni",
+            "mood": "enfadado",
+            "text": "propio: Señor, con esta lluvia la mecha no prende. El sol de mimbre está empapado en aceite, y aun así no arde."
+          },
+          {
+            "who": "Barón Vargas Vallakovich",
+            "mood": "enfadado",
+            "text": "propio: ¡Que alguien encienda eso! El conde no puede con un pueblo feliz. Lo que le da fuerza es la tristeza.",
+            "options": [
+              {
+                "id": "lo-encendemos",
+                "text": "propio: {Nosotros|Nosotras} lo encendemos.",
+                "effects": [
+                  {
+                    "attitude": 1
+                  }
+                ],
+                "reply": {
+                  "who": "Barón Vargas Vallakovich",
+                  "mood": "alegre",
+                  "text": "propio: ¡Así me gusta! Esta noche, en Vallaki, se brinda por {vosotros|vosotras}."
+                }
+              },
+              {
+                "id": "fiestas-no",
+                "text": "propio: Una fiesta no para a un vampiro.",
+                "effects": [
+                  {
+                    "clue": "propio: En Vallaki, el barón castiga a quien está triste en sus fiestas."
+                  }
+                ],
+                "reply": {
+                  "who": "Barón Vargas Vallakovich",
+                  "mood": "enfadado",
+                  "text": "propio: Cuidado con esa lengua. En mi ciudad, la tristeza se paga en el cepo."
+                }
+              }
+            ]
+          },
+          {
+            "who": "Izek Strazni",
+            "mood": "enfadado",
+            "text": "propio: ¡Gritos en la puerta norte! ¡Saltan lobos por encima de la empalizada!"
+          },
+          {
+            "who": "Barón Vargas Vallakovich",
+            "mood": "triste",
+            "text": "propio: ¡Guardias! ¡Proteged a la gente! ¡Y que nadie deje de sonreír!"
+          }
+        ],
+        "open": [
+          "pesadillas-de-molino",
+          "el-caballero-sin-descanso",
+          "el-vinedo-asediado"
+        ],
+        "standing": {
+          "la-corte-de-strahd": -1
+        },
+        "reveal": [
+          "Torre de Van Richten",
+          "Guarida de los Hombres Lobo"
+        ]
+      },
+      {
+        "id": "pesadillas-de-molino",
+        "quest": "q_mascahuesos",
+        "after": "panico-en-el-festival",
+        "backdrop": "Viejo Mascahuesos",
+        "beats": [
+          {
+            "who": "Morgantha",
+            "mood": "alegre",
+            "text": "propio: ¿Oléis el pan dulce? ¿Venís a por pasteles? Un oro cada uno. Hacen soñar con sitios donde todavía sale el sol."
+          },
+          {
+            "who": "Morgantha",
+            "mood": "enfadado",
+            "text": "propio: ¿Ese llanto de arriba? Son los gatos. Mis hijas los tienen muertos de hambre. ¿Compráis o no?",
+            "options": [
+              {
+                "id": "dejanos-subir",
+                "text": "propio: Déjanos subir.",
+                "effects": [
+                  {
+                    "clue": "propio: En el piso de arriba del molino hay niños encerrados."
+                  }
+                ],
+                "reply": {
+                  "who": "Morgantha",
+                  "mood": "enfadado",
+                  "text": "propio: En mi casa no sube nadie. ¡Hijas, tenemos visita!"
+                }
+              },
+              {
+                "id": "compramos-uno",
+                "text": "propio: Uno, por favor.",
+                "effects": [
+                  {
+                    "gold": -1
+                  },
+                  {
+                    "give": "Pastelito de los sueños"
+                  }
+                ],
+                "reply": {
+                  "who": "Morgantha",
+                  "mood": "alegre",
+                  "text": "propio: Buen provecho. Y no os preocupéis por el llanto: a todo se acostumbra una."
+                }
+              }
+            ]
+          },
+          {
+            "who": "Morgantha",
+            "mood": "alegre",
+            "text": "propio: Ya están aquí mis hijas. ¿Veis qué sonrisa? La misma que su madre."
+          }
+        ],
+        "open": [
+          "las-puertas-del-diablo"
+        ]
+      },
+      {
+        "id": "el-caballero-sin-descanso",
+        "quest": "q_argynvostholt",
+        "after": "panico-en-el-festival",
+        "backdrop": "Argynvostholt",
+        "beats": [
+          {
+            "who": "Sir Godfrey Gwilym",
+            "mood": "triste",
+            "text": "propio: Esto es Argynvostholt, o lo que queda: el faro apagado y los dragones de piedra sin cabeza."
+          },
+          {
+            "who": "Sir Godfrey Gwilym",
+            "mood": "neutral",
+            "text": "propio: ¿Veis a ese caballero de la armadura abollada, que da vueltas por el patio? No respira, pero no para."
+          },
+          {
+            "who": "Sir Godfrey Gwilym",
+            "mood": "triste",
+            "text": "propio: Es uno de los nuestros. Ya no distingue a un amigo de un enemigo. Los demás, a veces, tampoco."
+          },
+          {
+            "who": "Sir Godfrey Gwilym",
+            "mood": "neutral",
+            "text": "propio: Si lo paráis, no se levantará hasta que la orden descanse. ¿Por qué ibais a hacerlo?",
+            "options": [
+              {
+                "id": "mismo-enemigo",
+                "text": "propio: Porque luchamos contra el mismo enemigo.",
+                "effects": [
+                  {
+                    "attitude": 1
+                  }
+                ],
+                "reply": {
+                  "who": "Sir Godfrey Gwilym",
+                  "mood": "alegre",
+                  "text": "propio: Hace mucho que nadie decía eso aquí. Id, entonces. Argynvostholt se acordará."
+                }
+              },
+              {
+                "id": "en-el-camino",
+                "text": "propio: Porque está en nuestro camino.",
+                "effects": [
+                  {
+                    "rumor": "r-el-craneo-del-dragon"
+                  }
+                ],
+                "reply": {
+                  "who": "Sir Godfrey Gwilym",
+                  "mood": "triste",
+                  "text": "propio: Sincero, al menos. Escuchad algo antes, por si salís de esta."
+                }
+              }
+            ]
+          },
+          {
+            "who": "Sir Godfrey Gwilym",
+            "mood": "enfadado",
+            "text": "propio: ¡Cuidado! Se ha parado y os mira. Ya levanta la espada."
+          }
+        ],
+        "open": [],
+        "standing": {
+          "la-orden-del-dragon-de-plata": 1
+        }
+      },
+      {
+        "id": "el-vinedo-asediado",
+        "quest": "q_bodega",
+        "after": "panico-en-el-festival",
+        "backdrop": "Bodega El Mago de los Vinos",
+        "beats": [
+          {
+            "who": "Davian Martikov",
+            "mood": "enfadado",
+            "text": "propio: ¡Quietos ahí! ¿Quién os manda, el conde o la bruja?"
+          },
+          {
+            "who": "Davian Martikov",
+            "mood": "neutral",
+            "text": "propio: Soy Davian Martikov, y esta bodega es mía. Detrás de mí, en la casa, están mis nietos, así que medid lo que hacéis."
+          },
+          {
+            "who": "Davian Martikov",
+            "mood": "triste",
+            "text": "propio: Llevan tres noches en las viñas: una vieja de dientes negros y sus lobos. Sin vino, Vallaki y Krezk no nos pagan, y sin eso aquí no se come.",
+            "options": [
+              {
+                "id": "limpiamos",
+                "text": "propio: {Nosotros|Nosotras} limpiamos el viñedo.",
+                "effects": [
+                  {
+                    "attitude": 1
+                  }
+                ],
+                "reply": {
+                  "who": "Davian Martikov",
+                  "mood": "alegre",
+                  "text": "propio: Si lo hacéis, la primera barrica es vuestra. Y os diré con quién hablan los cuervos de este valle."
+                }
+              },
+              {
+                "id": "a-cambio",
+                "text": "propio: ¿Qué nos das a cambio?",
+                "effects": [
+                  {
+                    "gold": 10
+                  }
+                ],
+                "reply": {
+                  "who": "Davian Martikov",
+                  "mood": "enfadado",
+                  "text": "propio: Lo poco que tengo. Tomad, y que sirva de algo."
+                }
+              }
+            ]
+          },
+          {
+            "who": "Davian Martikov",
+            "mood": "enfadado",
+            "text": "propio: ¡Ahí, entre las cepas! ¿Oís los aullidos? Ya vienen."
+          }
+        ],
+        "open": [
+          "lobos-a-las-puertas"
+        ],
+        "standing": {
+          "los-guardianes-de-la-pluma": 1
+        },
+        "reveal": [
+          "Ruinas de Berez",
+          "Colina Yester"
+        ]
+      },
+      {
+        "id": "lobos-a-las-puertas",
+        "quest": "q_krezk",
+        "after": "el-vinedo-asediado",
+        "backdrop": "Aldea de Krezk",
+        "beats": [
+          {
+            "who": "Dmitri Krezkov",
+            "mood": "enfadado",
+            "text": "propio: ¡Aquí no se abre a nadie! Volved por donde habéis venido."
+          },
+          {
+            "who": "Dmitri Krezkov",
+            "mood": "enfadado",
+            "text": "propio: ¡Mirad detrás de vosotros, entre los árboles! Eso que anda a cuatro patas… se ha puesto de pie."
+          },
+          {
+            "who": "Dmitri Krezkov",
+            "mood": "triste",
+            "text": "propio: Es él, el que se llevó a los pastores. Si lo matáis, os abro. Tenéis mi palabra.",
+            "options": [
+              {
+                "id": "abre-despues",
+                "text": "propio: Abre cuando haya caído.",
+                "effects": [
+                  {
+                    "attitude": 1
+                  }
+                ],
+                "reply": {
+                  "who": "Dmitri Krezkov",
+                  "mood": "neutral",
+                  "text": "propio: Os miro desde aquí arriba. Que Dios os ayude."
+                }
+              },
+              {
+                "id": "y-si-caemos",
+                "text": "propio: ¿Y si caemos {nosotros|nosotras}?",
+                "effects": [
+                  {
+                    "rumor": "r-las-cuevas-del-lago"
+                  }
+                ],
+                "reply": {
+                  "who": "Dmitri Krezkov",
+                  "mood": "triste",
+                  "text": "propio: Entonces rezaremos por vuestras almas. Y escuchad: esos lobos bajan de unas cuevas sobre el lago."
+                }
+              }
+            ]
+          },
+          {
+            "who": "Dmitri Krezkov",
+            "mood": "triste",
+            "text": "propio: ¿Lo oís? Aúlla, y desde el bosque le contestan otros."
+          }
+        ],
+        "open": [],
+        "standing": {
+          "los-hijos-de-la-madre-noche": -1
+        }
+      },
+      {
+        "id": "las-puertas-del-diablo",
+        "quest": "q_puertas_ravenloft",
+        "after": "pesadillas-de-molino",
+        "backdrop": "Castillo Ravenloft",
+        "beats": [
+          {
+            "who": "Rahadin",
+            "mood": "neutral",
+            "text": "propio: Soy Rahadin, el chambelán. El amo os esperaba antes. Pasad, pero no toquéis nada: esta casa tiene su propio carácter."
+          },
+          {
+            "who": "Rahadin",
+            "mood": "neutral",
+            "text": "propio: ¿Qué le digo de vuestra parte?",
+            "options": [
+              {
+                "id": "venimos-a-por-el",
+                "text": "propio: Que venimos a por él.",
+                "effects": [
+                  {
+                    "clue": "propio: Rahadin, el chambelán del conde, os ha visto llegar al castillo."
+                  }
+                ],
+                "reply": {
+                  "who": "Rahadin",
+                  "mood": "alegre",
+                  "text": "propio: Eso dicen todos. De algunos aún se acuerda."
+                }
+              },
+              {
+                "id": "sin-prisa",
+                "text": "propio: Que no tenemos prisa.",
+                "effects": [
+                  {
+                    "rumor": "r-la-cena"
+                  }
+                ],
+                "reply": {
+                  "who": "Rahadin",
+                  "mood": "neutral",
+                  "text": "propio: Se lo diré. Esta noche hay cena, y sois sus {invitados|invitadas}."
+                }
+              }
+            ]
+          },
+          {
+            "who": "Rahadin",
+            "mood": "neutral",
+            "text": "propio: Os espero dentro, si llegáis a la puerta principal. A las gárgolas de la entrada no les gustan las visitas."
+          }
+        ],
+        "open": [
+          "la-cena-esta-servida"
+        ]
+      },
+      {
+        "id": "la-cena-esta-servida",
+        "quest": "q_comedor_trampa",
+        "after": "las-puertas-del-diablo",
+        "backdrop": "Castillo Ravenloft",
+        "beats": [
+          {
+            "who": "Strahd von Zarovich",
+            "mood": "neutral",
+            "text": "propio: {Bienvenidos|Bienvenidas} a mi casa. Sentaos. En Barovia nadie cena tan bien como esta noche."
+          },
+          {
+            "who": "Strahd von Zarovich",
+            "mood": "alegre",
+            "text": "propio: Os he visto cruzar mi valle: la bruja, los lobos, el molino. Me habéis entretenido. Por eso seguís {vivos|vivas}.",
+            "options": [
+              {
+                "id": "no-comemos",
+                "text": "propio: No vamos a comer nada tuyo.",
+                "effects": [
+                  {
+                    "clue": "propio: El conde duerme en su cripta, bajo el castillo."
+                  }
+                ],
+                "reply": {
+                  "who": "Strahd von Zarovich",
+                  "mood": "enfadado",
+                  "text": "propio: Qué pena. Entonces la cena seréis {vosotros|vosotras}. Si sobrevivís, os espero abajo, con mi familia."
+                }
+              },
+              {
+                "id": "que-quieres",
+                "text": "propio: ¿Qué quieres de {nosotros|nosotras}?",
+                "effects": [
+                  {
+                    "clue": "propio: El conde duerme en su cripta, bajo el castillo."
+                  }
+                ],
+                "reply": {
+                  "who": "Strahd von Zarovich",
+                  "mood": "neutral",
+                  "text": "propio: Lo mismo que de todos: que me divirtáis. Cuando os canséis, bajad a verme. Duermo abajo, con mi familia."
+                }
+              }
+            ]
+          },
+          {
+            "who": "Strahd von Zarovich",
+            "mood": "alegre",
+            "text": "propio: Os dejo con mis criados. Que no se diga que en mi casa se cena sin compañía."
+          },
+          {
+            "who": "Strahd von Zarovich",
+            "mood": "alegre",
+            "text": "propio: Ah, y mi diario está en algún sitio de este comedor. Buscadlo, si aguantáis."
+          }
+        ],
+        "open": [
+          "el-senor-de-barovia"
+        ]
+      },
+      {
+        "id": "el-senor-de-barovia",
+        "quest": "q_cripta",
+        "after": "la-cena-esta-servida",
+        "backdrop": "Castillo Ravenloft",
+        "beats": [
+          {
+            "who": "Strahd von Zarovich",
+            "mood": "neutral",
+            "text": "propio: Bajad, bajad. Este es mi ataúd, y estas son las tumbas de mi familia. Habéis llegado más lejos que nadie en mucho tiempo."
+          },
+          {
+            "who": "Strahd von Zarovich",
+            "mood": "enfadado",
+            "text": "propio: Pero este valle es mío. La niebla, los lobos y los muertos son míos. Y ahora, {vosotros|vosotras} también.",
+            "options": [
+              {
+                "id": "se-acaba",
+                "text": "propio: Esta noche se acaba.",
+                "reply": {
+                  "who": "Strahd von Zarovich",
+                  "mood": "alegre",
+                  "text": "propio: Eso dijo el último. Está enterrado ahí, a tu izquierda."
+                }
+              },
+              {
+                "id": "por-barovia",
+                "text": "propio: Por Barovia, y por todos los que has matado.",
+                "reply": {
+                  "who": "Strahd von Zarovich",
+                  "mood": "triste",
+                  "text": "propio: Barovia era mía antes de que nacieran vuestros abuelos. Y lo seguirá siendo."
+                }
+              }
+            ]
+          },
+          {
+            "who": "Strahd von Zarovich",
+            "mood": "alegre",
+            "text": "propio: No os esperaba solo, claro. Mirad los rincones de la cripta."
+          }
+        ],
+        "open": [],
+        "ending": "barovia-libre",
+        "endingBy": {
+          "los-guardianes-de-la-pluma": "barovia-libre",
+          "la-orden-del-dragon-de-plata": "la-orden-descansa",
+          "los-vistani": "la-caravana-se-va"
+        }
+      },
+      {
+        "id": "la-puerta-sin-pomo",
+        "act": 3,
+        "title": "propio: La puerta sin pomo",
+        "hint": "",
+        "pov": "Ezmerelda d'Avenir",
+        "scene": "propio: Tantea la pared a la izquierda de la puerta de hierro… Ahí: esa piedra se hunde. ¿Ves? Se abre sin ruido. Dentro no hay nadie: polvo y un fuego apagado hace semanas. Y bajo este tablón suelto, el viejo cazador dejó un estuche de repuesto: estacas, agua bendita y un espejo de plata.",
+        "opens": {
+          "kind": "start"
+        },
+        "asks": {
+          "kind": "clues",
+          "need": 1,
+          "clues": [
+            {
+              "place": "Torre de Van Richten",
+              "skill": "investigation"
+            }
+          ]
+        },
+        "hidden": true
+      }
+    ],
+    "endings": {
+      "barovia-libre": {
+        "title": "Barovia, libre",
+        "who": "Ireena Kolyana",
+        "scene": "propio: Ya no se levanta. Mira arriba: por primera vez en siglos la niebla se abre y entra el sol en el valle. La gente sale de casa a mirarlo, sin creérselo.",
+        "epilogues": [
+          {
+            "who": "Ireena Kolyana",
+            "text": "propio: Ireena vuelve a la Aldea de Barovia con su hermano. Por primera vez en años duerme con la ventana abierta."
+          },
+          {
+            "who": "Ismark Kolyanovich",
+            "text": "propio: Ismark ocupa el sitio de su padre como burgomaestre. Lo primero que manda es enterrar como es debido a los muertos del pueblo."
+          },
+          {
+            "who": "Davian Martikov",
+            "text": "propio: Los Martikov vuelven a hacer vino en El Mago de los Vinos. La primera barrica la mandan al gremio, a vuestro nombre."
+          },
+          {
+            "who": "Rudolph van Richten",
+            "text": "propio: Van Richten cuelga la ballesta en su torre y se pone a escribir lo que pasó en Barovia, para que otros no tengan que aprenderlo como él."
+          }
+        ],
+        "legacy": {
+          "tone": "luz",
+          "title": "propio: quienes trajeron el sol a Barovia",
+          "greeting": "propio: {hola}. ¿Es verdad lo que cuentan, que en Barovia ha vuelto a salir el sol? Hoy, en este gremio, nadie paga su cerveza. Ni tú.",
+          "rumor": "propio: Ha llegado al puerto una barrica de vino de Barovia, a nombre del gremio. Con ella viene la historia de un conde que ya no se levanta de su tumba.",
+          "tags": [
+            "salvadores"
+          ],
+          "visitor": {
+            "days": 4,
+            "name": "propio: Una carta de Ismark",
+            "who": "Ismark Kolyanovich",
+            "text": "propio: Un mensajero cubierto de barro trae una carta con el sello de la Aldea de Barovia. La firma Ismark, el nuevo burgomaestre.",
+            "options": [
+              {
+                "label": "propio: Leerla en voz alta en la taberna",
+                "effects": [
+                  "fama:+1"
+                ],
+                "then": "propio: «Gracias, amigos. En Barovia siempre tendréis casa.» …Y en la taberna ya se brinda por el gremio."
+              },
+              {
+                "label": "propio: Leerla a solas con los tuyos",
+                "effects": [
+                  "vinculo:+1"
+                ],
+                "then": "propio: «Mi hermana me pide que añada una línea: que ya duerme con la ventana abierta.»"
+              }
+            ]
+          },
+          "offers": [
+            {
+              "campaign": "1387",
+              "line": "propio: Brunilda: «Después de Barovia, un valle de barro y nieve no te va a asustar. Y allí también hace falta alguien que no se venda.»"
+            }
+          ]
+        }
+      },
+      "la-orden-descansa": {
+        "title": "La orden descansa",
+        "who": "Rudolph van Richten",
+        "scene": "Se acabó: Strahd no volverá a levantarse. ¿Veis esa luz de plata en lo alto de Argynvostholt? Los caballeros muertos dejan las armas en el patio: por fin descansan. Y la niebla se retira de los pasos. Quien quiera irse de Barovia, ya puede.",
+        "epilogues": [
+          {
+            "who": "Vladimir Horngaard",
+            "text": "propio: Vladimir Horngaard deja su espada sobre la tumba del dragón Argynvost y cierra los ojos. Ya no vuelve a levantarse."
+          },
+          {
+            "who": "Sir Godfrey Gwilym",
+            "text": "propio: Sir Godfrey os da las gracias con una reverencia antes de apagarse con los demás caballeros."
+          },
+          {
+            "who": "Ireena Kolyana",
+            "text": "propio: Ireena e Ismark salen del valle por el paso que ha dejado libre la niebla. Dicen que quieren ver el mar."
+          },
+          {
+            "who": "Ezmerelda d'Avenir",
+            "text": "propio: Ezmerelda se queda unos días en Argynvostholt cuidando de las tumbas. Después se va a buscar al siguiente monstruo."
+          }
+        ],
+        "legacy": {
+          "tone": "luz",
+          "title": "propio: quienes dieron descanso a los caballeros de Argynvostholt",
+          "greeting": "propio: {hola}. Dicen que en Barovia se ve una luz de plata en lo alto de un castillo, y que sus muertos por fin descansan. Siéntate y cuéntamelo tú, que de ti me fío más que de los peregrinos.",
+          "rumor": "propio: Unos peregrinos cuentan que en un valle lejano unos caballeros muertos dejaron las armas, y que alguien de este gremio se lo pidió.",
+          "tags": [
+            "salvadores"
+          ],
+          "visitor": {
+            "days": 5,
+            "name": "propio: Ezmerelda pasa por el puerto",
+            "who": "Ezmerelda d'Avenir",
+            "text": "propio: Ezmerelda d'Avenir entra en la taberna con la capa llena de polvo del camino. Va detrás de otro monstruo, y ha venido a veros antes de seguir.",
+            "options": [
+              {
+                "label": "propio: Escuchar lo que busca",
+                "effects": [
+                  "rumor"
+                ],
+                "then": "propio: Algo ataca a los pastores en otra tierra, lejos de aquí. Os dejo dicho dónde encontrarme, por si un día queréis ayudar."
+              },
+              {
+                "label": "propio: Invitarla a cenar",
+                "cost": {
+                  "oro": 2
+                },
+                "effects": [
+                  "fama:+1"
+                ],
+                "then": "propio: Llevaba semanas comiendo en el camino. La cena la pago yo, ni se os ocurra."
+              }
+            ]
+          },
+          "offers": [
+            {
+              "campaign": "1387",
+              "line": "propio: Brunilda: «Quien da descanso a los muertos sabrá qué hacer con los vivos de ese valle. Allí nadie se fía de nadie.»"
+            }
+          ]
+        }
+      },
+      "la-caravana-se-va": {
+        "title": "La caravana se va",
+        "who": "Madam Eva",
+        "scene": "El conde no volverá a levantarse. Mi gente recoge el campamento antes de que amanezca y se va por el camino del este: los del valle no nos perdonarán haberle servido. Yo subiré la última al carro… Mira: la niebla se abre detrás de nosotros.",
+        "epilogues": [
+          {
+            "who": "Madam Eva",
+            "text": "propio: Madam Eva se despide solo de {vosotros|vosotras}. De la gente del valle, de nadie."
+          },
+          {
+            "who": "Luvash",
+            "text": "propio: Luvash lleva la caravana hacia el este, con su hija Arabelle sentada a su lado en el pescante."
+          },
+          {
+            "who": "Ismark Kolyanovich",
+            "text": "propio: Ismark queda al frente de la Aldea de Barovia. Pone guardia en el camino por si los vistani vuelven, pero no vuelven."
+          },
+          {
+            "who": "Ireena Kolyana",
+            "text": "propio: Ireena se queda con su hermano. Por fin puede salir a la calle de noche sin miedo."
+          }
+        ],
+        "legacy": {
+          "tone": "gris",
+          "title": "propio: quienes echaron a Strahd de la mano de los vistani",
+          "greeting": "propio: {hola}. Me han contado que en Barovia los vistani se fueron antes de que amaneciera, y que tú estuviste con ellos hasta el final. Aquí no se pregunta con quién se pacta. Solo si se vuelve.",
+          "rumor": "propio: En el puerto dicen que una caravana de carros pintados pasó por la costa, y que preguntaban por alguien del gremio.",
+          "tags": [
+            "amigos-de-los-vistani"
+          ],
+          "visitor": {
+            "days": 3,
+            "name": "propio: Una carta de la baraja",
+            "who": "Madam Eva",
+            "text": "propio: Una mujer vieja con un pañuelo de colores os espera en el muelle. Saca una carta de una baraja gastada y os la tiende sin decir nada.",
+            "options": [
+              {
+                "label": "propio: Coger la carta",
+                "effects": [
+                  "rumor"
+                ],
+                "then": "propio: La torre. Detrás tiene escrito el nombre de un pueblo de la costa donde piden ayuda. Las cartas no mienten."
+              },
+              {
+                "label": "propio: No cogerla",
+                "effects": [
+                  "fama:+1"
+                ],
+                "then": "propio: Ya sabía tu respuesta. Las cartas también."
+              }
+            ]
+          },
+          "offers": [
+            {
+              "campaign": "1387",
+              "line": "propio: Brunilda: «Tú sabes tratar con gente que vive en el bosque y no se fía de los señores. En ese valle te hará falta.»"
+            }
+          ]
+        }
+      }
+    },
+    "omens": [
+      {
+        "text": "Una adivina os echará las cartas y os dirá dónde buscar las armas contra el conde.",
+        "milestone": "lectura-interrumpida"
+      },
+      {
+        "text": "Vallaki hará una fiesta para no tener miedo, y acabará a gritos.",
+        "milestone": "panico-en-el-festival"
+      },
+      {
+        "text": "El conde os invitará a cenar a su castillo, y no os dejará levantaros de la mesa.",
+        "milestone": "la-cena-esta-servida"
+      }
+    ]
+  }
+}

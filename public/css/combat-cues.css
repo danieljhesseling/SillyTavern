@@ -853,39 +853,61 @@
 .ch-root {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 12px;
     text-align: left;
+    overflow-x: hidden;
+}
+
+.ch-banner {
+    display: grid;
+    grid-template-columns: minmax(220px, 0.95fr) minmax(260px, 1.35fr);
+    gap: 16px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(42, 32, 20, 0.92), rgba(18, 14, 11, 0.96));
+    border: 1px solid rgba(214, 180, 106, 0.36);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 240, 202, 0.14);
 }
 
 .ch-head {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 14px;
+    min-width: 0;
 }
 
 .ch-avatar {
-    width: 64px;
-    height: 64px;
-    border-radius: 8px;
+    width: 72px;
+    height: 72px;
+    border-radius: 12px;
     object-fit: cover;
-    border: 1px solid var(--SmartThemeBorderColor, #444);
+    border: 2px solid rgba(226, 194, 122, 0.65);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+    flex: 0 0 auto;
 }
 
 .ch-who {
     min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
 }
 
 .ch-name {
-    font-size: 1.15rem;
-    font-weight: bold;
+    font-family: Georgia, "Palatino Linotype", serif;
+    font-size: 1.38rem;
+    font-weight: 700;
+    color: #f3dca0;
+    line-height: 1.15;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
 }
 
 .ch-title {
-    font-size: 0.82rem;
-    opacity: 0.65;
+    font-size: 0.86rem;
+    color: #cfc3ab;
     display: flex;
     align-items: center;
-    gap: 5px;
+    gap: 6px;
 }
 
 /* J1.7: el icono de su clase, delante de lo que es. */
@@ -896,8 +918,23 @@
     image-rendering: pixelated;
 }
 
-/* J1.8: tu cara sin arte: las iniciales en tu color (`ui/hero-face.js`). El color lo pone el
-   código, porque es el de tu nombre; aquí, la forma. */
+.ch-meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 2px;
+}
+
+.ch-meta-chip {
+    font-size: 0.73rem;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(214, 180, 106, 0.25);
+    color: #d6c8b0;
+}
+
+/* J1.8: tu cara sin arte: las iniciales en tu color (`ui/hero-face.js`). */
 .hero-initials {
     display: inline-flex;
     align-items: center;
@@ -913,7 +950,6 @@
     user-select: none;
 }
 
-/* D-J52: la cara que eligió quien juega: un icono o un emoji, en el mismo cuadro. */
 .hero-initials.hero-face-emoji {
     font-weight: 400;
     letter-spacing: 0;
@@ -924,7 +960,6 @@
     font-size: 0.95em;
 }
 
-/* D-J52: en la novela, la cara sin arte de uno del grupo, en grande, de pie sobre la caja. */
 .gs-vn-portrait .hero-initials.gs-vn-face {
     width: min(70%, 13rem);
     aspect-ratio: 1;
@@ -938,12 +973,15 @@
     font-size: 1.5rem;
 }
 
-/* D-J52: «Cambiar cara», pequeño, debajo de lo que eres. */
 .ch-face-change.menu_button {
     width: fit-content;
-    margin: 0.3rem 0 0;
-    padding: 0.2rem 0.6rem;
-    font-size: 0.8rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 4px 0 0;
+    padding: 3px 10px;
+    font-size: 0.76rem;
+    border-radius: 999px;
 }
 
 .ch-mate-face {
@@ -958,172 +996,388 @@
     border-width: 1px;
 }
 
-/* J1.7: en qué campañas ha estado. */
-.ch-campaigns {
+/* Columna derecha del banner: barras de Vida, XP y Vitales */
+.ch-meters {
     display: flex;
     flex-direction: column;
-    gap: 3px;
-    font-size: 0.88rem;
+    justify-content: center;
+    gap: 8px;
+    min-width: 0;
 }
 
-.ch-campaign::before {
-    content: '⚑ ';
-    opacity: 0.6;
-}
-
-.ch-bond {
-    font-size: 0.76rem;
-    opacity: 0.55;
-    margin-top: 2px;
-}
-
-/* E3.4: lo que da el vínculo en combate, en su ficha: lo abierto, y lo siguiente más apagado. */
-.ch-bond-perks {
-    margin: 8px 0 4px;
-    padding: 6px 8px;
-    border-left: 3px solid rgba(244, 114, 182, 0.6);
-    border-radius: 6px;
-    background: rgba(244, 114, 182, 0.08);
-}
-
-.ch-bond-perks-title {
-    font-size: 0.78rem;
-    font-weight: 700;
-    opacity: 0.8;
-    margin-bottom: 3px;
-}
-
-.ch-bond-perk {
-    display: flex;
-    flex-direction: column;
-    gap: 1px;
-    padding: 2px 0;
-}
-
-.ch-bond-perk-name {
-    font-size: 0.86rem;
-    font-weight: 600;
-}
-
-.ch-bond-perk-what {
-    font-size: 0.76rem;
-    opacity: 0.75;
-}
-
-.ch-bond-perk-next {
-    opacity: 0.6;
-    font-style: italic;
-}
-
-/* ---------------------------------------------------------------- la vida */
-
-/* Primero y grande: es lo que se viene a mirar. */
-.ch-health {
+.ch-health,
+.ch-xp-row {
     display: flex;
     align-items: center;
     gap: 10px;
 }
 
-.ch-health-num {
-    font-size: 1.05rem;
-    font-weight: bold;
-    font-variant-numeric: tabular-nums;
-    min-width: 5em;
+.ch-health-label {
+    min-width: 3.1em;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #c9b894;
 }
 
-.ch-health-bar {
+.ch-health-num,
+.ch-xp-num {
+    font-size: 0.84rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    min-width: 4.8em;
+    text-align: right;
+    color: #f1e7d5;
+}
+
+.ch-health-bar,
+.ch-xp-bar {
     flex: 1;
-    height: 10px;
-    border-radius: 5px;
-    background: rgba(255, 255, 255, 0.08);
+    height: 11px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.09);
+    border: 1px solid rgba(255, 255, 255, 0.08);
     overflow: hidden;
+}
+
+.ch-xp-bar {
+    height: 8px;
 }
 
 .ch-health-fill {
     height: 100%;
-    background: #6fbf73;
+    background: linear-gradient(90deg, #3ea35f, #7be082);
     transition: width 0.2s ease;
 }
 
-.ch-health.hurt .ch-health-fill { background: #e0a53f; }
-.ch-health.down .ch-health-fill { background: #b44; }
+.ch-health.hurt .ch-health-fill {
+    background: linear-gradient(90deg, #c97f1d, #f5b942);
+}
+
+.ch-health.down .ch-health-fill {
+    background: linear-gradient(90deg, #8b2626, #e05252);
+}
+
+.ch-xp-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #9c7a33, #f3dca0);
+    transition: width 0.2s ease;
+}
+
+.ch-levelup.menu_button {
+    padding: 2px 9px;
+    font-size: 0.74rem;
+    border-color: rgba(238, 206, 132, 0.75);
+    color: #f7db92;
+}
 
 .ch-dying {
     font-size: 0.82rem;
     color: #ff9a9a;
 }
 
-/* ---------------------------------------------------------------- lo que le pasa */
+/* Tira compacta de Vitales de Supervivencia en el banner */
+.ch-vitals-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+    gap: 6px;
+    margin-top: 2px;
+}
 
-/* Antes que las estadísticas: si cojeas, eso pesa más que tu carisma. */
+.ch-vital-pill {
+    padding: 5px 8px;
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.34);
+    border: 1px solid rgba(214, 180, 106, 0.22);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    --ch-vital-color: #6fbf73;
+}
+
+.ch-vital-pill.is-warn {
+    --ch-vital-color: #e6a83a;
+    border-color: rgba(230, 168, 58, 0.5);
+}
+
+.ch-vital-pill.is-crit {
+    --ch-vital-color: #e05b55;
+    border-color: rgba(224, 91, 85, 0.65);
+    background: rgba(90, 22, 22, 0.35);
+}
+
+.ch-vital-head {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.72rem;
+    color: #d6c8b0;
+}
+
+.ch-vital-head i {
+    color: var(--ch-vital-color);
+}
+
+.ch-vital-val {
+    margin-left: auto;
+    font-size: 0.72rem;
+    color: #f4ead5;
+    white-space: nowrap;
+}
+
+.ch-vital-track {
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.1);
+    overflow: hidden;
+}
+
+.ch-vital-fill {
+    height: 100%;
+    background: var(--ch-vital-color);
+    transition: width 0.2s ease;
+}
+
+/* Alertas, heridas, dolencias y buffos */
 .ch-wrong {
     display: flex;
     flex-wrap: wrap;
-    gap: 5px;
+    gap: 6px;
 }
 
 .ch-tag {
-    font-size: 0.74rem;
-    padding: 2px 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.75rem;
+    padding: 3px 10px;
     border-radius: 999px;
-    background: rgba(200, 110, 60, 0.18);
-    border: 1px solid rgba(200, 110, 60, 0.4);
+    background: rgba(200, 110, 60, 0.2);
+    border: 1px solid rgba(200, 110, 60, 0.45);
+    color: #f6d5b8;
 }
 
-/* ---------------------------------------------------------------- los números */
+.ch-tag.ch-ailment {
+    background: rgba(153, 52, 48, 0.25);
+    border-color: rgba(235, 114, 104, 0.55);
+    color: #fecaca;
+}
 
+.ch-tag.ch-buff-tag {
+    background: rgba(46, 125, 74, 0.22);
+    border-color: rgba(116, 204, 134, 0.45);
+    color: #bbf7c8;
+}
+
+/* Pestañas */
+.ch-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    border-bottom: 1px solid rgba(214, 180, 106, 0.28);
+    padding-bottom: 2px;
+}
+
+.ch-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 14px;
+    border: 1px solid transparent;
+    border-bottom: 2px solid transparent;
+    border-radius: 8px 8px 0 0;
+    background: rgba(255, 255, 255, 0.03);
+    color: #c8bc9f;
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.ch-tab:hover {
+    background: rgba(226, 194, 122, 0.1);
+    color: #f4e4bd;
+}
+
+.ch-tab.active {
+    background: linear-gradient(180deg, rgba(226, 194, 122, 0.18), rgba(24, 18, 12, 0.6));
+    border-color: rgba(214, 180, 106, 0.35);
+    border-bottom-color: #f3dca0;
+    color: #f8e5b2;
+}
+
+.ch-tab-badge {
+    font-size: 0.68rem;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgba(226, 194, 122, 0.2);
+    color: #f6dca0;
+}
+
+.ch-tab-body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 220px;
+}
+
+/* Medallones de atributos y pilares */
 .ch-stats {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));
-    gap: 6px;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.ch-defence {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
 .ch-box {
     text-align: center;
-    padding: 6px 4px;
-    border-radius: 8px;
-    border: 1px solid var(--SmartThemeBorderColor, #444);
-    background: var(--black30a, rgba(0, 0, 0, 0.3));
+    padding: 10px 6px;
+    border-radius: 10px;
+    border: 1px solid rgba(214, 180, 106, 0.28);
+    background: linear-gradient(180deg, rgba(32, 26, 20, 0.85), rgba(15, 12, 9, 0.92));
+    box-shadow: inset 0 1px 0 rgba(255, 240, 202, 0.08);
 }
 
 .ch-box-label {
     font-size: 0.68rem;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
-    opacity: 0.55;
+    letter-spacing: 0.08em;
+    color: #b8aa8f;
 }
 
-.ch-box-value {
-    font-size: 1.1rem;
-    font-weight: bold;
+.ch-medallion .ch-box-value {
+    font-size: 1.45rem;
+    font-weight: 800;
+    color: #f7e4b2;
+    line-height: 1.15;
+    margin: 2px 0;
+}
+
+.ch-pillar .ch-box-value {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #f1e7d5;
     font-variant-numeric: tabular-nums;
 }
 
+.ch-pillar-gold .ch-box-value {
+    color: #f5c85b;
+}
+
 .ch-box-hint {
-    font-size: 0.74rem;
-    opacity: 0.6;
-}
-
-.ch-defence {
-    grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
-}
-
-/* ---------------------------------------------------------------- listas */
-
-.ch-title-row {
-    margin-top: 4px;
     font-size: 0.72rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    opacity: 0.55;
+    color: #a99c84;
 }
 
-.ch-gear,
-.ch-abilities,
-.ch-bag {
+/* Tarjetas interiores */
+.ch-summary-grid,
+.ch-equip-layout {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.ch-card {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: rgba(18, 15, 12, 0.78);
+    border: 1px solid rgba(214, 180, 106, 0.22);
+    min-width: 0;
+}
+
+.ch-card-title {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: #e2c27a;
+    padding-bottom: 5px;
+    border-bottom: 1px solid rgba(214, 180, 106, 0.18);
+}
+
+.ch-weight-total {
+    margin-left: auto;
+    font-size: 0.72rem;
+    color: #bfb29a;
+    font-weight: 600;
+}
+
+.ch-build-line {
+    font-size: 0.84rem;
+    color: #e6dcc8;
+    padding: 3px 0;
+    border-bottom: 1px dashed rgba(255, 255, 255, 0.06);
+}
+
+.ch-build-line:last-child {
+    border-bottom: none;
+}
+
+/* Vitales detallados en pestaña Resumen */
+.ch-vital-row {
     display: flex;
     flex-direction: column;
     gap: 3px;
+    --ch-vital-color: #6fbf73;
+}
+
+.ch-vital-row.is-warn { --ch-vital-color: #e6a83a; }
+.ch-vital-row.is-crit { --ch-vital-color: #e05b55; }
+
+.ch-vital-row-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    color: #ddd2bc;
+}
+
+.ch-vital-row-head i {
+    color: var(--ch-vital-color);
+}
+
+.ch-temp-detail {
+    font-size: 0.75rem;
+    color: #b8aa8f;
+    margin-top: 2px;
+}
+
+.ch-surv-open.menu_button {
+    width: fit-content;
+    margin-top: 4px;
+    font-size: 0.8rem;
+}
+
+/* Equipo y mochila */
+.ch-title-row {
+    margin-top: 8px;
+    font-size: 0.71rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: #c9b894;
+}
+
+.ch-gear,
+.ch-bag {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.ch-abilities {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
 }
 
 .ch-slot,
@@ -1132,60 +1386,349 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 4px 8px;
-    border-radius: 6px;
-    background: rgba(255, 255, 255, 0.03);
-    font-size: 0.82rem;
+    padding: 7px 10px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    font-size: 0.84rem;
 }
 
-/* Un hueco es información: se ve, pero no compite con lo que sí llevas. */
+.ch-slot-icon {
+    width: 1.2em;
+    text-align: center;
+    color: #d6b46a;
+    flex: 0 0 auto;
+}
+
 .ch-slot.empty {
-    opacity: 0.4;
+    opacity: 0.48;
+    border-style: dashed;
 }
 
 .ch-slot-label {
-    min-width: 6em;
-    opacity: 0.65;
+    min-width: 5.2em;
+    color: #b8aa8f;
+    font-size: 0.8rem;
 }
 
 .ch-slot-item,
 .ch-ability-name,
 .ch-item-name {
-    font-weight: bold;
+    font-weight: 600;
+    color: #efe5d2;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ch-slot-badge {
+    margin-left: auto;
+    font-size: 0.7rem;
+    color: #9fcf8f;
+}
+
+.ch-equipped-dot {
+    font-size: 0.68rem;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgba(226, 194, 122, 0.16);
+    color: #f3dca0;
 }
 
 .ch-ability-left,
 .ch-item-weight {
     margin-left: auto;
-    font-size: 0.9em;
-    opacity: 0.6;
+    font-size: 0.78rem;
+    color: #b8aa8f;
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
 }
 
 .ch-ability.spent {
     opacity: 0.45;
 }
 
-.ch-empty {
-    font-size: 0.8rem;
-    opacity: 0.5;
-    padding: 4px 8px;
+.ch-item-art,
+.ch-ability-art {
+    width: 22px;
+    height: 22px;
+    image-rendering: pixelated;
+    flex: 0 0 auto;
 }
 
-.ch-progress {
+.ch-action-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 4px;
+}
+
+.ch-bond-perks {
+    border-left: 3px solid rgba(244, 114, 182, 0.65);
+}
+
+.ch-bond-perk {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 3px 0;
+}
+
+.ch-bond-perk-name {
+    font-size: 0.86rem;
+    font-weight: 600;
+}
+
+.ch-bond-perk-what {
+    font-size: 0.78rem;
+    opacity: 0.78;
+}
+
+.ch-bond-perk-next {
+    opacity: 0.6;
+    font-style: italic;
+}
+
+.ch-campaigns {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.86rem;
+}
+
+.ch-campaign::before {
+    content: '⚑ ';
+    color: #d6b46a;
+}
+
+.ch-empty {
     font-size: 0.82rem;
-    opacity: 0.75;
-    padding-top: 4px;
-    border-top: 1px solid var(--SmartThemeBorderColor, #444);
+    opacity: 0.6;
+    padding: 4px 2px;
 }
 
 .ch-note {
-    font-size: 0.76rem;
-    opacity: 0.5;
+    font-size: 0.82rem;
+    color: #cfc3ab;
+    line-height: 1.5;
 }
 
 .ch-edit {
     align-self: flex-start;
+    margin-top: 4px;
+}
+
+/* --- Pestaña Árbol de Habilidades en Hoja de Personaje y Subida de Nivel --- */
+
+.ch-tree-header {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.ch-tree-head-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.ch-tree-points {
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #cfc3ab;
+}
+
+.ch-tree-points.has-points {
+    background: rgba(226, 194, 122, 0.22);
+    border-color: rgba(226, 194, 122, 0.7);
+    color: #ffe8ad;
+}
+
+.ch-tree-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 10px;
+}
+
+.ch-tree-branch {
+    display: flex;
+    flex-direction: column;
+    padding: 12px;
+    border-radius: 10px;
+    background: rgba(18, 15, 11, 0.9);
+    border: 1px solid rgba(214, 180, 106, 0.24);
+}
+
+.ch-tree-branch-title {
+    font-size: 0.94rem;
+    font-weight: 700;
+    color: #f3dca0;
+    text-align: center;
+}
+
+.ch-tree-branch-desc {
+    font-size: 0.75rem;
+    color: #b7a98f;
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+.ch-tree-connector {
+    width: 2px;
+    height: 16px;
+    margin: 0 auto;
+    background: rgba(255, 255, 255, 0.16);
+}
+
+.ch-tree-connector.is-lit {
+    background: linear-gradient(180deg, #e2c27a, #f8e5b2);
+    box-shadow: 0 0 6px rgba(226, 194, 122, 0.55);
+}
+
+.ch-tree-node {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 10px;
+    border-radius: 9px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(28, 24, 20, 0.9);
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.12s ease;
+}
+
+.ch-tree-node.is-unlocked {
+    border-color: rgba(226, 194, 122, 0.85);
+    background: linear-gradient(145deg, rgba(64, 50, 24, 0.78), rgba(28, 22, 14, 0.95));
+    box-shadow: 0 0 12px rgba(226, 194, 122, 0.22);
+}
+
+.ch-tree-node.is-available {
+    border-color: rgba(132, 204, 22, 0.65);
+    background: rgba(26, 36, 22, 0.7);
+}
+
+.ch-tree-node.is-available:hover {
+    border-color: rgba(226, 194, 122, 0.9);
+    box-shadow: 0 0 10px rgba(132, 204, 22, 0.28);
+}
+
+.ch-tree-node.is-locked {
+    opacity: 0.58;
+}
+
+.ch-tree-node-head {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: #f4e6c3;
+    font-size: 0.86rem;
+}
+
+.ch-tree-node-head i {
+    color: #e2c27a;
+}
+
+.ch-tree-node-name {
+    flex: 1 1 auto;
+}
+
+.ch-tree-tier {
+    font-size: 0.68rem;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.1);
+    color: #d6c8ad;
+}
+
+.ch-tree-node-desc {
+    font-size: 0.78rem;
+    color: #d2c5ae;
+    line-height: 1.35;
+}
+
+.ch-tree-state {
+    font-size: 0.74rem;
+    font-weight: 600;
+}
+
+.ch-tree-state.is-done {
+    color: #f3d280;
+}
+
+.ch-tree-state.is-ready {
+    color: #a3e635;
+}
+
+.ch-tree-state.is-lock {
+    color: #a89d8a;
+}
+
+.ch-tree-unlock.menu_button {
+    margin-top: 4px;
+    min-height: 36px;
+    font-size: 0.78rem;
+    border-color: rgba(132, 204, 22, 0.55);
+}
+
+/* Selector de nodo de árbol en la tarjeta de Subida de Nivel */
+.lu-tree-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.lu-tree-node.menu_button {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    padding: 8px 10px;
+    text-align: left;
+    min-height: 54px;
+}
+
+.lu-tree-node.chosen {
+    border-color: rgba(226, 194, 122, 0.95);
+    background: rgba(226, 194, 122, 0.18);
+    color: #fff2d1;
+}
+
+.lu-tree-branch {
+    font-size: 0.68rem;
+    opacity: 0.78;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+@media (max-width: 640px) {
+    .ch-tree-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 780px) {
+    .ch-banner,
+    .ch-summary-grid,
+    .ch-equip-layout,
+    .ch-abilities {
+        grid-template-columns: 1fr;
+    }
+
+    .ch-stats {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .ch-defence {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
 
 /* Idea 191: la pantalla de victoria. No tapa la partida: se cierra sola o al pulsarla. */
@@ -1622,4 +2165,206 @@
 .pe-note {
     min-height: 1.2em;
     color: #e2a86a;
+}
+
+/* ===== Animación visual de apertura de cofre ===== */
+@keyframes ch-chest-pop {
+    0% {
+        opacity: 0;
+        transform: translate(-50%, 18px) scale(0.86);
+    }
+    18% {
+        opacity: 1;
+        transform: translate(-50%, 0) scale(1.03);
+    }
+    30% {
+        transform: translate(-50%, 0) scale(1);
+    }
+    100% {
+        opacity: 1;
+        transform: translate(-50%, 0) scale(1);
+    }
+}
+
+@keyframes ch-chest-icon-bounce {
+    0% {
+        transform: scale(0.7) rotate(-8deg);
+    }
+    45% {
+        transform: scale(1.2) rotate(6deg);
+    }
+    70% {
+        transform: scale(0.96) rotate(-3deg);
+    }
+    100% {
+        transform: scale(1) rotate(0deg);
+    }
+}
+
+@keyframes ch-chest-fade-out {
+    0% {
+        opacity: 1;
+        transform: translate(-50%, 0) scale(1);
+    }
+    100% {
+        opacity: 0;
+        transform: translate(-50%, -12px) scale(0.94);
+    }
+}
+
+.ch-chest-overlay {
+    position: fixed;
+    left: 50%;
+    top: 20%;
+    transform: translateX(-50%);
+    z-index: 12000;
+    pointer-events: auto;
+    cursor: pointer;
+    animation: ch-chest-pop 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.ch-chest-overlay.is-leaving {
+    animation: ch-chest-fade-out 0.32s ease-in forwards;
+}
+
+.ch-chest-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    min-width: 260px;
+    max-width: min(92vw, 420px);
+    padding: 16px 22px;
+    border-radius: 12px;
+    background: rgba(20, 16, 12, 0.96);
+    border: 1.5px solid rgba(218, 175, 86, 0.7);
+    box-shadow: 0 12px 34px rgba(0, 0, 0, 0.58), 0 0 24px rgba(218, 175, 86, 0.22);
+    color: #f3e8d2;
+    text-align: center;
+}
+
+.ch-chest-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, rgba(255, 224, 130, 0.28), rgba(218, 175, 86, 0.1));
+    border: 1px solid rgba(218, 175, 86, 0.55);
+    color: #f4c95d;
+    font-size: 1.35rem;
+    box-shadow: 0 0 14px rgba(244, 201, 93, 0.28);
+    animation: ch-chest-icon-bounce 0.55s ease-out both;
+}
+
+.ch-chest-title {
+    font-size: 1.08rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    color: #f7d77d;
+}
+
+.ch-chest-sub {
+    font-size: 0.84rem;
+    color: rgba(243, 232, 210, 0.78);
+}
+
+.ch-chest-loot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 2px;
+}
+
+.ch-chest-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    border: 1px solid rgba(218, 175, 86, 0.38);
+    background: rgba(255, 255, 255, 0.06);
+    color: #f3e8d2;
+}
+
+.ch-chest-pill.is-gold {
+    background: rgba(218, 175, 86, 0.18);
+    border-color: rgba(218, 175, 86, 0.65);
+    color: #ffe08a;
+}
+
+.ch-chest-pill.is-item {
+    background: rgba(114, 176, 218, 0.15);
+    border-color: rgba(114, 176, 218, 0.5);
+    color: #cfe8fb;
+}
+
+.ch-chest-pill.is-quest {
+    background: rgba(226, 152, 74, 0.22);
+    border-color: rgba(244, 189, 102, 0.8);
+    color: #ffe2b3;
+}
+
+.ch-rank-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: 700;
+    background: rgba(0, 0, 0, 0.35);
+    border: 1px solid #e2c27a;
+}
+
+/* ===== Oleada U4: Barra de carga y comparativa Witcher 3 ===== */
+.ch-weight-total.is-heavy {
+    color: #f87171;
+    font-weight: 700;
+}
+
+.ch-weight-bar {
+    width: 100%;
+    height: 6px;
+    margin: 4px 0 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+}
+
+.ch-weight-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #86efac, #e2c27a);
+    transition: width 0.2s ease;
+}
+
+.ch-weight-bar.is-heavy .ch-weight-fill {
+    background: linear-gradient(90deg, #f59e0b, #ef4444);
+}
+
+.ch-cmp-wrap {
+    display: inline-flex;
+    gap: 4px;
+    margin-left: 4px;
+}
+
+.ch-cmp-pill {
+    padding: 1px 6px;
+    border-radius: 999px;
+    font-size: 0.68rem;
+    font-weight: 700;
+}
+
+.ch-cmp-up {
+    color: #86efac;
+    background: rgba(74, 222, 128, 0.16);
+    border: 1px solid rgba(74, 222, 128, 0.45);
+}
+
+.ch-cmp-down {
+    color: #fca5a5;
+    background: rgba(248, 113, 113, 0.16);
+    border: 1px solid rgba(248, 113, 113, 0.45);
 }

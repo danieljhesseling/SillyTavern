@@ -24,10 +24,59 @@ const text = (value) => String(value ?? '').trim();
  * presentan (J1.4): el texto dice «llegáis empapados» o «empapadas» según quién va.
  */
 export const HIRELINGS = [
-    { name: 'Gerd el Mellado', className: 'guerrero', strength: 15, dexterity: 12, gender: 'Hombre' },
-    { name: 'Nella Tresflechas', className: 'explorador', strength: 11, dexterity: 16, gender: 'Mujer' },
-    { name: 'Osric Mediapaga', className: 'guerrero', strength: 16, dexterity: 10, gender: 'Hombre' },
+    {
+        name: 'Gerd el Mellado',
+        className: 'guerrero',
+        strength: 15,
+        dexterity: 12,
+        gender: 'Hombre',
+        pitch: 'Treinta campañas y ni una muesca en el escudo que no me haya pagado bien. Yo aguanto la puerta; tú haces el resto.',
+        greeting: 'Hecho. Ponme delante cuando silben las flechas y nos llevaremos de maravilla.',
+    },
+    {
+        name: 'Nella Tresflechas',
+        className: 'explorador',
+        strength: 11,
+        dexterity: 16,
+        gender: 'Mujer',
+        pitch: 'No hablo mucho, pero veo el rastro antes que el perro y mi flecha llega antes que el grito.',
+        greeting: 'Trato cerrado. Avísame si quieres que revise el camino antes de que metamos el pie.',
+    },
+    {
+        name: 'Osric Mediapaga',
+        className: 'guerrero',
+        strength: 16,
+        dexterity: 10,
+        gender: 'Hombre',
+        pitch: 'Cobro media paga porque me quedo con lo que nadie ve. Puertas cerradas, trampas y espaldas descuidadas: mi especialidad.',
+        greeting: 'Sabia elección. Tú distráelos de frente y yo me encargo de los cerrojos… y de los bolsillos.',
+    },
 ];
+
+/**
+ * Frase en personaje que dice un mercenario al unirse al grupo.
+ *
+ * @param {any} offer
+ * @returns {string}
+ */
+export function hireGreetingFor(offer) {
+    const own = text(offer?.greeting);
+    if (own) return own;
+    const role = text(offer?.className).toLowerCase();
+    if (/guerrer|b[aá]rbar|palad[ií]n/.test(role)) {
+        return 'Trato hecho. Mantén el paso y yo me encargo de que nadie rompa la línea.';
+    }
+    if (/explor|p[ií]car/.test(role)) {
+        return 'Hecho. Iré por delante mirando las sombras y te aviso si algo huele mal.';
+    }
+    if (/mag|hechicer|bruj/.test(role)) {
+        return 'Acepto el acuerdo. Dame un instante de calma al fondo y verás arder lo que haga falta.';
+    }
+    if (/cl[eé]rig|druid|bard/.test(role)) {
+        return 'Cuento contigo y tú conmigo. Mientras sigamos juntos, nadie caerá sin pelea.';
+    }
+    return 'Trato cerrado. Recojo mis cosas y salgo contigo cuando quieras.';
+}
 
 /**
  * La vida de un mercenario de ese nivel.

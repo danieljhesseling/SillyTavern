@@ -334,8 +334,8 @@ export async function openMeetupScene({
             // D-J60: en la caja, lo que dice quien está en la placa y lo que contestas; lo demás, al aviso.
             const split = splitLines(beatLines(view));
             for (const line of split.box) {
+                if (line.kind === 'you') continue;
                 const p = el('p', `qd-line qd-${line.kind}`);
-                if (line.kind === 'you') p.appendChild(el('span', 'qd-who', 'Tú'));
                 p.appendChild(document.createTextNode(shownText(line.text, { mask: line.kind === 'then' })));
                 lines.appendChild(p);
             }
@@ -474,7 +474,7 @@ export async function openInvitation({
                     label: text(reply.text),
                     run: () => {
                         talkReply = index;
-                        shown.push({ kind: 'you', text: text(reply.text) });
+                        shown.length = 0;
                         if (text(reply.then)) shown.push({ kind: 'then', text: text(reply.then) });
                         shown.push({ kind: 'say', text: text(ask) });
                         phase = 'ask';

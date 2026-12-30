@@ -16,6 +16,7 @@ import { createEncounter, normalizeEncounter } from '../game-engine/combat/turn-
 import { weaponDamage, weaponRange, weaponOf } from '../game-engine/rules/equipment.js';
 import { attackBonusParts } from '../game-engine/rules/attack-bonus.js';
 import { isLightWeapon } from '../game-engine/rules/weapon-mastery.js';
+import { heightAttackBonus } from '../game-engine/board/heights.js';
 import { brawlOf, fistsFor, FIST_REACH_FEET } from '../game-engine/combat/brawl.js';
 import { combatEncounter } from './state.js';
 
@@ -96,7 +97,7 @@ export function nextRandom() {
 
 export function rollDiceDetailed(formula, fallbackSides = 20) {
     const normalized = String(formula || '').trim() || `1d${fallbackSides}`;
-    const match = normalized.match(/^(\d+)d(\d+)([+-]\d+)?$/i);
+    const match = normalized.match(/^(\d+)d(\d+)\s*([+-]\s*\d+)?$/i);
     if (!match) {
         const total = Math.floor(nextRandom() * fallbackSides) + 1;
         return { formula: normalized, rolls: [total], modifier: 0, total, natural: total };
@@ -104,7 +105,7 @@ export function rollDiceDetailed(formula, fallbackSides = 20) {
 
     const count = Math.max(1, parseInt(match[1], 10) || 1);
     const sides = Math.max(2, parseInt(match[2], 10) || fallbackSides);
-    const modifier = parseInt(match[3] || '0', 10) || 0;
+    const modifier = parseInt((match[3] || '0').replace(/\s+/g, ''), 10) || 0;
     const rolls = [];
     for (let index = 0; index < count; index++) {
         rolls.push(Math.floor(nextRandom() * sides) + 1);

@@ -742,6 +742,10 @@ function watchBoardInput() {
  *   nombre, para decir en cuál está una casilla.
  * @param {Array<{x: number, y: number, zoneId: string, kind: string, icon: string, label: string, tell: string}>} [options.spellZones] -
  *   J19.6: las zonas de conjuro, como las da `zoneOverlay`.
+ * @param {Array<{x: number, y: number, kind: string, rounds: number}>} [options.surfaces] -
+ *   Oleada C3: superficies elementales persistentes (`board/surfaces.js`).
+ * @param {Array<{name?: string, cells?: Array<{x: number, y: number}>, resolvesOnRound?: number, damageDice?: string, saveDc?: number}>} [options.telegraphs] -
+ *   Oleada C4: zonas de ataque telegrafiadas de jefe (`combat/boss-phases.js`).
  * @param {number|string|null} [options.followTokenId] - J12.13: la ficha que sigue la cámara (quien abre la marcha,
  *   o a quien le toca). En un tablero grande, que no cabe entero con casillas que se lean, la vista se acerca y,
  *   cada vez que esa ficha cambia de sitio (`followKey`), si se acerca al borde, se centra en ella.
@@ -788,6 +792,8 @@ export function renderLocationView(target, options) {
         elevation = null,
         zones = [],
         spellZones = [],
+        surfaces = [],
+        telegraphs = [],
         followTokenId = null,
         followKey = '',
         vtt = null,
@@ -1451,6 +1457,38 @@ export function renderLocationView(target, options) {
             terrainLayer.append(el);
         }
 
+        // Oleada C3: superficies elementales persistentes (DOS2/BG3) con chapa de rondas.
+        for (const surf of surfaces || []) {
+            if (!surf || Number(surf.rounds) <= 0) continue;
+            const sx = Number(surf.x);
+            const sy = Number(surf.y);
+            if (!(sx >= 0 && sy >= 0 && sx < gridWidth && sy < gridHeight)) continue;
+            const rounds = Math.max(1, Math.trunc(Number(surf.rounds) || 1));
+            const label = String(surf.kind || 'superficie').replace(/_/g, ' ');
+            const el = $('<div class="wm-surface"></div>')
+                .attr('data-surface', String(surf.kind || ''))
+                .attr('title', `Superficie: ${label} (${rounds} ronda${rounds === 1 ? '' : 's'})`)
+                .css({ left: sx * cellW + 'px', top: sy * cellH + 'px', width: cellW + 'px', height: cellH + 'px' });
+            el.append($('<span class="wm-surface-rounds"></span>').text(`${rounds}`));
+            terrainLayer.append(el);
+        }
+
+        // Oleada C4: ataques telegrafiados de jefe (Into the Breach / Darkest Dungeon).
+        for (const tg of telegraphs || []) {
+            if (!tg || !Array.isArray(tg.cells)) continue;
+            const tip = `${tg.name || 'Ataque telegrafiado'} · Ronda ${tg.resolvesOnRound || '?'} · ${tg.damageDice || '3d6'} (Salv. CD ${tg.saveDc || 14})`;
+            for (const c of tg.cells) {
+                const tx = Number(c?.x);
+                const ty = Number(c?.y);
+                if (!(tx >= 0 && ty >= 0 && tx < gridWidth && ty < gridHeight)) continue;
+                const el = $('<div class="wm-telegraph-cell"></div>')
+                    .attr('title', tip)
+                    .css({ left: tx * cellW + 'px', top: ty * cellH + 'px', width: cellW + 'px', height: cellH + 'px' });
+                el.append('<i class="fa-solid fa-triangle-exclamation wm-telegraph-icon" aria-hidden="true"></i>');
+                terrainLayer.append(el);
+            }
+        }
+
         // J12.10: lo alto de un mapa con cotas, un poco más claro cuanto más alto, y los
         // acantilados como una raya gruesa en el borde que no se cruza andando.
         // J20.6: también de una vez, y en un tablero grande solo lo que se ve.
@@ -1638,11 +1676,11 @@ export function renderLocationView(target, options) {
         }
 
         const last = plan.cells[plan.cells.length - 1];
-        // Idea 1: quien te golpearia al salir de su alcance, dicho antes de pulsar.
+        // Idea 1 + Oleada C5: aviso explícito de ataque de oportunidad antes de confirmar el movimiento.
         const provokes = Array.isArray(plan.provokes) ? plan.provokes : [];
         if (provokes.length > 0) highlightsLayer.find('.wm-path-step').addClass('wm-path-provoke');
         const said = [`${plan.feet} pies`];
-        if (provokes.length > 0) said.push(`te golpea ${provokes.join(', ')}`);
+        if (provokes.length > 0) said.push(`⚠ AoO: ${provokes.join(', ')}`);
         if (armed) said.push(plan.ok ? 'toca otra vez para ir' : 'no llegas');
         const cost = $('<div class="wm-path-cost"></div>')
             .text(said.join(' · '))

@@ -257,3 +257,28 @@ export function describeMonster(monster) {
         text(monster.profile),
     ].filter(Boolean).join(' · ');
 }
+
+/**
+ * Oleada 3 (M5.3): Inspector de Bestiario progresivo según tirada de Naturaleza/Arcana
+ * o estudio previo en el Gremio.
+ * @param {{creature: any, checkTotal?: number, studied?: boolean}} input
+ */
+export function inspectCreature({ creature, checkTotal = 0, studied = false }) {
+    if (!creature) return { tier: 0, lines: [] };
+    const tier = studied ? 3 : checkTotal >= 18 ? 3 : checkTotal >= 14 ? 2 : checkTotal >= 10 ? 1 : 0;
+    /** @type {string[]} */
+    const lines = [];
+    if (tier >= 1) {
+        lines.push(`${text(creature.name)} · CR ${creature.cr ?? '?'} (${text(creature.profile) || 'agresivo'})`);
+    }
+    if (tier >= 2) {
+        if (Array.isArray(creature.resistances) && creature.resistances.length > 0) lines.push(`Resiste: ${creature.resistances.join(', ')}`);
+        if (Array.isArray(creature.immunities) && creature.immunities.length > 0) lines.push(`Inmune: ${creature.immunities.join(', ')}`);
+        if (Array.isArray(creature.vulnerabilities) && creature.vulnerabilities.length > 0) lines.push(`Vulnerable: ${creature.vulnerabilities.join(', ')}`);
+    }
+    if (tier >= 3) {
+        if (creature.weakness) lines.push(`Debilidad: ${text(creature.weakness)}`);
+        if (creature.legendary) lines.push('Amenaza legendaria: posee resistencias y acciones de ronda.');
+    }
+    return { tier, lines };
+}

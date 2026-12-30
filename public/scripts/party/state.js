@@ -40,6 +40,11 @@ export let currentBoardName = '';
 /** @param {string} value */
 export function setCurrentBoardName(value) { currentBoardName = value; }
 
+/** Tablero táctico efímero generado al vuelo para combates fuera de tablero (Overworld/Abismo/Caza). @type {any} */
+export let dynamicCombatBoard = null;
+/** @param {any} value */
+export function setDynamicCombatBoard(value) { dynamicCombatBoard = value; }
+
 /**
  * Las facciones del mundo abierto, ya leidas.
  *

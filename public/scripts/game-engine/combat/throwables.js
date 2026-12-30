@@ -51,7 +51,121 @@ export const THROWABLES = {
         condition: 'Restrained',
         rounds: 2,
     },
+    fuego_alquimico: {
+        name: 'Fuego alquímico',
+        label: 'Fuego alquímico',
+        icon: 'fa-fire-flame-curved',
+        rangeFeet: 20,
+        detail: 'Estalla en llamas (2d6 fuego) y prende la casilla.',
+        damageDice: '2d6',
+    },
+    frasco_escarcha: {
+        name: 'Frasco de escarcha',
+        label: 'Frasco de escarcha',
+        icon: 'fa-snowflake',
+        rangeFeet: 20,
+        detail: 'Hiela el impacto (2d4 frío) y ralentiza al objetivo.',
+        damageDice: '2d4',
+        condition: 'Ralentizado',
+        rounds: 2,
+    },
+    bomba_humo: {
+        name: 'Bomba de humo',
+        label: 'Bomba de humo',
+        icon: 'fa-smog',
+        rangeFeet: 20,
+        detail: 'Ciega brevemente al rival y dificulta los disparos.',
+        condition: 'Blinded',
+        rounds: 1,
+    },
+    frasco_acido: {
+        name: 'Frasco de ácido',
+        label: 'Frasco de ácido',
+        icon: 'fa-flask',
+        rangeFeet: 20,
+        detail: 'Corroe carne y armadura (2d6 ácido).',
+        damageDice: '2d6',
+    },
+    granada_aturdidora: {
+        name: 'Granada aturdidora',
+        label: 'Granada aturdidora',
+        icon: 'fa-bolt',
+        rangeFeet: 20,
+        detail: 'Destello ensordecedor que aturde 1 ronda.',
+        condition: 'Stunned',
+        rounds: 1,
+    },
+    bola_veneno: {
+        name: 'Vial de toxina',
+        label: 'Vial de toxina',
+        icon: 'fa-skull-crossbones',
+        rangeFeet: 20,
+        detail: 'Impregna de veneno al objetivo (1d6 veneno y Envenenado).',
+        damageDice: '1d6',
+        condition: 'Poisoned',
+        rounds: 2,
+    },
+    agua_bendita: {
+        name: 'Agua bendita',
+        label: 'Agua bendita',
+        icon: 'fa-sun',
+        rangeFeet: 20,
+        detail: '2d6 radiante contra no-muertos y demonios.',
+        damageDice: '2d6',
+    },
+    abrojos: {
+        name: 'Bolsa de abrojos',
+        label: 'Lanzar abrojos',
+        icon: 'fa-thumbtack',
+        rangeFeet: 15,
+        detail: 'Frena y daña ligeramente a quien cruce la casilla.',
+        damageDice: '1d4',
+        condition: 'Ralentizado',
+        rounds: 2,
+    },
+    frasco_trueno: {
+        name: 'Piedra de trueno',
+        label: 'Piedra de trueno',
+        icon: 'fa-burst',
+        rangeFeet: 20,
+        detail: 'Estallido sónico que empuja y derriba (1d8 trueno).',
+        damageDice: '1d8',
+        condition: 'Prone',
+        rounds: 1,
+    },
+    polvo_ciego: {
+        name: 'Polvo cegador',
+        label: 'Polvo cegador',
+        icon: 'fa-eye-slash',
+        rangeFeet: 10,
+        detail: 'Ciega al enemigo cercano durante 1 ronda.',
+        condition: 'Blinded',
+        rounds: 1,
+    },
 };
+
+/** Aceites y venenos aplicables a la hoja por 3 turnos (Oleada 2, M4.4). */
+export const BLADE_COATINGS = {
+    veneno_paralizante: { id: 'veneno_paralizante', label: 'Veneno paralizante', dice: '1d6', damageType: 'Poison', turns: 3, condition: 'Poisoned' },
+    aceite_plateado: { id: 'aceite_plateado', label: 'Aceite plateado', dice: '1d6', damageType: 'Radiant', turns: 3, condition: '' },
+    aceite_igneo: { id: 'aceite_igneo', label: 'Aceite ígneo', dice: '1d6', damageType: 'Fire', turns: 3, condition: '' },
+    escarcha_liquida: { id: 'escarcha_liquida', label: 'Escarcha líquida', dice: '1d6', damageType: 'Cold', turns: 3, condition: 'Ralentizado' },
+};
+
+/**
+ * Aplica un aceite o veneno al arma activa del personaje.
+ * @param {any} member
+ * @param {string} coatingId
+ */
+export function applyBladeCoating(member, coatingId) {
+    const coating = /** @type {Record<string, any>} */ (BLADE_COATINGS)[String(coatingId)];
+    if (!coating) return { ok: false, patch: null, line: 'Recubrimiento desconocido.' };
+    return {
+        ok: true,
+        patch: { bladeCoating: { ...coating, left: coating.turns } },
+        line: `${String(member?.name ?? 'El héroe')} impregna su arma con ${coating.label} (${coating.turns} turnos).`,
+    };
+}
 
 /** Lo que se coge del tablero para tirarlo (idea 8). */
 export const SCENERY = {

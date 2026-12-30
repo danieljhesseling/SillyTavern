@@ -2,7 +2,7 @@
 title: Anexo del Gem de campañas — el contrato entero y las muestras largas
 tags: [gem, gemini, campanas, contrato, anexo]
 created: 2026-10-02
-updated: 2026-10-04
+updated: 2026-12-27
 author: generado por tools/gem-instructions.mjs
 ---
 
@@ -18,7 +18,7 @@ mandan sobre cualquier cosa de aquí.
 
 # Contrato del paquete de campaña
 
-Versión 1. Generado desde el motor el 2026-10-04.
+Versión 1. Generado desde el motor el 2026-12-27.
 
 Devuelve **solo JSON válido** que cumpla este esquema. Una sección por respuesta si el
 libro es largo; el orden recomendado es: world → locations → confidants → npcs → bestiary → items → boards → quests → heroes → dialogues → plot.
@@ -481,6 +481,202 @@ libro es largo; el orden recomendado es: world → locations → confidants → 
           "type": "string",
           "description": "La estación en la que empieza: primavera, verano, otono o invierno. Cada una dura 56 días. Sin nada, otoño."
         },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "guiado",
+            "semiabierto",
+            "abierto"
+          ],
+          "description": "Cómo se juega la campaña: \"guiado\" (por defecto si se omite, va por donde manda la historia), \"semiabierto\" (viaje libre, facciones vivas y plazos opcionales marcados) o \"abierto\" (sandbox sin plazos del hilo, acepta también \"sandbox\")."
+        },
+        "map": {
+          "type": "object",
+          "description": "Imagen de fondo del mapa del mundo (desde public/, por ejemplo \"mundos/strahd/mapas/barovia.webp\").",
+          "properties": {
+            "image": {
+              "type": "string",
+              "description": "Ruta relativa dentro de public/."
+            }
+          }
+        },
+        "regions": {
+          "type": "array",
+          "description": "Las regiones del mundo con bioma, peligro (0–3), tramo de nivel recomendado y tabla de encuentros.",
+          "items": {
+            "type": "object",
+            "required": [
+              "name"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Identificador único de la región (si falta, se deriva del nombre)."
+              },
+              "name": {
+                "type": "string",
+                "description": "Nombre de la región, tal como se usa en locations[].region."
+              },
+              "biome": {
+                "type": "string",
+                "description": "Bioma principal: bosque, exterior, pantano, nieve, cueva…"
+              },
+              "danger": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3,
+                "description": "0 tranquilo, 1 vigilado, 2 peligroso, 3 mortal."
+              },
+              "levels": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 20
+                },
+                "minItems": 2,
+                "maxItems": 2,
+                "description": "Tramo de nivel recomendado `[min, max]`."
+              },
+              "description": {
+                "type": "string"
+              },
+              "encounters": {
+                "type": "array",
+                "description": "Encuentros y sucesos de camino propios de la región.",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "weight": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "franjas": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "manana, tarde, noche."
+                    },
+                    "seasons": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "enemies": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Nombres exactos del bestiario."
+                    },
+                    "suceso": {
+                      "type": "string",
+                      "description": "Id de un suceso en vez de pelea."
+                    },
+                    "label": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "draws": {
+          "type": "array",
+          "description": "Lecturas sorteadas al inicio de la partida con la semilla (como el Tarokka de Strahd).",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "options"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "deck": {
+                "type": "string"
+              },
+              "options": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "card": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "place": {
+                      "type": "string"
+                    },
+                    "npc": {
+                      "type": "string"
+                    },
+                    "item": {
+                      "type": "string"
+                    },
+                    "note": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "hunter": {
+          "type": "object",
+          "description": "Enemigo cazador que acumula presión al viajar y embosca al grupo.",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "enemyName": {
+              "type": "string"
+            },
+            "cadenceDays": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "startDay": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "maxPressure": {
+              "type": "integer",
+              "minimum": 2
+            },
+            "regions": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "omens": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
         "levels": {
           "type": "array",
           "items": {
@@ -659,6 +855,94 @@ libro es largo; el orden recomendado es: world → locations → confidants → 
                 "gateNote": {
                   "type": "string",
                   "description": "Lo que se ve mientras está cerrado: «Los de la Cofradía no dejan pasar a forasteros»."
+                },
+                "franjas": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 3,
+                  "description": "Tramo corto medido en franjas del día (mañana, tarde, noche) en vez de días enteros."
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "camino",
+                    "sendero",
+                    "rio",
+                    "paso",
+                    "campo_traviesa"
+                  ],
+                  "description": "Tipo de ruta; afecta al riesgo de encuentro."
+                },
+                "danger": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 3,
+                  "description": "Peligro específico de esta ruta (si falta, se usa el de la región)."
+                }
+              }
+            }
+          },
+          "states": {
+            "type": "array",
+            "description": "Estados mutables del sitio (asediado, quemado, en fiesta…) con variantes de descripción, servicios, peligro y fondo.",
+            "items": {
+              "type": "object",
+              "required": [
+                "id"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "art": {
+                  "type": "string",
+                  "description": "Variante gráfica de fondo (ruta relativa o id de sitios/)."
+                },
+                "servicesAdd": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "servicesRemove": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "npcsHide": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "npcsShow": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "dangerDelta": {
+                  "type": "integer",
+                  "minimum": -3,
+                  "maximum": 3
+                },
+                "when": {
+                  "type": "object",
+                  "properties": {
+                    "faction": {
+                      "type": "string"
+                    },
+                    "goalKind": {
+                      "type": "string"
+                    }
+                  }
                 }
               }
             }
@@ -1580,6 +1864,155 @@ libro es largo; el orden recomendado es: world → locations → confidants → 
                 "once": {
                   "type": "boolean",
                   "description": "Si salta una vez y se acaba (unos dardos). Sin decirlo, vuelve a armarse (una losa)."
+                }
+              }
+            }
+          },
+          "floors": {
+            "type": "array",
+            "description": "Plantas conectadas de una mazmorra multipiso (escaleras y atajos persistentes entre visitas).",
+            "items": {
+              "type": "object",
+              "required": [
+                "name"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "floor": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "depth": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "up": {
+                  "type": "string"
+                },
+                "down": {
+                  "type": "string"
+                },
+                "map": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "partyStart": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "x": {
+                        "type": "integer"
+                      },
+                      "y": {
+                        "type": "integer"
+                      }
+                    }
+                  }
+                },
+                "enemies": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "x": {
+                        "type": "integer"
+                      },
+                      "y": {
+                        "type": "integer"
+                      }
+                    }
+                  }
+                },
+                "links": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                },
+                "shortcuts": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          },
+          "rules": {
+            "type": "array",
+            "description": "Reglas declarativas del tablero (auras, peligros por ronda, refuerzos o cambios de terreno).",
+            "items": {
+              "type": "object",
+              "required": [
+                "id"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "aura",
+                    "hazard_round",
+                    "reinforcement",
+                    "terrain_shift"
+                  ]
+                },
+                "trigger": {
+                  "type": "string",
+                  "enum": [
+                    "round_start",
+                    "round_end",
+                    "half_hp"
+                  ]
+                },
+                "everyRounds": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "once": {
+                  "type": "boolean"
+                },
+                "damage": {
+                  "type": "string"
+                },
+                "damageType": {
+                  "type": "string"
+                },
+                "save": {
+                  "type": "string"
+                },
+                "dc": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 30
+                },
+                "condition": {
+                  "type": "string"
+                },
+                "spawn": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "terrain": {
+                  "type": "string"
+                },
+                "line": {
+                  "type": "string"
                 }
               }
             }
@@ -2581,6 +3014,49 @@ libro es largo; el orden recomendado es: world → locations → confidants → 
                   "miedosa",
                   "orgullosa"
                 ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "sucesos": {
+      "type": "array",
+      "description": "Sucesos propios de la campaña con disparadores de facción, reputación, región o franja horaria (S2.2, D-J42).",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "text"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "when": {
+            "type": "object",
+            "properties": {
+              "faction": {
+                "type": "string",
+                "description": "Id de facción."
+              },
+              "standing": {
+                "type": "integer",
+                "description": "Reputación mínima o exacta."
+              },
+              "region": {
+                "type": "string",
+                "description": "Nombre o id de la región donde puede salir."
+              },
+              "franja": {
+                "type": "string",
+                "description": "Franja del día: mañana, tarde o noche."
               }
             }
           }
@@ -3611,6 +4087,28 @@ crear cobertura y rutas, y no dibujes una sala vacía.
 - `S` estatua con las manos vacías (no se pisa; se le pone una gema; con todas puestas, se abren las puertas con llave del tablero)
 - `g` gema en un pedestal (no se pisa; se coge estando al lado; pon tantas como estatuas)
 - `p` palanca doble (no se pisa; pon dos lejos una de otra: se bajan a la vez, en la misma ronda o con alguien en cada una, y abren las puertas con llave)
+
+## Contrato único de mundo semiabierto y abierto
+
+Estas claves son compartidas por ambos Gems (compilador y guionista). Todas son opcionales:
+una campaña guiada clásica sigue funcionando igual sin ellas.
+
+| Clave | Sección | Qué controla | Ejemplo |
+| :--- | :--- | :--- | :--- |
+| `world.mode` | `world` | Modo de juego: `"guiado"` (por defecto), `"semiabierto"` o `"abierto"`. | `"mode": "abierto"` |
+| `world.map` | `world` | Imagen ilustrativa del mapa del mundo (`{ image: "mundos/.../mapa.webp" }`). | `"map": { "image": "mundos/mi_mundo/mapas/mapa.webp" }` |
+| `world.regions` | `world` | Regiones con `name`, `biome`, `danger` (0–3), `levels: [min, max]` y `encounters[]` por franja/estación. | `"regions": [{ "name": "Valle Alto", "biome": "bosque", "danger": 1, "levels": [1, 3], "encounters": [] }]` |
+| `world.draws` | `world` | Lecturas sorteadas al iniciar la partida con la semilla (como el Tarokka). | `"draws": [{ "id": "reliquia", "name": "El tomo perdido", "options": [{ "card": "La Estrella", "place": "Torre Alta", "label": "En lo alto de la torre." }] }]` |
+| `world.hunter` | `world` | Enemigo cazador que acumula presión al viajar y embosca usando un enemigo real del bestiario. | `"hunter": { "name": "El Lobo Cenizo", "enemyName": "Lobo alfa", "cadenceDays": 4, "maxPressure": 6, "regions": ["Valle Alto"] }` |
+| `locations[].states` | `locations` | Estados mutables del sitio (`id`, `label`, `art`, `servicesAdd/Remove`, `dangerDelta`, `when`). | `"states": [{ "id": "asediado", "label": "Asediado", "dangerDelta": 1 }]` |
+| `locations[].routes.franjas` | `locations` | Tramos cortos medidos en franjas del día (1–3: mañana, tarde, noche). | `"franjas": 2` |
+| `locations[].routes.kind` | `locations` | Tipo de ruta (`camino`, `sendero`, `rio`, `paso`, `campo_traviesa`). | `"kind": "sendero"` |
+| `locations[].routes.danger` | `locations` | Peligro propio de la ruta (0–3). | `"danger": 2` |
+| `sucesos[].when.region` | `sucesos` | Disparador de suceso por nombre o id de región. | `"region": "Valle Alto"` |
+| `sucesos[].when.franja` | `sucesos` | Disparador de suceso por franja horaria (`mañana`, `tarde`, `noche`). | `"franja": "noche"` |
+| `boards[].floors` | `boards` | Plantas de una mazmorra multipiso persistente (`name`, `floor`, `up`, `down`, `shortcuts`). | `"floors": [{ "name": "Nivel 2", "floor": 2, "up": "Nivel 1" }]` |
+| `boards[].rules` | `boards` | Reglas declarativas de tablero (`id`, `kind`, `trigger`, `everyRounds`, `once`, `damage`, `line`). | `"rules": [{ "id": "niebla", "kind": "hazard_round", "trigger": "round_start", "everyRounds": 2, "damage": "1d4", "line": "La bruma cala los huesos." }]` |
+
 
 ## Muestra de un paquete completo
 

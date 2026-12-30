@@ -41,6 +41,13 @@ import { spellById, magicInData } from '../rules/grimoire.js';
 import { resolveGender } from './grammar.js';
 import { companionStoryRows, hasStories, STORIES_KEY } from './companion-stories.js';
 import { traitsOf } from '../combat/monster-traits.js';
+import { normalizeWorldMode } from './world-mode.js';
+import { readRegions } from '../world/regions.js';
+import { normalizeLocationStates } from '../world/location-states.js';
+import { normalizeDraws } from '../world/world-draws.js';
+import { normalizeHunter } from '../world/hunter.js';
+import { normalizeFloors } from '../board/multi-floor.js';
+import { normalizeBoardRules } from '../board/board-rules.js';
 
 /**
  * @typedef {Object} EntrySpec
@@ -422,6 +429,8 @@ export function buildImportPlan(raw, options = {}) {
             // cada uno va por nombre: el mundo no guarda los ids de la gente.
             ...(inside.length > 0 ? { places: inside } : {}),
             ...(sights.length > 0 ? { sights } : {}),
+            ...(Array.isArray(place.states) && place.states.length > 0
+                ? { states: normalizeLocationStates(place.states) } : {}),
             // Los caminos, con lo que cuesta andarlos. Es lo que lee el viaje.
             routes: (Array.isArray(place.routes) ? place.routes : [])
                 .filter((/** @type {any} */ route) => text(route?.to))
@@ -437,6 +446,11 @@ export function buildImportPlan(raw, options = {}) {
                     // J10.1: se abre por reputación, fama o llaves (`route-gates.js`), y por qué no.
                     ...(Array.isArray(route.opensWith) && route.opensWith.length > 0 ? { opensWith: route.opensWith } : {}),
                     ...(text(route.gateNote) ? { gateNote: text(route.gateNote) } : {}),
+                    // S1.2: tramos en franjas, tipo de camino y peligro propio.
+                    ...(Number(route.franjas) > 0 ? { franjas: Math.min(3, Math.max(1, Math.floor(Number(route.franjas)))) } : {}),
+                    ...(text(route.kind) ? { kind: text(route.kind) } : {}),
+                    ...(route.danger !== undefined && route.danger !== null && Number.isFinite(Number(route.danger))
+                        ? { danger: Math.max(0, Math.min(3, Math.floor(Number(route.danger)))) } : {}),
                 })),
             // J10.5: dónde se dibuja en el mapa de la campaña (de 0 a 100), si el paquete lo dice.
             ...(Number.isFinite(Number(place.map?.x)) && Number.isFinite(Number(place.map?.y))
@@ -522,6 +536,11 @@ export function buildImportPlan(raw, options = {}) {
             ...(board.parley && typeof board.parley === 'object' ? { parley: board.parley } : {}),
             // J5.2: lo que guarda cada cofre (el tesoro de una sala o de un sitio); lo abre `party/loot.js`.
             ...(Array.isArray(board.chests) && board.chests.length > 0 ? { chests: board.chests } : {}),
+            // S5 y B6: plantas de mazmorra multipiso y reglas declarativas de tablero.
+            ...(Array.isArray(board.floors) && board.floors.length > 0
+                ? { floors: normalizeFloors({ boards: board.floors }) } : {}),
+            ...(Array.isArray(board.rules) && board.rules.length > 0
+                ? { rules: normalizeBoardRules(board.rules) } : {}),
         });
     }
 
@@ -566,6 +585,16 @@ export function buildImportPlan(raw, options = {}) {
             description: text(pack.world.synopsis),
             // Idea 74: la estación en la que empieza. Sin nada, otoño.
             ...(text(pack.world.season) ? { season: text(pack.world.season) } : {}),
+            // S0.2: modo de la campaña (`guiado`, `semiabierto` o `abierto`).
+            ...(text(pack.world.mode) ? { worldMode: normalizeWorldMode(pack.world.mode) } : {}),
+            // S1.1 / S1.4: imagen del mapa del mundo y regiones con nivel, peligro y encuentros.
+            ...(text(pack.world.map?.image) ? { worldMapImage: text(pack.world.map.image) } : {}),
+            ...(Array.isArray(pack.world.regions) && pack.world.regions.length > 0
+                ? { regions: readRegions(pack.world.regions, [...locations.values()]) } : {}),
+            // S6 / S7: sorteo del mundo (Tarokka) y enemigo cazador.
+            ...(Array.isArray(pack.world.draws) && pack.world.draws.length > 0
+                ? { worldDraws: normalizeDraws(pack.world.draws) } : {}),
+            ...(pack.world.hunter ? { hunter: normalizeHunter(pack.world.hunter) } : {}),
             worldMapUrl: '',
             // Las escondidas no estan en el mapa hasta que un hito del hilo las revela: asi
             // nada que liste sitios tiene que saber que existen.

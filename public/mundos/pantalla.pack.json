@@ -6024,7 +6024,21 @@
             {
               "id": "de-donde-lobos",
               "text": "¿De dónde salen los lobos que parpadean?",
-              "next": "loba"
+              "next": "loba",
+              "if": [
+                {
+                  "milestone": {
+                    "id": "los-lobos-repetidos",
+                    "is": "open"
+                  }
+                },
+                {
+                  "milestone": {
+                    "id": "los-lobos-repetidos",
+                    "is": "done"
+                  }
+                }
+              ]
             },
             {
               "id": "llevame-loba",
@@ -6046,9 +6060,22 @@
             {
               "id": "huellas-al-reves",
               "text": "Las veredas copiadas se notan: las huellas van al revés.",
-              "if": {
-                "class": "Explorador"
-              },
+              "if": [
+                {
+                  "class": "Explorador",
+                  "milestone": {
+                    "id": "los-lobos-repetidos",
+                    "is": "open"
+                  }
+                },
+                {
+                  "class": "Explorador",
+                  "milestone": {
+                    "id": "los-lobos-repetidos",
+                    "is": "done"
+                  }
+                }
+              ],
               "effects": [
                 {
                   "attitude": 1
@@ -6167,7 +6194,18 @@
                   "rumor": "r-torre-cuatro"
                 }
               ],
-              "next": "cuarta"
+              "next": "cuarta",
+              "if": [
+                {
+                  "said": "quien-torres"
+                },
+                {
+                  "milestone": {
+                    "id": "las-ruinas",
+                    "is": "done"
+                  }
+                }
+              ]
             },
             {
               "id": "copla-bardo",

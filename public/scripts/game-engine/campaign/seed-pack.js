@@ -26,6 +26,9 @@ import { rollFactions } from './factions.js';
 import { derive, cleanSeed } from './seed.js';
 import { guessPlaceType, fillPackGaps } from './pack-fill.js';
 import { steadyCompendium, withActThread, needsActThread, DEFAULT_CULTURE } from './act-grammar.js';
+import {
+    archetypeFor, buildProceduralRegions, enrichProceduralLocation, enrichProceduralNpc, forgeProceduralRelic,
+} from '../world-builder/procedural-world.js';
 
 /** Lo que tiene el pueblo donde se empieza, en este orden. */
 export const SEED_TOWN_SERVICES = ['posada', 'tienda', 'herreria', 'templo'];
@@ -106,6 +109,34 @@ export function seedWorldPack(row, { compendium }) {
     });
 
     const levels = Array.isArray(row?.levels) && row.levels.length > 0 ? row.levels : SEED_LEVELS;
+
+    // Fase 2: modelo de creación procedural rico (semillas independientes para no alterar la gramática).
+    const procRng = (/** @type {string} */ part) => createSeededRandom(derive(seed, 'procedural', part));
+    const archetype = archetypeFor({ genre: text(row?.genre), synopsis: text(row?.synopsis), random: procRng('arquetipo') });
+    const regional = buildProceduralRegions({
+        locations, archetype, levels, compendium: steady, random: procRng('regiones'),
+    });
+    const placeNames = regional.locations.map((/** @type {any} */ l) => text(l.name)).filter(Boolean);
+    /** @type {any[]} */
+    const richRumors = [];
+    const richLocations = regional.locations.map((/** @type {any} */ loc) => {
+        const enriched = enrichProceduralLocation({
+            location: loc, archetype, neighbours: placeNames, factions, sightCount: 1, random: procRng(`sitio-${loc.name}`),
+        });
+        if (enriched.rumor) richRumors.push(enriched.rumor);
+        return enriched.location;
+    });
+    const richPeople = people.map((/** @type {any} */ npc) => enrichProceduralNpc({
+        npc, archetype, locationName: text(npc.where), neighbours: placeNames, factions, random: procRng(`pnj-${npc.id}`),
+    }));
+    const relicSite = richLocations[richLocations.length - 1]?.name || townName;
+    const relic = forgeProceduralRelic({
+        archetype, locationName: relicSite, factionName: text(factions[0]?.name), random: procRng('reliquia'),
+    });
+    if (richLocations.length > 1) {
+        richLocations[richLocations.length - 1].treasure = [relic.name];
+    }
+
     return {
         version: 1,
         world: {
@@ -114,12 +145,15 @@ export function seedWorldPack(row, { compendium }) {
             synopsis: text(row?.synopsis),
             seed,
             levels,
+            ...(regional.regions.length > 0 ? { regions: regional.regions } : {}),
             // J10.7: la trama que pide la fila, si pide una (el id de una fila de `actos.json`).
             ...(text(row?.trama) ? { trama: text(row.trama) } : {}),
             factions,
         },
-        locations,
-        npcs: people,
+        locations: richLocations,
+        npcs: richPeople,
+        items: [relic],
+        rumors: richRumors,
         boards: [],
     };
 }

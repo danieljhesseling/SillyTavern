@@ -14,16 +14,16 @@
  * Puro: decide precios y surtido. Quien llama cobra, paga y guarda.
  */
 
-/** Lo que vale cada tipo de cosa, en oro. */
+/** Lo que vale cada tipo de cosa, en oro (escala D&D 5e). */
 export const PRICE_BY_KIND = {
-    potion: 25, consumable: 4, tool: 8, ammunition: 2,
-    simple_melee: 8, simple_ranged: 20, martial_melee: 18, martial_ranged: 40,
-    light: 25, medium: 60, heavy: 150, shield: 10,
-    wondrous: 70, ring: 90, scroll: 40, generic: 5,
+    potion: 50, consumable: 5, tool: 15, ammunition: 2,
+    simple_melee: 10, simple_ranged: 25, martial_melee: 25, martial_ranged: 50,
+    light: 35, medium: 75, heavy: 200, shield: 15,
+    wondrous: 120, ring: 150, scroll: 50, generic: 5,
     // Idea 122: el aceite y la red. Caros para ser trastos: deciden un combate.
-    throwable: 10,
+    throwable: 15,
     // R4: lo que gastan los conjuros. Caro: lo gordo tiene que doler.
-    component: 20,
+    component: 25,
 };
 
 /**
@@ -37,8 +37,8 @@ export const SPELL_SUPPLIES = ['Bolsa de componentes', 'Laúd', 'Incienso y hier
 /** Cuánto multiplica la rareza. */
 const RARITY = { common: 1, comun: 1, uncommon: 2, 'poco común': 2, rare: 5, raro: 5, 'very rare': 12, legendary: 30 };
 
-/** Lo que pagan por lo que vendes: menos de lo que vale, como en todas partes. */
-export const SELL_SHARE = 0.4;
+/** Lo que pagan por lo que vendes: la mitad de su valor (estándar D&D 5e). */
+export const SELL_SHARE = 0.5;
 
 /** Lo que rebaja un buen regateo, y lo que dura: el día, en esa tienda. */
 export const HAGGLE_DISCOUNT = 0.15;

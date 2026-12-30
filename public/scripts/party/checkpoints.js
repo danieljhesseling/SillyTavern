@@ -16,6 +16,7 @@ import { getActiveRuleset } from '../game-engine/rules/ruleset.js';
 import {
     createCheckpoint, normalizeCheckpoints, addCheckpoint, findCheckpoint, describeCheckpoint, CHECKPOINT_KEY,
 } from '../game-engine/campaign/checkpoint.js';
+import { pruneMetadataForSave, estimateSaveSizeBytes } from '../game-engine/campaign/save-diff.js';
 import { isShellOpen, refreshGameShell } from '../game-engine/ui/shell/game-shell.js';
 import {
     combatEncounter, currentBoardName, currentLocationName, partyMembers, setCombatBoardSelection,
@@ -78,11 +79,16 @@ export function saveCheckpoint(label, automatic = false) {
         return '';
     }
 
+    const pruned = pruneMetadataForSave(chat_metadata);
+    if (pruned.diceLog !== chat_metadata.diceLog) chat_metadata.diceLog = pruned.diceLog;
+    if (pruned.deeds !== chat_metadata.deeds) chat_metadata.deeds = pruned.deeds;
+    if (pruned.contradictions !== chat_metadata.contradictions) chat_metadata.contradictions = pruned.contradictions;
     const checkpoint = createCheckpoint({ label, state: captureGameState(), automatic });
     const before = normalizeCheckpoints(chat_metadata[CHECKPOINT_KEY]);
     const after = addCheckpoint(before, checkpoint);
     chat_metadata[CHECKPOINT_KEY] = after;
     saveMetadata();
+    void estimateSaveSizeBytes(chat_metadata);
     // DU2: el mundo también vuelve. Lo que cambia de él va a un archivo aparte, para no
     // cargar el chat; el punto que se cae se lleva el suyo.
     void forgetWorldFiles(before.filter(cp => !after.some(kept => kept.id === cp.id)));

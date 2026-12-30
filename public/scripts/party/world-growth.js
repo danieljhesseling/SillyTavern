@@ -32,6 +32,7 @@ import { chronicleOf } from '../game-engine/campaign/chronicle.js';
 import { focusOf, describeFocus, actOf, hasEnded } from '../game-engine/campaign/plot.js';
 import { chooseSource } from '../game-engine/campaign/mix.js';
 import { canExplore, discoverPlace, boardForPlace, peopleWanted, takeProposal } from '../game-engine/world/growth.js';
+import { archetypeFor, enrichDiscoveredPlace, enrichProceduralNpc } from '../game-engine/world-builder/procedural-world.js';
 import { lengthNote } from '../game-engine/campaign/narration.js';
 import { memoryLines } from '../game-engine/campaign/memories.js';
 import { bodyLine } from '../game-engine/campaign/body.js';
@@ -121,6 +122,14 @@ function writePeopleInto(data, worldName, compendium, placeName, howMany, random
         if (!person) break;
         const entry = createWorldInfoEntry(worldName, data);
         if (!entry) break;
+        const enriched = enrichProceduralNpc({
+            npc: { name: person.name, trade: person.title, where: placeName },
+            archetype: archetypeFor({ genre: String(data?.metadata?.genre ?? ''), synopsis: '', random }),
+            locationName: placeName,
+            neighbours: [placeName],
+            factions: Array.isArray(data?.metadata?.factions) ? data.metadata.factions : [],
+            random,
+        });
         entry.comment = person.name;
         entry.key = person.keys;
         entry.content = [person.backstory, person.personality].filter(Boolean).join(' ');
@@ -129,6 +138,10 @@ function writePeopleInto(data, worldName, compendium, placeName, howMany, random
             entityType: 'npc',
             name: person.name,
             title: person.title,
+            wants: enriched.wants,
+            knows: enriched.knows,
+            secret: enriched.secret,
+            voice: enriched.voice,
             factions: person.factions,
             mapPosition: { locationName: placeName, gridX: 0, gridY: 0 },
             generated: true,
@@ -173,14 +186,20 @@ export async function exploreHere(name = '') {
     const compendium = await campaignCompendium();
     const count = Math.max(0, Number(chat_metadata[EXPLORED_KEY]) || 0);
     const random = createSeededRandom(derive(seedOfWorld(data.metadata), 'explorar', currentLocationName, proposal?.name || String(count)));
-    const place = discoverPlace({
+    const basePlace = discoverPlace({
         compendium, locations: [...places, ...hidden], here: currentLocationName, random,
         name: proposal?.name ?? '', note: proposal?.note ?? '', source: proposal ? 'chat' : 'seed',
     });
-    if (!place) {
+    if (!basePlace) {
         toastr.info('No encontráis nada que no conozcáis ya.', 'Explorar');
         return '';
     }
+    const place = enrichDiscoveredPlace({
+        place: basePlace,
+        here: currentLocationName,
+        archetype: archetypeFor({ genre: String(data.metadata?.genre ?? ''), synopsis: '', random }),
+        random,
+    });
 
     // G4: lo que vive ahi, criado para su bioma y guardado en el bestiario del mundo.
     const bred = compendium.has('bestiario')

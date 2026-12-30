@@ -41,8 +41,8 @@ export const SERVICE_INFO = {
     tablon: { label: 'El tablón', icon: 'fa-clipboard-list' },
 };
 
-/** Lo que cuesta cada cosa de la posada, en oro. */
-export const INN_PRICES = { common: 1, room: 4, meal: 1, round: 3 };
+/** Lo que cuesta cada cosa de la posada, en oro (escala D&D 5e). */
+export const INN_PRICES = { common: 1, room: 3, suite: 8, meal: 1, provisions: 4, round: 3 };
 
 /** @param {any} value */
 function text(value) {
@@ -108,12 +108,16 @@ export function serviceActions({
         const actions = [];
         if (service === 'posada') {
             actions.push(action('inn-common', 'Dormir en la sala común',
-                `Un descanso corto, entre ronquidos. ${INN_PRICES.common * heads} de oro.`, INN_PRICES.common * heads));
+                `Descanso corto entre ronquidos. ${INN_PRICES.common * heads} de oro.`, INN_PRICES.common * heads));
             // J18.9: dormir es cosa de la posada; las dos camas empiezan igual, para encontrarlas.
             actions.push(action('inn-room', 'Dormir en una habitación',
-                `Un descanso largo, con puerta. ${INN_PRICES.room * heads} de oro.`, INN_PRICES.room * heads));
+                `Descanso largo privado, con puerta. ${INN_PRICES.room * heads} de oro.`, INN_PRICES.room * heads));
+            actions.push(action('inn-suite', 'Suite de la posada',
+                `Descanso largo + Bien descansado (+5 PG temp.) y vitales al 100 %. ${INN_PRICES.suite * heads} de oro.`, INN_PRICES.suite * heads));
             actions.push(action('inn-meal', 'Comer caliente',
-                `Se acaba el hambre y la sed de todos. ${INN_PRICES.meal * heads} de oro.`, INN_PRICES.meal * heads));
+                `Restaura hambre y sed de todo el grupo. ${INN_PRICES.meal * heads} de oro.`, INN_PRICES.meal * heads));
+            actions.push(action('inn-provisions', 'Raciones de viaje',
+                `Para el camino: +3 bayas, +3 agua pura y +2 carne cruda en la mochila. ${INN_PRICES.provisions} de oro.`, INN_PRICES.provisions));
             // Tanda 22 (D-J63): «Invitar a una ronda a X» era otro botón directo para subir el
             // rango; como en Persona, se queda con alguien desde su saludo. Se esconde con los
             // demás botones directos (wiki/LO_OCULTO.md), sin borrarse.

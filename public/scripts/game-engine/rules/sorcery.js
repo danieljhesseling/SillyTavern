@@ -24,6 +24,29 @@ export const SORCERY_POOL = 'puntos-hechiceria';
 export const INNATE_SORCERY = 'Magia innata';
 export const QUICKENED = 'Conjuro rápido';
 export const CAREFUL = 'Conjuro cuidadoso';
+export const TWINNED = 'Conjuro gemelo';
+export const EMPOWERED = 'Conjuro potenciado';
+export const SUBTLE = 'Conjuro sutil';
+export const EXTENDED = 'Conjuro extendido';
+export const TRANSMUTED = 'Conjuro transmutado';
+export const HEIGHTENED = 'Conjuro aumentado';
+
+/** Catálogo completo de las 8 Metamagias (Oleada 2, M3.2). */
+export const METAMAGICS = [
+    { id: 'rapido', label: QUICKENED, cost: 2, describe: 'Un conjuro de acción pasa a acción adicional.' },
+    { id: 'cuidadoso', label: CAREFUL, cost: 1, describe: 'Un conjuro de área no daña a tus aliados.' },
+    { id: 'gemelo', label: TWINNED, cost: 2, describe: 'El próximo conjuro de un objetivo alcanza a un blanco extra.' },
+    { id: 'potenciado', label: EMPOWERED, cost: 1, describe: 'Repite los dados bajos de daño en tu próximo conjuro.' },
+    { id: 'sutil', label: SUBTLE, cost: 1, describe: 'Lanza sin componentes verbales ni somáticos.' },
+    { id: 'extendido', label: EXTENDED, cost: 1, describe: 'Duplica la duración de tu próximo conjuro.' },
+    { id: 'transmutado', label: TRANSMUTED, cost: 1, describe: 'Cambia el elemento de un conjuro de energía.' },
+    { id: 'aumentado', label: HEIGHTENED, cost: 3, describe: 'El objetivo sufre desventaja en su primera salvación.' },
+];
+
+/** Coste de Fuente de Magia: puntos necesarios para crear un espacio de nivel 1–5. */
+export const SLOT_TO_POINTS_COST = /** @type {Record<number, number>} */ ({
+    1: 2, 2: 3, 3: 5, 4: 6, 5: 7,
+});
 
 /** @param {any} value @returns {string} */
 const plain = (value) => String(value ?? '').trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
@@ -108,8 +131,15 @@ export function hasCondition(member, condition) {
  */
 export function withMetamagic(ability, member) {
     if (!ability || typeof ability.spellLevel !== 'number') return ability;
-    if (ability.cost === 'action' && hasCondition(member, QUICKENED)) return { ...ability, cost: 'bonus', quickened: true };
-    return ability;
+    let out = { ...ability };
+    if (out.cost === 'action' && hasCondition(member, QUICKENED)) out = { ...out, cost: 'bonus', quickened: true };
+    if (hasCondition(member, TWINNED)) out = { ...out, twinned: true, targets: Math.max(2, (Number(out.targets) || 1) + 1) };
+    if (hasCondition(member, EMPOWERED)) out = { ...out, empowered: true };
+    if (hasCondition(member, SUBTLE)) out = { ...out, subtle: true };
+    if (hasCondition(member, EXTENDED)) out = { ...out, extended: true, durationRounds: (Number(out.durationRounds) || 0) * 2 };
+    if (hasCondition(member, TRANSMUTED)) out = { ...out, transmuted: true };
+    if (hasCondition(member, HEIGHTENED)) out = { ...out, heightened: true };
+    return /** @type {T} */ (out);
 }
 
 /**
@@ -124,9 +154,55 @@ export function afterMetamagic(member, ability) {
     if (!ability || typeof ability.spellLevel !== 'number') return null;
     const now = (Array.isArray(member?.activeConditions) ? member.activeConditions : []).map(String);
     const area = Boolean(ability.area && ability.area.shape && ability.area.shape !== 'single');
-    const drop = new Set([...(ability.quickened ? [QUICKENED] : []), ...(area ? [CAREFUL] : [])]);
+    const drop = new Set([
+        ...(ability.quickened ? [QUICKENED] : []),
+        ...(area ? [CAREFUL] : []),
+        ...(ability.twinned ? [TWINNED] : []),
+        ...(ability.empowered ? [EMPOWERED] : []),
+        ...(ability.subtle ? [SUBTLE] : []),
+        ...(ability.extended ? [EXTENDED] : []),
+        ...(ability.transmuted ? [TRANSMUTED] : []),
+        ...(ability.heightened ? [HEIGHTENED] : []),
+    ]);
     const left = now.filter(c => !drop.has(c));
     return left.length === now.length ? null : left;
+}
+
+/**
+ * Fuente de Magia: convertir un espacio de conjuro en puntos de hechicería.
+ * @param {any} member
+ * @param {number} slotLevel
+ * @returns {{ok: boolean, reason: string, gained: number, abilityUses?: Record<string, number>, slotsUsed?: Record<string, number>}}
+ */
+export function slotToSorceryPoints(member, slotLevel) {
+    const lv = Math.max(1, Math.min(5, Math.floor(Number(slotLevel) || 0)));
+    if (!isSorcerer(member)) return { ok: false, reason: 'Solo el hechicero tiene Fuente de Magia.', gained: 0 };
+    const uses = { ...(member?.abilityUses ?? {}) };
+    const spent = Math.max(0, Math.floor(Number(uses[SORCERY_POOL]) || 0));
+    const gained = lv;
+    uses[SORCERY_POOL] = Math.max(0, spent - gained);
+    const slotsUsed = { ...(member?.slotsUsed ?? {}) };
+    slotsUsed[String(lv)] = Math.max(0, Math.floor(Number(slotsUsed[String(lv)]) || 0)) + 1;
+    return { ok: true, reason: '', gained, abilityUses: uses, slotsUsed };
+}
+
+/**
+ * Fuente de Magia: gastar puntos de hechicería para recuperar un espacio de conjuro.
+ * @param {any} member
+ * @param {number} slotLevel
+ * @returns {{ok: boolean, reason: string, cost: number, abilityUses?: Record<string, number>, slotsUsed?: Record<string, number>}}
+ */
+export function sorceryPointsToSlot(member, slotLevel) {
+    const lv = Math.max(1, Math.min(5, Math.floor(Number(slotLevel) || 0)));
+    const cost = SLOT_TO_POINTS_COST[lv] ?? 0;
+    if (!isSorcerer(member) || !cost) return { ok: false, reason: 'No puedes crear ese espacio.', cost: 0 };
+    if (sorceryLeft(member) < cost) {
+        return { ok: false, reason: `Necesitas ${cost} puntos de hechicería (te quedan ${sorceryLeft(member)}).`, cost };
+    }
+    const abilityUses = spendSorcery(member, cost);
+    const slotsUsed = { ...(member?.slotsUsed ?? {}) };
+    slotsUsed[String(lv)] = Math.max(0, Math.floor(Number(slotsUsed[String(lv)]) || 0) - 1);
+    return { ok: true, reason: '', cost, abilityUses, slotsUsed };
 }
 
 /**

@@ -74,6 +74,7 @@ import {
 import { currentMarket, writeLetters, worldFestivals, tellFestival } from './town.js';
 import { playNight } from './travel.js';
 import { dungeonRestGate } from './dungeon.js';
+import { tickPartySurvival, recoverPartySleep } from './survival.js';
 
 /**
  * El estado de campana -reloj, vinculos, descansos y mapa- vive en su propio modulo.
@@ -475,6 +476,9 @@ function passNeeds(days) {
     // aproximacion honesta y se puede afinar cuando las localidades digan si cobijan.
     const sheltered = !currentBoardName;
 
+    // Sistema rico de supervivencia (termorregulación, vitales y producción de campamento).
+    tickPartySurvival(hours, { sheltered, runProduction: true });
+
     /** @type {string[]} */
     const said = [];
 
@@ -855,6 +859,7 @@ export async function takeRest(kind, { under = '' } = {}) {
     restingUnder = under;
     const result = await campaign.rest(kind).finally(() => { restingUnder = ''; });
     if (result) {
+        recoverPartySleep(kind === 'largo' ? 8 : 2, { sheltered: under === 'techo' });
         // J14.2: el corto se lleva la parte del día, y la cabecera dice en qué.
         if (kind === 'corto') noteDayPart('descansar', before, { label: 'Descanso corto' });
         // J19: los espacios de conjuro vuelven (el largo, todos; el corto, los de pacto) y los

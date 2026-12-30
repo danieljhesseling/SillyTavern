@@ -9,7 +9,7 @@
 
 import { POPUP_TYPE, Popup } from '../popup.js';
 import { chat, chat_metadata, saveMetadata, sendMessageAsUser } from '../../script.js';
-import { getCurrentWorldLocationMaps, loadWorldInfo, saveWorldInfo, METADATA_KEY } from '../world-info.js';
+import { getCurrentWorldLocationMaps, getCurrentWorldEnemies, loadWorldInfo, saveWorldInfo, METADATA_KEY } from '../world-info.js';
 import { addItemToInventory, createItem } from '../dnd-system.js';
 import { createSeededRandom } from '../game-engine/combat/seeded-random.js';
 import { derive } from '../game-engine/campaign/seed.js';
@@ -26,6 +26,10 @@ import { SKILLS, rollCheck, skillModifier, DEFAULT_DC } from '../game-engine/rul
 import {
     talkTopics, topicAnswer, threatAnswer, talkNote, talkPromptNote, sceneAddressee, effectiveAttitude, confronts,
 } from '../game-engine/campaign/talk.js';
+import {
+    agencyActionsFor, bribeOffer, resolveBribe, pickpocketDC, pickpocketOutcome, microContractFromNpc,
+} from '../game-engine/campaign/npc-agency.js';
+import { isFreeWorldMode } from '../game-engine/campaign/world-mode.js';
 import { takeRequest } from '../game-engine/campaign/check-requests.js';
 import { readCases, cluesHere } from '../game-engine/campaign/cases.js';
 import { settlesNoFight } from '../game-engine/campaign/written-contracts.js';
@@ -35,14 +39,16 @@ import { outcomeOf as checkOutcome, consequence } from '../game-engine/campaign/
 import { describeLootItem, declaredLootNames } from '../game-engine/combat/loot-items.js';
 import { sightsOf, splitSights, pickLooks, findLook, lookLabel, lookFound } from '../game-engine/campaign/sights.js';
 import { dialogueFor, dialogueMilestones } from '../game-engine/campaign/dialogues.js';
+import { hubTrial } from '../game-engine/campaign/hub.js';
 import { PLACE_KINDS, townPlaces } from '../game-engine/campaign/town.js';
 import { openDialogueWindow } from '../game-engine/ui/dialogue-window.js';
+import { firstArt } from '../game-engine/ui/pixel-art.js';
 import { isShellOpen, refreshGameShell } from '../game-engine/ui/shell/game-shell.js';
 import { currentTownPlace } from '../game-engine/ui/shell/town-scene.js';
 export { opinionsOn, optionTraits, opinionBadges } from '../game-engine/campaign/companion-opinions.js';
 import {
-    ATTITUDES_KEY, CASES_KEY, CHECK_REQUESTS_KEY, DIALOGUE_MEMORY_KEY, FIELD_GAINS_KEY, OFFERS_KEY, PENDING_CHECK_KEY,
-    RUMORS_HEARD_KEY, SECRETS_KEY, TAKEN_KEY,
+    ATTITUDES_KEY, BOARD_KEY, CASES_KEY, CHECK_REQUESTS_KEY, DIALOGUE_MEMORY_KEY, FIELD_GAINS_KEY, OFFERS_KEY, PENDING_CHECK_KEY,
+    PLOT_STATE_KEY, RUMORS_HEARD_KEY, SECRETS_KEY, TAKEN_KEY, WANTED_KEY,
 } from './keys.js';
 import {
     combatEncounter, currentBoardName, currentLocationName, narratorTurn, partyMembers, setNarratorTurn,
@@ -56,11 +62,11 @@ import { endPlayerCombatTurn, handlePlayerCombatAttack, handlePlayerCombatMove }
 import { renderLocationMapsPreview } from './board-view.js';
 import {
     ensureWorldData, getLocationBoards, hereLocation, lastCompendium, lastDialogues, lastPack, lastRumors, lastWorldNpcs,
-    worldNpc,
+    worldNpc, travelLocations,
 } from './world.js';
 import { advanceCampaignSlot, campaignDay, getCampaignCalendar, getCurrentSlotLabel } from './time.js';
 import {
-    applySceneEffectsToGame, judgeOption, notePlot, openMilestones, optionOpinionTags, recordDialogueAftermath, storyHero,
+    applySceneEffectsToGame, getPlot, judgeOption, notePlot, openMilestones, optionOpinionTags, recordDialogueAftermath, storyHero,
     storyNight, storyWorld,
 } from './plot.js';
 import { noteDeed, refreshWorldMemoryPrompt, worldWrite } from './world-growth.js';
@@ -68,7 +74,7 @@ import {
     modelNarrates, narratorMode, noteRollInWindow, offlineGame, postCombatNarration, postForModel, sayerHere, showTip, storyWindowsOn,
     tellMoment,
 } from './narration.js';
-import { payFromParty, savePartyState } from './roster.js';
+import { partyPurse, payFromParty, savePartyState } from './roster.js';
 import { changeAttitude } from './companions.js';
 import { honorChallengeAfterThreat } from './brawl.js';
 import { fieldLookBonus } from './magic.js';
@@ -977,7 +983,9 @@ async function openWrittenTalk(npc, dialogue, draft = '') {
         opinionsFor: (option) => optionOpinionTags(option, { dialogue }),
         // J13.7: hablar con alguien que aún no se ha presentado empieza por su nombre.
         introduce: true,
-        extras: [{ id: 'otras', label: 'Otras cosas', icon: 'fa-ellipsis', title: 'Sonsacar, convencer, amenazar…' }],
+        extras: hubTrial(getPlot(), chat_metadata?.[PLOT_STATE_KEY])
+            ? []
+            : [{ id: 'otras', label: 'Otras cosas', icon: 'fa-ellipsis', title: 'Sonsacar, convencer, amenazar…' }],
         pack: lastPack,
         place: service in PLACE_KINDS ? service : '',
         town: currentLocationName,
@@ -1075,15 +1083,30 @@ async function openTalk(name, draft = '', ask = '') {
     const hasCase = Boolean(cases.active) && cluesHere(cases, { person: npc.name }).length > 0;
 
     const body = $('<div class="tk-root gs-panel"></div>');
-    body.append($('<h3 class="gs-popup-title"></h3>').text(npc.name));
+    const portraitSrc = firstArt('portrait', { name: npc.name, pack: lastPack, trade: npc.trade, gender: npc.gender, fallback: true });
+    const header = $('<div class="tk-header"></div>');
+    const portraitFrame = $('<div class="tk-portrait"></div>');
+    if (portraitSrc) {
+        portraitFrame.append($('<img alt="" class="pixel-art" />').attr('src', portraitSrc));
+    } else {
+        portraitFrame.append($('<span class="tk-initial"></span>').text(String(npc.name || '?').slice(0, 1).toUpperCase()));
+    }
+    const identity = $('<div class="tk-identity"></div>');
+    identity.append($('<h3 class="gs-popup-title tk-name"></h3>').text(npc.name));
     const who = $('<div class="tk-who"></div>');
     const mood = $('<span class="tk-mood"></span>');
-    const drawMood = () => mood.text(`Os mira de forma ${describeAttitude(attitude())}`).attr('data-band', attitude() >= 1 ? 'buena' : attitude() < 0 ? 'mala' : 'neutra');
+    const drawMood = () => {
+        const val = attitude();
+        const band = val >= 1 ? 'buena' : val < 0 ? 'mala' : 'neutra';
+        mood.text(`Os mira de forma ${describeAttitude(val)}`).attr('data-band', band);
+    };
     drawMood();
     if (npc.trade) who.append($('<span class="tk-trade"></span>').text(npc.trade));
     who.append(mood);
-    body.append(who);
-    if (npc.voice) body.append($('<div class="tk-voice"></div>').text(`Cómo habla: ${npc.voice}`));
+    identity.append(who);
+    if (npc.voice) identity.append($('<div class="tk-voice"></div>').text(`«${npc.voice}»`));
+    header.append(portraitFrame, identity);
+    body.append(header);
     const log = $('<div class="tk-log"></div>');
     const add = (/** @type {string} */ line) => {
         if (!line) return;
@@ -1130,6 +1153,7 @@ async function openTalk(name, draft = '', ask = '') {
         }
     };
     drawTopics();
+    body.append($('<div class="tk-sec-head"></div>').text('Conversar'));
     body.append(topics).append(log);
 
     // Lo que se puede hacer, además de preguntar.
@@ -1191,7 +1215,128 @@ async function openTalk(name, draft = '', ask = '') {
             draftInChat(draft || `Le digo a ${npc.name}: `);
         }, 'Lo escribes tú, y lo contesta el modelo', 'palabras');
     }
+    body.append($('<div class="tk-sec-head"></div>').text('Tratos y acciones'));
     body.append(actions);
+
+    // G1.1: Acciones libres (pedir encargo, sobornar, carterismo, dados) con cualquier PNJ.
+    const freeMode = isFreeWorldMode();
+    const here = hereLocation();
+    const locationType = String(here?.locationType ?? here?.type ?? 'village');
+    const locServices = Array.isArray(here?.services) ? here.services : [];
+    const agencyWrap = $('<div class="tk-agency"></div>');
+    const drawAgency = () => {
+        agencyWrap.empty();
+        if (confronting || (!freeMode && Boolean(npc.service) && (npc.knows && npc.wants))) return;
+        const board = Array.isArray(chat_metadata?.[BOARD_KEY]) ? chat_metadata[BOARD_KEY] : [];
+        const today = campaignDay();
+        const hasMicroToday = board.some((/** @type {any} */ c) => c?.source === 'npc'
+            && String(c?.patron ?? '').toLowerCase() === npc.name.toLowerCase()
+            && Number(c?.offeredDay) === today);
+        const list = agencyActionsFor({
+            npc,
+            locationType,
+            services: locServices,
+            attitude: attitude(),
+            confronting,
+            purse: partyPurse(),
+            hasActiveContract: Boolean(chat_metadata?.[TAKEN_KEY]),
+            hasMicroToday,
+            freeMode,
+        });
+        if (list.length === 0) return;
+        const row = $('<div class="tk-agency-actions"></div>');
+        for (const item of list) {
+            const btn = $('<button type="button" class="menu_button tk-act"></button>')
+                .toggleClass('tk-act--risky', Boolean(item.risky))
+                .attr('data-agency', item.id)
+                .attr('title', item.detail)
+                .prop('disabled', !item.enabled)
+                .append(`<i class="fa-solid ${item.icon}"></i>`)
+                .append($('<span></span>').text(item.label));
+            btn.on('click', async () => {
+                if (item.id === 'pedir_trabajo') {
+                    const bestiary = getCurrentWorldEnemies().map((/** @type {any} */ e) => String(e?.name ?? '')).filter(Boolean);
+                    const places = travelLocations().map((/** @type {any} */ l) => String(l?.name ?? '')).filter(Boolean);
+                    const level = Number(partyMembers[0]?.level) || 1;
+                    const random = createSeededRandom(derive(String(chat_metadata?.[METADATA_KEY] || ''), 'micro', npc.name, String(today)));
+                    const micro = microContractFromNpc({ npc, place: currentLocationName, places, bestiary, day: today, level, random });
+                    micro.offeredDay = today;
+                    if (chat_metadata) {
+                        chat_metadata[BOARD_KEY] = [...board, micro];
+                        saveMetadata();
+                    }
+                    const line = `${npc.name} te propone un encargo: «${micro.title}» (${micro.reward} de oro). Apuntado en el tablón.`;
+                    add(line);
+                    postCombatNarration(`📜 [ENCARGO] ${line}`);
+                    noteDeed(`${npc.name} ofreció el encargo «${micro.title}».`);
+                    drawAgency();
+                    return;
+                }
+                if (item.id === 'sobornar') {
+                    const offer = bribeOffer({ npc, attitude: attitude(), purse: partyPurse() });
+                    if (!offer.ok || !payFromParty(offer.cost)) {
+                        add(offer.reason || 'No llega el oro.');
+                        return;
+                    }
+                    const random = createSeededRandom(derive(String(chat_metadata?.[METADATA_KEY] || ''), 'soborno', npc.name, String(today)));
+                    const result = resolveBribe({ npc, amount: offer.cost, attitude: attitude(), random });
+                    add(result.line);
+                    if (result.attitudeDelta) changeAttitude(npc.name, result.attitudeDelta, result.accepted ? 'sobornado' : 'soborno rechazado');
+                    if (result.revealsKnows && npc.knows) add(sayInTalk(npc, { moment: 'charla-sabe', facts: { quien: npc.name, actitud: 'buena', sabe: npc.knows } }, `${npc.name}: ${npc.knows}`));
+                    if (result.unlocksSecret && npc.secret && chat_metadata) {
+                        chat_metadata[SECRETS_KEY] = notePry(chat_metadata[SECRETS_KEY], { name: npc.name, secret: npc.secret }, true, today);
+                        saveMetadata();
+                        add(`Secreto descubierto: ${npc.secret}`);
+                        noteDeed(`Sobornasteis a ${npc.name} y soltó un secreto.`);
+                    } else {
+                        noteDeed(result.accepted ? `Sobornasteis a ${npc.name} (${offer.cost} oro).` : `Intentasteis sobornar a ${npc.name} y se ofendió.`);
+                    }
+                    drawMood();
+                    drawTopics();
+                    drawAgency();
+                    return;
+                }
+                if (item.id === 'robar') {
+                    const dc = pickpocketDC({ npc, locationType, attitude: attitude() });
+                    const member = partyMembers.filter(m => !m.dead && (Number(m.hp) || 0) > 0)
+                        .reduce((/** @type {any} */ best, m) => (!best || skillModifier(m, 'sleight').modifier > skillModifier(best, 'sleight').modifier ? m : best), null);
+                    if (!member) return;
+                    const check = rollCheck({ member, skill: 'sleight', rollD20: () => rollDiceDetailed('1d20', 20).total, dc });
+                    add(noteRollInWindow(member, check));
+                    const random = createSeededRandom(derive(String(chat_metadata?.[METADATA_KEY] || ''), 'robar', npc.name, String(today)));
+                    const outcome = pickpocketOutcome({ success: check.success, npc, place: currentLocationName, wanted: chat_metadata?.[WANTED_KEY], random });
+                    add(outcome.line);
+                    if (outcome.ok) {
+                        member.gold = (Number(member.gold) || 0) + outcome.gold;
+                        if (outcome.trinket) addItemToInventory(/** @type {any} */ (member), createItem(/** @type {any} */ ({ name: outcome.trinket, type: 'gear', category: 'gear', weight: 0.2, value: 3, description: `Sacado del bolsillo de ${npc.name}.` })));
+                        savePartyState();
+                        postCombatNarration(`🗝️ [ROBO] ${outcome.line}`);
+                    } else {
+                        if (chat_metadata) {
+                            chat_metadata[WANTED_KEY] = outcome.wanted;
+                            saveMetadata();
+                        }
+                        changeAttitude(npc.name, outcome.attitudeDelta, 'intento de robo');
+                        if (outcome.fine > 0) payFromParty(Math.min(outcome.fine, partyPurse()));
+                        noteDeed(`Os pillaron robando a ${npc.name} en ${currentLocationName}.`);
+                        postCombatNarration(`🚨 [LEY] ${outcome.line}`);
+                    }
+                    drawMood();
+                    drawTopics();
+                    drawAgency();
+                    return;
+                }
+                if (item.id === 'retar_dados') {
+                    void popup?.completeAffirmative();
+                    setTimeout(() => { void runService('inn-dice'); }, 150);
+                }
+            });
+            row.append(btn);
+        }
+        agencyWrap.append(row);
+    };
+    drawAgency();
+    body.append(agencyWrap);
 
     // De quien os planta cara no se despide uno: se cierra la ventana y sigue la escena.
     popup = new Popup(body[0], POPUP_TYPE.TEXT, '', { okButton: confronting ? 'Cerrar' : 'Despedirse', allowVerticalScrolling: true, leftAlign: true });

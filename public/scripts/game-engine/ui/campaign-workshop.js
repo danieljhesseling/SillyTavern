@@ -38,6 +38,8 @@ import { simulateBoards, SIM_VERDICTS, SIM_RUNS } from '../combat/quick-sim.js';
 import { readCampaignFile } from '../campaign/campaign-import.js';
 import { checkWorldDensity } from '../campaign/world-density.js';
 import { describeFill } from '../campaign/pack-fill.js';
+import { validateUnifiedGemContract } from '../campaign/schema-mundo.js';
+import { buildCampaignPackSchema } from '../campaign/campaign-pack-schema.js';
 
 /** El tipo de un .docx. */
 const DOCX_TYPE = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
@@ -201,7 +203,7 @@ async function readLikeTheBoard(content) {
  * @returns {Promise<void>}
  */
 export async function openCampaignWorkshop({ Popup, POPUP_TYPE, onAdd }) {
-    const body = div('vt-root hb-root tc-root');
+    const body = div('vt-root hb-root tc-root gs-panel');
     body.append(div('vt-head')
         .append($('<h3 class="vt-title"></h3>').text('Taller de campañas'))
         .append($('<p class="vt-sub"></p>').text('Sube el guion que te da tu Gem guionista y el juego lo convierte, lo comprueba, rellena lo que falta y prueba sus peleas. Escribir la historia sigue siendo cosa tuya o de tu Gem; lo demás lo hace el juego, sin conexión.')));
@@ -341,6 +343,10 @@ export async function openCampaignWorkshop({ Popup, POPUP_TYPE, onAdd }) {
         }
         if (state.density?.counts?.length) {
             box.append(fold('Lo que trae, contado', 'Con un ✓ lo que llega al listón de las campañas del juego; con un punto, lo que se queda por debajo.', listOf(state.density.counts.map((/** @type {string} */ l) => String(l)), 'hb-check-list tc-density'), false, 'cuenta'));
+        }
+        const gemContract = validateUnifiedGemContract(buildCampaignPackSchema());
+        if (!gemContract.ok) {
+            box.append(div('tc-note').text(`Contrato único de Gems incompleto: falta ${gemContract.missing.join(', ')}.`));
         }
         const said = workshopGemText({
             source: state.source === 'guion' ? 'guion' : 'json',

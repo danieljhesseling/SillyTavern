@@ -1,0 +1,252 @@
+{
+  "locations": [
+    {
+      "name": "Colina Yester",
+      "type": "wilderness",
+      "hidden": true,
+      "region": "Borde de la niebla",
+      "biome": "montaña",
+      "description": "Una colina de tumbas antiguas en el borde del valle. Arriba, dentro de un círculo de piedras negras, los druidas han levantado un muñeco de ramas enorme que se parece al conde.",
+      "sights": [
+        {
+          "verbo": "mirar",
+          "text": "propio: el muñeco de ramas de la cima",
+          "skill": "perception",
+          "found": "propio: Es enorme y tiene la cara del conde. En el pecho le han dejado un hueco del tamaño de una piña."
+        },
+        {
+          "verbo": "examinar",
+          "text": "propio: las piedras negras del círculo",
+          "skill": "investigation",
+          "found": "propio: Están llenas de rayas nuevas: los druidas cuentan los días que faltan para algo. Quedan pocos."
+        }
+      ],
+      "routes": [
+        {
+          "to": "Bodega El Mago de los Vinos",
+          "days": 1,
+          "kind": "paso"
+        },
+        {
+          "to": "Aldea de Krezk",
+          "days": 1,
+          "kind": "paso"
+        }
+      ],
+      "map": {
+        "x": 16,
+        "y": 80
+      }
+    }
+  ],
+  "boards": [
+    {
+      "id": "cima_yester",
+      "name": "La cima de la colina Yester",
+      "locationName": "Colina Yester",
+      "map": [
+        "####################",
+        "#bb.C....C....C..bb#",
+        "#b....C......C....b#",
+        "#..C.............C.#",
+        "#.........##.......#",
+        "#..C.....###k....C.#",
+        "#.........##.......#",
+        "#..C.............C.#",
+        "#.....C......C.....#",
+        "#bb.C....C....C..bb#",
+        "####################"
+      ],
+      "partyStart": [
+        {
+          "x": 1,
+          "y": 4
+        },
+        {
+          "x": 1,
+          "y": 5
+        },
+        {
+          "x": 2,
+          "y": 5
+        },
+        {
+          "x": 1,
+          "y": 6
+        }
+      ],
+      "enemies": [
+        {
+          "name": "Druida de Yester",
+          "x": 12,
+          "y": 4
+        },
+        {
+          "name": "Druida de Yester",
+          "x": 12,
+          "y": 6
+        },
+        {
+          "name": "Plaga de agujas",
+          "x": 15,
+          "y": 2
+        },
+        {
+          "name": "Plaga de agujas",
+          "x": 16,
+          "y": 8
+        },
+        {
+          "name": "Plaga de agujas",
+          "x": 8,
+          "y": 8
+        },
+        {
+          "name": "Tótem de ramas",
+          "x": 13,
+          "y": 3
+        },
+        {
+          "name": "Tótem de ramas",
+          "x": 13,
+          "y": 7
+        }
+      ],
+      "avoid": [
+        {
+          "kind": "hablar",
+          "text": "propio: Unirte al canto como uno más y acercarte a la gema",
+          "skill": "deception",
+          "dc": 15,
+          "success": {
+            "who": "{companero}",
+            "text": "propio: Están en trance: ni nos miran. Ya tengo la gema. Bajemos la colina sin correr."
+          },
+          "failure": {
+            "who": "Druida de Yester",
+            "text": "propio: ¡Tú no cantas como nosotros!"
+          }
+        },
+        {
+          "kind": "huir",
+          "text": "propio: Bajar la colina antes de que acabe el canto",
+          "dc": 12
+        }
+      ],
+      "parley": {
+        "leader": "Druida de Yester",
+        "convencer": {
+          "text": "propio: Plantarte junto al muñeco de ramas con una antorcha: si no se van, arde",
+          "skill": "intimidation",
+          "dc": 15,
+          "success": {
+            "who": "Druida de Yester",
+            "text": "propio: Atrás… atrás todos. Que no queme al Señor de las Ramas."
+          },
+          "partial": {
+            "who": "Druida de Yester",
+            "text": "propio: La antorcha… Quietos todos."
+          },
+          "failure": {
+            "who": "Druida de Yester",
+            "text": "propio: ¡Quémalo! ¡Volverá a crecer!"
+          }
+        },
+        "engañar": {
+          "text": "propio: Unirte al canto como uno más y acercarte a la gema",
+          "dc": 15,
+          "success": {
+            "who": "{companero}",
+            "text": "propio: Vuelven al trance y ya no nos miran. Ya tengo la gema. Bajemos sin correr."
+          },
+          "failure": {
+            "who": "Druida de Yester",
+            "text": "propio: ¡Ese verso no es! ¡No es de los nuestros!"
+          }
+        },
+        "no": [
+          "entregarse",
+          "sobornar"
+        ]
+      }
+    }
+  ],
+  "quests": [
+    {
+      "id": "q-enc-cima-yester",
+      "name": "La cima de la colina Yester",
+      "act": 3,
+      "boardId": "cima_yester",
+      "description": "propio: Los druidas cantan junto al muñeco de ramas para despertarlo, y dos tótems llevan el canto hasta él. Si siguen en pie al empezar la ronda 5, el muñeco despierta. La gema está a sus pies.",
+      "objectives": [
+        {
+          "type": "eliminate",
+          "label": "propio: Romper los dos tótems antes de que despierte el muñeco",
+          "target": "Tótem de ramas",
+          "beforeRound": 5
+        },
+        {
+          "type": "loot",
+          "label": "propio: Sacar la gema del muñeco",
+          "treasures": [
+            "Gema verde de la colina Yester"
+          ]
+        },
+        {
+          "type": "eliminate",
+          "label": "propio: Parar el canto de los druidas",
+          "target": "Druida de Yester",
+          "optional": true
+        }
+      ]
+    }
+  ],
+  "npcs": [
+    {
+      "id": "gavril-druida",
+      "name": "Gavril",
+      "trade": "propio: Druida joven",
+      "where": "Colina Yester",
+      "wants": "propio: Irse del círculo sin que los mayores le vean: ya no cree que el conde mande en la lluvia.",
+      "knows": "propio: Qué noche piensan despertar al muñeco de ramas, y que para eso necesitan meterle la gema verde en el pecho.",
+      "secret": "propio: Fue él quien sacó la gema de la bodega. Se la dio a los mayores y desde entonces no duerme.",
+      "voice": "propio: Habla en susurros y no deja de mirar las piedras negras.",
+      "service": "",
+      "aspecto": "propio: Chico de unos veinte, delgado, con el pelo castaño revuelto, ojeras y cara asustada. Capucha verde oliva y un collar de cuentas de piedra gris."
+    }
+  ],
+  "contracts": [
+    {
+      "id": "e-la-colina-de-los-druidas",
+      "title": "La colina de los druidas",
+      "verb": "limpiar",
+      "chain": {
+        "id": "c-las-gemas-de-la-vid",
+        "part": 3,
+        "of": 3
+      },
+      "patron": "Davian Martikov",
+      "faction": {
+        "id": "los-guardianes-de-la-pluma",
+        "against": false
+      },
+      "where": "Colina Yester",
+      "act": 3,
+      "noFight": false,
+      "reward": 45,
+      "rewardText": "45 de oro, y los Martikov os deben un favor",
+      "twist": "Los druidas no quieren la gema para ellos: la han metido en un muñeco de ramas gigante con la cara del conde. Con ella, el muñeco puede despertar.",
+      "boardId": "cima_yester"
+    }
+  ],
+  "rumors": [
+    {
+      "id": "r-el-muneco-anda",
+      "by": "Gavril",
+      "where": "Colina Yester",
+      "text": "propio: El muñeco de ramas no está muerto. Cuando le metan la gema en el pecho, echará a andar, y lo primero que pisará será la bodega.",
+      "truth": "si",
+      "leadsTo": ""
+    }
+  ]
+}

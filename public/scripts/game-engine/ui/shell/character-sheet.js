@@ -37,6 +37,38 @@ export const SHEET_ABILITIES = [
     ['intelligence', 'INT'], ['wisdom', 'SAB'], ['charisma', 'CAR'],
 ];
 
+const RACE_GENDER_FORMS = /** @type {Array<{pattern: RegExp, masc: string, fem: string}>} */ ([
+    { pattern: /^(medio\s+elfo|media\s+elfa)$/i, masc: 'Medio elfo', fem: 'Media elfa' },
+    { pattern: /^(semielfo|semielfa)$/i, masc: 'Semielfo', fem: 'Semielfa' },
+    { pattern: /^(elfo|elfa)$/i, masc: 'Elfo', fem: 'Elfa' },
+    { pattern: /^(enano|enana)$/i, masc: 'Enano', fem: 'Enana' },
+    { pattern: /^(humano|humana)$/i, masc: 'Humano', fem: 'Humana' },
+    { pattern: /^(mediano|mediana)$/i, masc: 'Mediano', fem: 'Mediana' },
+    { pattern: /^(semiorco|semiorca)$/i, masc: 'Semiorco', fem: 'Semiorca' },
+    { pattern: /^(gnomo|gnoma)$/i, masc: 'Gnomo', fem: 'Gnoma' },
+]);
+
+/**
+ * Concorda el nombre de la especie con el género del personaje (p. ej. Medio elfo / Media elfa).
+ *
+ * @param {string} race
+ * @param {string} gender
+ * @returns {string}
+ */
+export function formatRaceForGender(race, gender) {
+    const clean = String(race ?? '').trim();
+    if (!clean) return '';
+    const g = String(gender ?? '').trim();
+    if (!g) return clean;
+    const isFemale = /^mujer$|^f(emenin[oa])?$|^ella$/i.test(g);
+    const isMale = /^hombre$|^m(asculin[oa])?$|^var[oó]n$|^el$|^él$/i.test(g);
+    if (!isFemale && !isMale) return clean;
+    for (const entry of RACE_GENDER_FORMS) {
+        if (entry.pattern.test(clean)) return isFemale ? entry.fem : entry.masc;
+    }
+    return clean;
+}
+
 /**
  * @param {any} value
  * @param {number} fallback
@@ -152,7 +184,7 @@ export function buildCharacterSheet({ member, slotInfo = {}, abilities = [], xpT
         name: String(member?.name ?? ''),
         avatar: String(member?.avatar ?? ''),
         // Lo que uno lee primero: quien es y de que nivel.
-        title: [String(member?.race ?? ''), `Nivel ${level} ${String(member?.class ?? '')}`.trim()]
+        title: [formatRaceForGender(member?.race, member?.gender), `Nivel ${level} ${String(member?.class ?? '')}`.trim()]
             .filter(Boolean).join(' · '),
 
         health: {
@@ -202,13 +234,16 @@ export function buildCharacterSheet({ member, slotInfo = {}, abilities = [], xpT
 
         abilities: known.map(ability => {
             const left = usesLeft(member, ability);
+            const rawMax = Number(ability.usesPerRest ?? ability.uses);
+            const max = ability.resource === 'at_will' || !Number.isFinite(rawMax) || rawMax <= 0 ? null : rawMax;
             // J19: un conjuro de 5e no tiene usos: dice su nivel (o que es un truco).
             const spellLevel = typeof ability.spellLevel === 'number' ? ability.spellLevel : null;
             return {
                 id: ability.id,
                 name: ability.name,
                 cost: ability.cost,
-                left: left === Infinity ? null : left,
+                left: left === Infinity || left === null || !Number.isFinite(Number(left)) ? null : left,
+                max,
                 spent: left === 0 || Boolean(ability.blocked),
                 spellLevel,
                 blocked: String(ability.blocked ?? ''),

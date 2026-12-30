@@ -61,6 +61,31 @@ export function roleOf(enemy) {
     return { id, ...ROLES[/** @type {keyof typeof ROLES} */ (id)] };
 }
 
+const NON_SENTIENT_TYPE_RE = /\b(beast|bestia|animal|undead|no[- ]?muerto|construct|constructo|ooze|cieno|plant|planta|elemental|monstrosity|monstruosidad|swarm|enjambre|vermin|alimaña|insect)\b/i;
+
+const NON_SURRENDER_NAME_RE = /\b(ratas?|lobos?|osos?|jabal[ií](?:es)?|arañ?as?|serpientes?|murci[eé]lagos?|perros?|mast[ií]n(?:es)?|sabuesos?|huargos?|wargs?|cuervos?|halc[oó]n(?:es)?|zombis?|esqueletos?|espectros?|fantasmas?|sombras?|necr[oó]fagos?|ghouls?|limos?|cienos?|g[oó]lems?|enjambres?|escarabajos?|gusanos?|cangrejos?|tibur[oó]n(?:es)?|cocodrilos?|hienas?|panteras?|tigres?|le[oó]n(?:es)?|[aá]guilas?|b[uú]hos?|sapos?|ranas?|slimes?|m[ií]micos?|mimics?|g[aá]rgolas?|elemental(?:es)?|drag[oó]n(?:es)?|dracos?|basiliscos?|hidras?|grifos?|mant[ií]coras?|wyverns?|alimañas?)\b/i;
+
+/**
+ * Si una criatura puede rendirse o ser hecha prisionera. Bestias, alimañas,
+ * no-muertos, constructos y jefes nunca se rinden.
+ *
+ * @param {any} enemy
+ * @returns {boolean}
+ */
+export function canSurrender(enemy) {
+    if (!enemy || enemy.boss) return false;
+    const rawTypes = [enemy.type, enemy.creatureType, enemy.category]
+        .map(v => String(v ?? '').trim())
+        .filter(Boolean);
+    for (const rawType of rawTypes) {
+        const folded = rawType.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        if (NON_SENTIENT_TYPE_RE.test(folded) || NON_SENTIENT_TYPE_RE.test(rawType)) return false;
+    }
+    const name = String(enemy.name ?? '').trim();
+    if (name && NON_SURRENDER_NAME_RE.test(name)) return false;
+    return true;
+}
+
 /**
  * Si un enemigo se rinde al empezar su turno.
  *
@@ -69,14 +94,14 @@ export function roleOf(enemy) {
  * no espera tanto: le basta con estar herido.
  *
  * @param {Object} input
- * @param {{boss?: boolean, profile?: string, currentHp: number, maxHp: number}} input.enemy
+ * @param {{boss?: boolean, profile?: string, currentHp: number, maxHp: number, name?: string, type?: string, creatureType?: string, category?: string}} input.enemy
  * @param {number} input.started Cuantos empezaron el combate en su bando.
  * @param {number} input.standing Cuantos siguen en pie.
  * @param {() => number} input.random
  * @returns {boolean}
  */
 export function breaksMorale({ enemy, started, standing, random }) {
-    if (!enemy || enemy.boss) return false;
+    if (!canSurrender(enemy)) return false;
     const hp = Number(enemy.currentHp) || 0;
     const max = Math.max(1, Number(enemy.maxHp) || 1);
     if (hp <= 0 || hp / max >= 0.5) return false;

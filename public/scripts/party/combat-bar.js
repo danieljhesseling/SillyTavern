@@ -20,6 +20,8 @@ import {
     rollDiceDetailed, getDistanceInFeet, getAttackRangeFeet, getPlayerAttackModifier, getPlayerDamageFormula, getPlayerAttackParts, getPlayerAttackBonus,
 } from './combat-rules.js';
 import { describeAttackBonus, describeEdgeReason } from '../game-engine/rules/attack-bonus.js';
+import { estimateAttackPreview } from '../game-engine/combat/attack-preview.js';
+import { evaluateLineOfFire, evaluateTacticalSynergy } from '../game-engine/combat/synergies.js';
 import { hasAction, useAction, spendMovement } from '../game-engine/combat/turn-machine.js';
 import {
     attackEdge, judgeManeuvers, recordManeuver, noteKnockdown, rollWithEdge, describeEdge,
@@ -80,6 +82,8 @@ import { bondChoices, resolveBondMove } from './bond-play.js';
 import { useHealerKit } from './dungeon.js';
 import { resolvePairStrike, resolveUltimateById } from './player-actions.js';
 import { sneakBadge } from '../game-engine/rules/sneak-attack.js';
+import { setStance } from '../game-engine/rules/combat-stances.js';
+import { inspectCreature } from '../game-engine/compendio/bestiary.js';
 
 /** @typedef {import('../game-engine/ui/combat-vtt/action-menus.js').BarSnapshot} BarSnapshot */
 /** @typedef {import('../game-engine/ui/combat-vtt/action-menus.js').TargetView} TargetView */
@@ -178,13 +182,39 @@ function forecastAgainst(member, wielder, enemy, distanceFeet) {
     });
     const vexed = hasVex(combatEncounter.tactics, { by: String(member.id), target: String(enemy.instanceId), round: Number(combatEncounter.round) || 1 });
     const edge = combineEdge(base, vexed ? ['le tienes molestado'] : []);
-    const { ac } = getTargetArmorClass(enemy, member);
+    const { ac, cover } = getTargetArmorClass(enemy, member);
+    const dmgFormula = getPlayerDamageFormula(wielder, rangeFeet);
+    const lof = evaluateLineOfFire({
+        from: partyCell(member),
+        to: cellOf(enemy),
+        terrain: getActiveBoardContext().terrain,
+    });
+    const synergy = evaluateTacticalSynergy({
+        attacker: member,
+        target: enemy,
+        damageType: String(weaponOf(wielder)?.damageType || ''),
+        distanceFeet,
+        surfaces: Array.isArray(/** @type {any} */ (combatEncounter).surfaces) ? /** @type {any} */ (combatEncounter).surfaces : [],
+        terrain: getActiveBoardContext().terrain,
+    });
+    const preview = estimateAttackPreview({
+        attackBonus: attackMod,
+        targetAc: ac,
+        damageFormula: dmgFormula,
+        coverBonus: Math.max(Number(cover) || 0, lof.coverBonus),
+        advantage: edge.mode === 'advantage' || synergy.bonusEdge === 'advantage',
+        disadvantage: edge.mode === 'disadvantage' || synergy.bonusEdge === 'disadvantage',
+        synergyMultiplier: synergy.multiplier,
+        synergyTags: synergy.tags,
+        highGround: lof.highGround,
+        lineBlocked: !lof.clear,
+    });
     // E3.1: si el golpe llevaría el furtivo del pícaro, se dice antes, con su porqué.
     const sneak = sneakFor(member, brawlOf(combatEncounter) ? null : weaponOf(wielder), enemy, edge);
     return {
         chance: Math.round(hitChance(attackMod, ac, edge.mode) * 100),
         edge: describeEdgeReason(edge.mode, edge.reasons),
-        note: describeAttackBonus(parts),
+        note: `${describeAttackBonus(parts)} · ${preview.summary}`,
         ...(sneak.ok ? { sneak: sneakBadge(sneak), sneakWhy: sneak.why } : {}),
     };
 }
@@ -943,6 +973,10 @@ export function studyEnemy(targetId) {
             combatEncounter.tactics = noteStudied(combatEncounter.tactics, String(target.instanceId), fresh.map(f => f.key));
             for (const fact of fresh) lines.push(`💡 ${fact.text}`);
         }
+        const inspected = inspectCreature({ creature: template || target, checkTotal: total, studied: natural === 20 });
+        for (const info of inspected.lines) {
+            if (!lines.some(l => l.includes(info))) lines.push(`🔎 ${info}`);
+        }
     } else {
         lines.push(`🤔 ${member.name} no le saca nada en claro.`);
     }
@@ -1212,7 +1246,8 @@ function castFromBar(abilityId, targetId, slotLevel = 0) {
     const mark = fxMark();
     const said = useAbility(member, ability, target, slotLevel);
     // J12.19: con su tipo de daño (o su nombre: «Rayo de escarcha»), para dibujar cómo llega.
-    if (said && target && target !== member) stageAttack(member, target, 'spell', mark, `${ability.damageType || ''} ${ability.name || ''}`.trim());
+    // Solo si `magic.js` no metió ya la secuencia de ataque/tirada (para no duplicar el proyectil).
+    if (said && target && target !== member && fxMark() === mark) stageAttack(member, target, 'spell', mark, `${ability.damageType || ''} ${ability.name || ''}`.trim());
     return said;
 }
 
@@ -1265,6 +1300,21 @@ export function runCombatBarPick(pick) {
         case 'offhand': offHandAttack(a); break;
         case 'prone': setProne(true); break;
         case 'stand': setProne(false); break;
+        case 'stance': {
+            const member = actingMember();
+            if (!member) break;
+            const res = setStance(member, a);
+            if (!res.ok) {
+                toastr.warning(res.line, 'Postura');
+                break;
+            }
+            Object.assign(member, res.patch);
+            savePartyState();
+            postCombatNarration(`[COMBAT] ${res.line}`);
+            toastr.info(res.line, 'Postura');
+            renderLocationMapsPreview();
+            break;
+        }
         case 'parley': void openParleyChoice(); break;
         // E3.4: «bond:tipo:compañero:enemigo»: a una, la jugada del rango 7 o el golpe definitivo.
         case 'bond': {

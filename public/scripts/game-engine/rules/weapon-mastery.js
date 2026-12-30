@@ -553,3 +553,26 @@ export function noteStudied(raw, enemyId, facts) {
     for (const fact of facts) known.add(String(fact));
     return { ...state, studied: { ...state.studied, [String(enemyId)]: [...known] } };
 }
+
+/**
+ * Cadenas tácticas de maestría de arma (Oleada 1, M2.3):
+ * - Si el objetivo ya está derribado (`Prone`) y atacas con `topple`/`graze`/`cleave`,
+ *   o cualquier golpe cuerpo a cuerpo de ejecución: +1d6 de daño extra.
+ * - Si `push` lanza al objetivo contra un obstáculo o una casilla en llamas: +1d6 extra.
+ *
+ * @param {{mastery?: string, targetConditions?: string[], pushedIntoObstacle?: boolean, pushedIntoFire?: boolean}} input
+ * @returns {{extraDice: string, damageType: string, label: string}|null}
+ */
+export function masteryChainBonus({ mastery = '', targetConditions = [], pushedIntoObstacle = false, pushedIntoFire = false } = {}) {
+    const conds = (Array.isArray(targetConditions) ? targetConditions : []).map(c => String(c).toLowerCase());
+    if (pushedIntoFire) {
+        return { extraDice: '1d6', damageType: 'Fire', label: 'Empujón al fuego' };
+    }
+    if (pushedIntoObstacle) {
+        return { extraDice: '1d6', damageType: 'Bludgeoning', label: 'Impacto contra obstáculo' };
+    }
+    if (mastery && (conds.includes('prone') || conds.includes('derribado'))) {
+        return { extraDice: '1d6', damageType: '', label: 'Ejecución sobre derribado' };
+    }
+    return null;
+}

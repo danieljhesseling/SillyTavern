@@ -12,6 +12,7 @@
     align-items: stretch;
     gap: 0.35rem;
     max-height: 50vh;
+    overflow-x: hidden;
     overflow-y: auto;
 }
 
@@ -168,4 +169,115 @@
     .dw-check {
         white-space: normal;
     }
+}
+
+/* Fase 5 · Tarjetas de decisión AAA para charlas con ramas */
+.dw-dialog .dw-option {
+    padding: 0.5rem 0.9rem;
+    border-radius: 10px;
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.14s ease, box-shadow 0.15s ease;
+}
+
+.dw-dialog .dw-option:not(.dw-locked):hover,
+.dw-dialog .dw-option:not(.dw-locked):focus-visible {
+    box-shadow: inset 3px 0 0 #f7db92, 0 6px 16px rgba(0, 0, 0, 0.45);
+}
+
+.dw-tag {
+    display: inline-block;
+    padding: 0 0.42rem;
+    border-radius: 4px;
+    background: rgba(226, 194, 122, 0.16);
+    border: 1px solid rgba(226, 194, 122, 0.35);
+    color: #f6dca0;
+    font-size: 0.84em;
+}
+
+.dw-check {
+    background: linear-gradient(180deg, rgba(226, 194, 122, 0.16), rgba(20, 15, 10, 0.72));
+    border: 1px solid rgba(226, 194, 122, 0.5);
+    border-radius: 6px;
+    color: #f3dca0;
+    font-weight: 600;
+}
+
+.dw-opinion {
+    padding: 0.1rem 0.55rem;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    font-size: 0.76rem;
+}
+
+.dw-opinion-good {
+    background: rgba(46, 125, 74, 0.2);
+    border-color: rgba(116, 204, 134, 0.42);
+    color: #bbf7c8;
+}
+
+.dw-opinion-bad {
+    background: rgba(153, 52, 48, 0.22);
+    border-color: rgba(235, 114, 104, 0.42);
+    color: #fecaca;
+}
+
+/* ===== Oleada U5: Dado d20 animado e historial plegable ===== */
+@keyframes dw-d20-spin {
+    0% { opacity: 0; transform: translate(-50%, 10px) scale(0.75) rotate(-18deg); }
+    20% { opacity: 1; transform: translate(-50%, 0) scale(1.08) rotate(8deg); }
+    40% { transform: translate(-50%, 0) scale(1) rotate(0deg); }
+    100% { opacity: 1; transform: translate(-50%, 0) scale(1) rotate(0deg); }
+}
+
+.dw-d20-stage {
+    position: absolute;
+    left: 50%;
+    top: 14%;
+    transform: translateX(-50%);
+    z-index: 40;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: rgba(18, 14, 10, 0.96);
+    border: 1.5px solid #e2c27a;
+    color: #f3e8d2;
+    font-weight: 700;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.72);
+    animation: dw-d20-spin 0.42s ease-out forwards;
+}
+
+.dw-d20-stage.is-ok { border-color: #4ade80; color: #bbf7c8; }
+.dw-d20-stage.is-mid { border-color: #fbbf24; color: #fde68a; }
+.dw-d20-stage.is-fail,
+.dw-d20-stage.is-fumble { border-color: #f87171; color: #fecaca; }
+.dw-d20-stage.is-crit { border-color: #fbbf24; color: #fff3c4; box-shadow: 0 0 24px rgba(251, 191, 36, 0.5); }
+
+.dw-d20-die {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 1.15rem;
+}
+
+.dw-history-drawer {
+    margin-top: 8px;
+    max-height: 140px;
+    overflow-y: auto;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.48);
+    border: 1px solid rgba(214, 180, 106, 0.25);
+    font-size: 0.78rem;
+    line-height: 1.4;
+}
+
+.dw-hist-row {
+    padding: 2px 0;
+    color: rgba(243, 232, 210, 0.8);
+}
+
+.dw-hist-hero {
+    color: #e2c27a;
+    font-style: italic;
 }

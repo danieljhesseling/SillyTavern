@@ -240,7 +240,7 @@ describe('la concentración (J19.4)', () => {
 
 describe('las reacciones mágicas (J19.7)', () => {
     test('qué conjuros responden a qué', () => {
-        expect(reactionSpells(spells, 'hit').map(s => s.id)).toEqual(['hab-escudo-arcano']);
+        expect(reactionSpells(spells, 'hit').map(s => s.id)).toEqual(['hab-escudo-arcano', 'conj-absorber-elementos', 'conj-reprension-infernal']);
         expect(reactionSpells(spells, 'spell').map(s => s.id)).toEqual(['conj-contraconjuro']);
         expect(reactionSpells(spells, 'fall').map(s => s.id)).toEqual(['conj-caida-pluma']);
     });

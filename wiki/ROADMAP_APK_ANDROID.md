@@ -19,22 +19,13 @@ created: 2026-10-03
 - 🟡 existe una parte (en el navegador del PC, o sin terminar);
 - ⬜ no existe.
 
-## 📍 Cómo va (2026-10-03)
+## 📍 Cómo va (2026-12-27)
 
-**Avance: 0 %.** El plan está escrito; no se ha tocado código.
+**Avance: ~65 % construido.** Tras el commit `96736cf01`, la base técnica ya está implementada en el repo:
+- **Servidor de bolsillo y persistencia local (A2–A3):** `public/scripts/sin-servidor/cargador.js`, `disco.js`, `interceptor.js` y `rutas.js`, con pruebas en `tests/sin-servidor.test.js`.
+- **Empaquetado Capacitor y herramientas de build (A1, A5, A8):** `app-android/` (`capacitor.config.json`, `package.json`), `tools/apk.mjs`, `tools/obtener-jdk21.mjs`, `tools/montar-apk/`, `CrearAPK.exe`, `MontarAPK.exe` y [[TUTORIAL_APK_ANDROID]].
 
-**Cuándo empieza:** cuando acabe [[ROADMAP_ENTRETENIDO]] (hoy, ~60 %). Es el punto 3 del orden de [[ROADMAP_SIN_CONEXION]].
-
-**Lo único que puedes adelantar tú, si quieres:** instalar Android Studio en el PC (A0). No toca el juego y luego ahorra una tarde.
-
-**El orden de las fases, cuando empiece:**
-1. A0 (tu PC) y A1 (la copia del juego para la app).
-2. A2 (el servidor de bolsillo) y A3 (apagar lo que no se usa), a la vez: son trozos distintos.
-3. A4: el juego entero, probado sin servidor en el navegador del PC. **Hasta aquí no hace falta Android.**
-4. A5: la primera APK. **Primer hito: abres Dnd Master en tu móvil y llegas al título.**
-5. A6 (copias de seguridad) y A7 (campañas del Gem), a la vez.
-6. A8: un solo comando que hace la APK firmada.
-7. A9: una tarde entera jugando en el móvil. **Hito final.**
+**Qué falta:** cerrar y probar copias de seguridad `.partida.json` en Android (A6), importación de campañas del Gem en el teléfono (A7) y la verificación completa jugando en móvil (A9).
 
 ---
 

@@ -62,6 +62,37 @@ export function unseenCount(list, seenAt) {
     return (list ?? []).filter(n => n.at > seenAt).length;
 }
 
+/** Títulos de tutorial/ruido que se guardan en la bandeja pero no interrumpen encima del arte. */
+const QUIET_TITLES = /^(consejo|ayuda|pista de interfaz|aviso del sistema|sin cambios|guardado|partida guardada)$/i;
+
+/** Palabras que hacen que un aviso `info` merezca salir flotando encima de la partida. */
+const INTERESTING_INFO = /hito|nivel|encargo|descubr|tesoro|reliquia|fama|v[ií]nculo|rango|fiesta|emboscada|cazador|facci[oó]n|caso|bot[ií]n|deuda|muert|cae |herida|sube|nuevo sitio|secreto|rumor|carta|camino|ley|buscado|guardia|recompens|oro|legendaria|strahd/i;
+
+/**
+ * Decide si un aviso merece mostrarse flotando encima del juego (MG3).
+ * Lo que devuelve `false` se sigue guardando en la bandeja de avisos para poder consultarlo.
+ *
+ * @param {{kind?: string, title?: string, message?: string}} input
+ * @returns {boolean}
+ */
+export function shouldShowToast({ kind = 'info', title = '', message = '' } = {}) {
+    const sev = String(kind ?? 'info').toLowerCase();
+    const rawMsg = String(message ?? '');
+    const cleanTitle = String(title ?? '').trim();
+    const cleanMsg = rawMsg.replace(/<[^>]*>/g, '').trim();
+
+    // Errores, advertencias y avisos con botón interactivo siempre salen.
+    if (sev === 'error' || sev === 'warning') return true;
+    if (/<button\b|gs-talk-listen/i.test(rawMsg)) return true;
+
+    // Consejos/tutoriales y confirmaciones rutinarias van solo a la bandeja.
+    if (QUIET_TITLES.test(cleanTitle)) return false;
+    if (/^(partida guardada|guardado correctamente|ya est[aá] apuntado|no hay cambios)/i.test(cleanMsg)) return false;
+
+    if (sev === 'success') return true;
+    return INTERESTING_INFO.test(`${cleanTitle} ${cleanMsg}`);
+}
+
 /**
  * Una fila del grupo de un vistazo.
  *

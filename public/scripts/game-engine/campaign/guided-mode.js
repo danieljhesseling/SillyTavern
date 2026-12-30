@@ -24,6 +24,7 @@
  */
 
 import { SKILLS } from '../rules/checks.js';
+import { modeAllowsGuided } from './world-mode.js';
 
 /**
  * El interruptor del modo guiado (D-J62). Encendido: el juego sin conexión esconde la fila de
@@ -34,13 +35,15 @@ import { SKILLS } from '../rules/checks.js';
 export const GUIDED_MODE = { on: true };
 
 /**
- * Si el modo guiado manda ahora: encendido y en una partida sin conexión.
+ * Si el modo guiado manda ahora: encendido, en una partida sin conexión y si el modo de la
+ * campaña lo pide (`guiado`).
  *
  * @param {boolean} offline
+ * @param {any} [mode]
  * @returns {boolean}
  */
-export function guidedOn(offline) {
-    return Boolean(GUIDED_MODE.on) && Boolean(offline);
+export function guidedOn(offline, mode) {
+    return Boolean(GUIDED_MODE.on) && Boolean(offline) && modeAllowsGuided(mode);
 }
 
 /** @param {any} value @returns {string} */

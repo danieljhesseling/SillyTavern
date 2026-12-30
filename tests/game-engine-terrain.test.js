@@ -179,12 +179,15 @@ describe('cell queries', () => {
         expect(getMovementCost(terrain, 3, 3)).toBe(2);
     });
 
-    test('cover grants AC without blocking anything', () => {
+    test('cover grants AC: half cover is difficult ground and three-quarters blocks movement', () => {
         let terrain = setCell(createEmptyTerrain(), 1, 1, 'cover_half');
         terrain = setCell(terrain, 2, 2, 'cover_three_quarters');
         expect(getCoverBonus(terrain, 1, 1)).toBe(2);
         expect(getCoverBonus(terrain, 2, 2)).toBe(5);
         expect(isPassable(terrain, 1, 1, 10, 10)).toBe(true);
+        expect(getMovementCost(terrain, 1, 1)).toBe(2);
+        expect(isPassable(terrain, 2, 2, 10, 10)).toBe(false);
+        expect(getMovementCost(terrain, 2, 2)).toBe(Infinity);
         expect(blocksSight(terrain, 2, 2)).toBe(false);
     });
 

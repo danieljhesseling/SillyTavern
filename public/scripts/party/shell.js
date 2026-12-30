@@ -25,7 +25,7 @@ import { describeHallCount } from '../game-engine/campaign/legacy.js';
 import { SKILLS, checkOptions } from '../game-engine/rules/checks.js';
 import { fortuneLine } from '../game-engine/world/fortune.js';
 import { pendingByPlace } from '../game-engine/campaign/guidance.js';
-import { addNotice, unseenCount, MAX_VISIBLE_TOASTS } from '../game-engine/ui/shell/notices.js';
+import { addNotice, unseenCount, shouldShowToast, MAX_VISIBLE_TOASTS } from '../game-engine/ui/shell/notices.js';
 import { centerCardUp, heldTimeout, holdNotice, installNoticeHold, noticeWaits, waitingOptions } from '../game-engine/ui/shell/notice-hold.js';
 import { readRequests } from '../game-engine/campaign/check-requests.js';
 import { enterScene } from '../game-engine/campaign/session-log.js';
@@ -44,13 +44,17 @@ import { buildDialogueView } from '../game-engine/ui/shell/dialogue-scene.js';
 import { buildExplorationView } from '../game-engine/ui/shell/exploration-scene.js';
 import { buildClockView, availableHitDice } from '../game-engine/ui/shell/clock-widget.js';
 import { buildActionChips } from '../game-engine/ui/shell/action-chips.js';
-import { takeHallNews } from '../game-engine/ui/shell/town-scene.js';
+import { takeHallNews, currentTownPlace } from '../game-engine/ui/shell/town-scene.js';
 import {
-    BOARD_KEY, CHECK_REQUESTS_KEY, COLORBLIND_KEY, GAME_SHELL_AUTOSTART_KEY, LEAVE_ON_KEY, LENGTH_KEY,
+    BOARD_KEY, CASES_KEY, CHECK_REQUESTS_KEY, COLORBLIND_KEY, CONTRACT_CHAIN_KEY, GAME_SHELL_AUTOSTART_KEY, LEAVE_ON_KEY, LENGTH_KEY,
     NARRATOR_FONT_KEY, NARRATOR_MODE_STORAGE, OFFERS_KEY, PENDING_CHECK_KEY, PLOT_STATE_KEY, PRISONERS_KEY,
     PROPOSALS_KEY, RUMORS_HEARD_KEY, SAFETY_ON_KEY, SAVER_KEY, SUCESOS_STORAGE, TAKEN_KEY, TONE_KEY,
     WEEK_TABLE_AUTO_KEY, localFlag,
 } from './keys.js';
+import { isFreeWorldMode } from '../game-engine/campaign/world-mode.js';
+import { hasLetter } from '../game-engine/rules/modes.js';
+import { readCases } from '../game-engine/campaign/cases.js';
+import { readChain, chainSummary } from '../game-engine/campaign/contract-chains.js';
 import {
     combatEncounter, currentBoardName, currentLocationName, partyMembers, setTalkingTo, setTypedIntents,
     typedIntents,
@@ -64,7 +68,9 @@ import {
 import {
     hubChips, openGuildChest, openGuildHouse, openGuildTraining, openGuildErrands,
     openHubHeroes, openMemoryView, openHubCampaigns, openHubHire, skipHubTrial, noteRankSeen, sleepInGuild,
+    openGuildEndgamePanel, openGuildSkyrimPanel, openGuildNoticeBoard, guildProgressionView,
 } from './hub.js';
+import { partyPurse } from './roster.js';
 import {
     getAliveEnemies, getAttackableEnemiesForMember, getCurrentActingMember, getCurrentTurnEntry,
     getRemainingMovementFeet,
@@ -88,20 +94,20 @@ import {
 } from './board-view.js';
 import {
     currentSeason, ensureWorldData, getLocationBoards, hereLocation, lastRumors, lastWorldNpcs, lastWorldSeason,
-    loadedWorldName, travelLocations,
+    loadedWorldName, travelLocations, weatherHere,
 } from './world.js';
 import { friendlyFactions } from './factions.js';
 import {
     campaignDay, getCampaignBonds, getCampaignCalendar, getCampaignMap,
     getCurrentSlotLabel, openWeekTable, sleepTillMorning, spendDayPart, takeRest,
 } from './time.js';
-import { confirmBoardNoReturn, focusDeadline, getPlot, openMilestones, openEnding, plotEndingTitle } from './plot.js';
+import { confirmBoardNoReturn, focusDeadline, getPlot, openMilestones, openEnding, plotEndingTitle, companionLeadNow } from './plot.js';
 import { refreshWorldMemoryPrompt } from './world-growth.js';
 import { openGameMode, survivalNow } from './modes.js';
 import {
     NARRATOR_FONTS, NARRATOR_HINTS, NARRATOR_LABELS, NARRATOR_MODES, applyColorblind, applyNarratorFont,
     narratorMode, offlineGame, postCombatNarration, retryLastReply, saverOn, showTip, storedNarratorMode,
-    sucesosOn,
+    sucesosOn, syncSceneAudio,
 } from './narration.js';
 import { openCompanionCard, openFormationPanel } from './companions.js';
 import {
@@ -110,7 +116,11 @@ import {
 } from './talk.js';
 import { askBeforeTravelling, campHere, neighbourPlaces, travelWithTime } from './travel.js';
 import { openWorldMap } from './world-map.js';
-import { buildServiceCards, rumorsLeftHere, runService, worldFestivals } from './town.js';
+import { buildServiceCards, rumorsLeftHere, runService, worldFestivals, townAgendaLines } from './town.js';
+import { openContractChainStep } from './contracts.js';
+import { openSurvivalHubPanel, survivalStatusSummary } from './survival.js';
+import { hubTrial } from '../game-engine/campaign/hub.js';
+import { openCaseBoard, startCase } from './cases.js';
 import {
     openTextMap, currentSessionLog, keepSessionLog, openSessionLog, openPartyGlance, openGlossary, openDiceHistory,
     openJournalSafely, openHelp, openWorkshop, shareWorld, openHowToPlay, openCampaignBuilder, openAudioSettings,
@@ -148,15 +158,20 @@ function installNoticeTray() {
     for (const kind of ['info', 'success', 'warning', 'error']) {
         const original = t[kind].bind(t);
         t[kind] = (/** @type {any} */ message, /** @type {any} */ title, /** @type {any} */ opts) => {
-            const waits = noticeWaits({ kind, shellOpen: isShellOpen(), cardUp: centerCardUp() });
-            const shown = original(message, title, waits ? waitingOptions(opts) : opts);
-            if (waits) holdNotice(shown, heldTimeout(opts, t.options));
-            if (isShellOpen()) {
-                notices = addNotice(notices, { kind, title: String(title ?? ''), message: String(message ?? ''), at: Date.now() });
-                trimToasts();
+            const shell = isShellOpen();
+            const titleText = String(title ?? '');
+            const msgText = String(message ?? '');
+            if (shell) {
+                notices = addNotice(notices, { kind, title: titleText, message: msgText, at: Date.now() });
                 const badge = document.querySelector('.gs-tray-count');
                 if (badge) badge.textContent = String(unseenCount(notices, noticesSeenAt) || '');
+                // MG3: solo mostrar flotando avisos relevantes; el resto queda en la bandeja.
+                if (!shouldShowToast({ kind, title: titleText, message: msgText })) return null;
             }
+            const waits = noticeWaits({ kind, shellOpen: shell, cardUp: centerCardUp() });
+            const shown = original(message, title, waits ? waitingOptions(opts) : opts);
+            if (waits) holdNotice(shown, heldTimeout(opts, t.options));
+            if (shell) trimToasts();
             return shown;
         };
     }
@@ -203,6 +218,17 @@ function openNoticeTray() {
  * @returns {import('../game-engine/ui/shell/scene-director.js').GameSituation}
  */
 function buildShellSituation() {
+    // SK6.1: sincroniza automáticamente las capas musicales y de clima con la escena activa.
+    const enemies = Array.isArray(combatEncounter.enemies) ? combatEncounter.enemies : [];
+    const isBoss = Boolean(combatEncounter.active && enemies.some((/** @type {any} */ e) => e && !e.dead && (e.boss || e.legendary)));
+    syncSceneAudio({
+        inCombat: Boolean(combatEncounter.active),
+        isBoss,
+        inDungeon: Boolean(currentBoardName),
+        inTavern: currentTownPlace() === 'posada',
+        slot: String(getCurrentSlotLabel() || ''),
+        weather: String(weatherHere() || ''),
+    });
     return {
         hasChat: Boolean(chat_metadata && chat_metadata[METADATA_KEY]),
         combatActive: Boolean(combatEncounter.active),
@@ -321,6 +347,8 @@ export function buildShellChips(limit = undefined) {
     // hacer. Y estando en un tablero, solo lo que es de ahí: ni saltar la prueba, ni hablar con la
     // gente del pueblo, ni rumores, ni tiradas sueltas (`onBoard`).
     if (fightStarting()) return [];
+    // Post-victoria pendiente de pulsar «Continuar →»: no mostrar botones de mazmorra sobre el resumen/pueblo.
+    if (!combatEncounter.active && offlineGame() && afterFightNow()) return [];
     const onBoard = Boolean(currentBoardName);
 
     return buildActionChips({
@@ -404,6 +432,17 @@ export function buildShellChips(limit = undefined) {
         traps: boardTrapChips(),
         // E7.1: avanzar en formación hasta lo siguiente que importe.
         ahead: canExploreAhead(),
+        // E9.4: cadena del encargo activo.
+        contractStep: onBoard ? '' : chainSummary(readChain(chat_metadata?.[CONTRACT_CHAIN_KEY])),
+        // Fase 2: acceso directo a casos en UI sin comandos.
+        caseOpen: (() => {
+            if (onBoard) return false;
+            const casesState = readCases(chat_metadata?.[CASES_KEY]);
+            if (casesState.active) return { active: true, title: String(casesState.active.title || '') };
+            if (isFreeWorldMode() && hasLetter(survivalNow(), 'c')) return { active: false };
+            return false;
+        })(),
+        survivalHub: false,
     });
 }
 
@@ -472,6 +511,7 @@ export function runShellChip(chip) {
         case 'hub-chest': void openGuildChest(); return;
         case 'hub-house': void openGuildHouse(); return;
         case 'hub-train': void openGuildTraining(); return;
+        case 'hub-notice-board': void openGuildNoticeBoard(); return;
         case 'hub-errands': void openGuildErrands(); return;
         case 'hub-heroes': void openHubHeroes(); return;
         // J7.4: la formación y los papeles.
@@ -479,6 +519,8 @@ export function runShellChip(chip) {
         // E5.2 y E5.3: quién está para salir.
         case 'hub-rest': void import('./guild-pay.js').then(m => m.openRestRoster()); return;
         case 'hub-memory': void openMemoryView(); return;
+        case 'hub-endgame': void openGuildEndgamePanel(); return;
+        case 'hub-orders-home': void openGuildSkyrimPanel(); return;
         case 'hub-board': void openHubCampaigns(); return;
         case 'hub-hire': void openHubHire(); return;
         case 'hub-skip': void skipHubTrial(); return;
@@ -489,6 +531,17 @@ export function runShellChip(chip) {
         // J19.10: la magia fuera de combate, con su ventana; y curar de un toque.
         case 'field-magic': void openFieldMagicModal(); return;
         case 'field-heal': void healWithMagic(); return;
+        // E9.4: paso actual de la cadena del encargo activo.
+        case 'contract-step': void openContractChainStep(); return;
+        // Supervivencia, cocina, crafteo y campamento.
+        case 'survival-hub': void openSurvivalHubPanel(); return;
+        // Fase 2: abrir tablero de casos o iniciar investigación sin comandos.
+        case 'case-open': {
+            const casesState = readCases(chat_metadata?.[CASES_KEY]);
+            if (casesState.active) void openCaseBoard();
+            else void startCase(true).then(ok => { if (ok) void openCaseBoard(); });
+            return;
+        }
         case 'hub-home':
             // Las mismas guardas que `/volver-gremio`: no en plena pelea (`returnToHub` ya mira si
             // la campaña sale de un gremio).
@@ -693,7 +746,7 @@ function buildShellOptions() {
             // D-J62, el modo guiado: lo que se mira suelto y los rumores, sin la fila de abajo, van
             // dentro del sitio al que pertenecen (la pantalla del pueblo los reparte).
             const guided = guidedNow();
-            return town ? { ...town, looks: placeLookChips(), looseLooks: guided ? looseLookChips() : [], rumors: guided ? rumorsLeftHere() : 0 } : town;
+            return town ? { ...town, looks: placeLookChips(), looseLooks: guided ? looseLookChips() : [], rumors: guided ? rumorsLeftHere() : 0, agenda: townAgendaLines(), freeMode: isFreeWorldMode() } : town;
         },
         // D-J62: el modo guiado (sin la fila de acciones libres, sin «Tableros de aquí» ni «Viajar»),
         // lo que pide ahora la historia y la gente de aquí fuera de un pueblo.
@@ -722,7 +775,9 @@ function buildShellOptions() {
             if (ended) return { id: 'final', act: 0, title: `Final: ${ended}`, hint: 'La campaña ha terminado: vuelve al gremio cuando quieras.', daysLeft: null, clock: null };
             const focus = focusOf(getPlot(), chat_metadata?.[PLOT_STATE_KEY], campaignDay());
             // J9.5: con su plazo, si lo tiene (o el más apurado de lo abierto).
-            return focus ? { ...focus, clock: focusDeadline() } : null;
+            if (!focus) return null;
+            const lead = !focus.hint ? companionLeadNow() : null;
+            return { ...focus, ...(lead ? { hint: lead.line } : {}), clock: focusDeadline() };
         },
         onJournal: () => openJournalSafely(),
         onGlance: () => openPartyGlance(),
@@ -833,6 +888,12 @@ function buildShellOptions() {
         },
         onDice: () => openDiceHistory(),
         onGlossary: () => openGlossary(),
+        onSurvival: () => { void openSurvivalHubPanel(); },
+        showSurvival: () => !hubTrial(getPlot(), chat_metadata?.[PLOT_STATE_KEY]),
+        getSurvivalBadge: () => survivalStatusSummary(),
+        getGuildRankBadge: () => guildProgressionView(),
+        onNoticeBoard: () => { void openGuildNoticeBoard(); },
+        getPurse: () => partyPurse(),
         // J2.2: el de la pelea sale al empezar la primera, no al abrir el tablero.
         onScene: (scene) => { if (!MOMENT_TIPS.includes(scene)) showTip(scene); },
         // U0 del pegamento: el diario de sesión.
@@ -848,13 +909,8 @@ function buildShellOptions() {
         onHowToPlay: () => { void openHowToPlay(); },
         // U5 del pegamento: la semana en una mesa.
         onWeekTable: () => { void openWeekTable(); },
-        // Ideas 69 y 70, y J10.5: sin conexión, el mapa dibujado (D-J44: lo nuevo, solo ahí); el
-        // de texto con conexión, o si no se puede dibujar.
+        // Mapa del mundo interactivo siempre por defecto (respaldo a texto si falla).
         onTextMap: () => {
-            if (!offlineGame()) {
-                void openTextMap();
-                return;
-            }
             void openWorldMap().catch(error => {
                 console.error('[mapa] no se pudo dibujar', error);
                 void openTextMap();
@@ -1045,30 +1101,55 @@ async function openGameOptionsPanel() {
     const rows = () => {
         const text = textOptions();
         return [
-            // El modo es de la partida: solo con una abierta.
-            ...(currentLocationName ? [{ id: 'mode', icon: 'fa-skull', label: 'Modo de juego', value: describeGameMode(survivalNow()), hint: 'Cuánto duele caer, en esta partida' }] : []),
-            {
-                id: 'narrator', icon: 'fa-feather', label: 'Quién cuenta',
-                value: offline() ? 'El juego (sin conexión)' : NARRATOR_LABELS[/** @type {keyof typeof NARRATOR_LABELS} */ (storedNarratorMode())],
-                hint: offline() ? 'Jugando sin conexión, lo cuenta siempre el juego' : 'El juego, el modelo o los dos',
-            },
+            // Ajustes de la partida actual (solo con campaña abierta).
+            ...(currentLocationName ? [
+                { id: 'mode', icon: 'fa-skull', label: 'Modo de juego', value: describeGameMode(survivalNow()), hint: 'Cuánto duele caer, en esta partida' },
+                { id: 'pet', icon: 'fa-paw', label: 'Mascota', value: currentPet() ? petName(/** @type {any} */ (currentPet())) : 'Ninguna', hint: 'Ver o cuidar a tu mascota' },
+                { id: 'safety', icon: 'fa-life-ring', label: 'Red de seguridad', value: yes(Boolean(chat_metadata?.[SAFETY_ON_KEY])), hint: 'Evita derrotas injustas por azar' },
+                { id: 'leave', icon: 'fa-person-walking-arrow-right', label: 'Los hartos se van', value: yes(Boolean(chat_metadata?.[LEAVE_ON_KEY])), hint: 'Los compañeros descontentos pueden marcharse' },
+                { id: 'mesa', icon: 'fa-table-list', label: 'Mesa semanal automática', value: yes(Boolean(chat_metadata?.[WEEK_TABLE_AUTO_KEY])), hint: 'Abre el resumen de la semana solo al vencer' },
+            ] : []),
+            // Opciones de IA (ocultas sin conexión).
+            ...(offline() ? [] : [
+                {
+                    id: 'narrator', icon: 'fa-feather', label: 'Quién cuenta',
+                    value: NARRATOR_LABELS[/** @type {keyof typeof NARRATOR_LABELS} */ (storedNarratorMode())],
+                    hint: 'El juego, el modelo o los dos',
+                },
+                {
+                    id: 'length', icon: 'fa-align-left', label: 'Largo de la narración',
+                    value: LENGTHS[/** @type {keyof typeof LENGTHS} */ (String(chat_metadata?.[LENGTH_KEY] || 'ficha'))]?.label ?? 'Lo de su ficha',
+                },
+                { id: 'tone', icon: 'fa-masks-theater', label: 'Tono de la escena', value: describeTone(chat_metadata?.[TONE_KEY]) },
+                { id: 'saver', icon: 'fa-piggy-bank', label: 'Modo ahorro', value: yes(saverOn()), hint: 'Gasta menos del modelo' },
+            ]),
             { id: 'sucesos', icon: 'fa-signs-post', label: 'Sucesos con decisión', value: yes(sucesosOn()), hint: 'Cosas que pasan por el camino y piden decidir' },
             { id: 'size', icon: 'fa-text-height', label: 'Tamaño del texto', value: text.size.label },
             { id: 'speed', icon: 'fa-gauge', label: 'Velocidad del texto', value: text.speed.label, hint: 'Cómo aparece lo que se cuenta en la caja' },
             { id: 'colorblind', icon: 'fa-eye-low-vision', label: 'Colores para daltonismo', value: yes(localFlag.get(COLORBLIND_KEY) === '1') },
             { id: 'audio', icon: 'fa-music', label: 'Sonido', value: loadAudioSettings().enabled ? 'Encendido' : 'Apagado', hint: 'La música de cada escena y los golpes' },
             { id: 'autostart', icon: 'fa-door-open', label: 'Abrir el juego al entrar', value: yes(shouldAutostartGameShell()) },
-            ...(offline() ? [] : [{ id: 'saver', icon: 'fa-piggy-bank', label: 'Modo ahorro', value: yes(saverOn()), hint: 'Gasta menos del modelo' }]),
         ];
     };
     await openGameOptions({
         Popup, POPUP_TYPE, rows,
         onPick: async (id) => {
             if (id === 'mode') await openGameMode();
+            else if (id === 'pet') await openPetPanel();
             else if (id === 'audio') await openAudioSettings();
             else if (id === 'size' || id === 'speed') cycleTextOption(id);
             else if (id === 'autostart') setGameShellAutostart(!shouldAutostartGameShell());
-            else if (id === 'narrator') {
+            else if (id === 'safety' && chat_metadata) { chat_metadata[SAFETY_ON_KEY] = !chat_metadata[SAFETY_ON_KEY]; saveMetadata(); }
+            else if (id === 'leave' && chat_metadata) { chat_metadata[LEAVE_ON_KEY] = !chat_metadata[LEAVE_ON_KEY]; saveMetadata(); }
+            else if (id === 'mesa' && chat_metadata) { chat_metadata[WEEK_TABLE_AUTO_KEY] = !chat_metadata[WEEK_TABLE_AUTO_KEY]; saveMetadata(); }
+            else if (id === 'length' && chat_metadata) {
+                const next = nextLength(String(chat_metadata[LENGTH_KEY] || 'ficha'));
+                chat_metadata[LENGTH_KEY] = next === 'ficha' ? '' : next;
+                saveMetadata();
+            } else if (id === 'tone' && chat_metadata) {
+                chat_metadata[TONE_KEY] = nextTone(chat_metadata[TONE_KEY]);
+                saveMetadata();
+            } else if (id === 'narrator') {
                 if (offline()) {
                     toastr.info('Jugando sin conexión cuenta el juego. En una partida con modelo se puede elegir.', 'Quién cuenta');
                     return;

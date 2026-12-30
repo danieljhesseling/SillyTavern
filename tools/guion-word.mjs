@@ -776,15 +776,50 @@ export function editJson(source, edits) {
  * @property {string} [nested] add de una parte de un campo: la ruta dentro de él.
  */
 
-/** Strahd: las tres capas, leídas. */
+/** Strahd: sus capas (legado `mejoras/libro/original`, o regional `regiones/<slug>/comun/original`). */
 function strahdLayers(/** @type {string} */ root) {
     const folder = join(root, 'wiki', 'campanas', 'strahd');
-    /** @type {Record<string, {file: string, json: any}>} */
+    const regionesDir = join(folder, 'regiones');
+    const comunFile = join(folder, 'comun.json');
+    /** @type {Record<string, any>} */
     const layers = {};
+    if (existsSync(comunFile) || existsSync(regionesDir)) {
+        const comunJson = existsSync(comunFile) ? readJson(comunFile) : {};
+        const orderSlugs = Array.isArray(comunJson.regionOrder) ? comunJson.regionOrder.map(String) : [];
+        const available = existsSync(regionesDir)
+            ? readdirSync(regionesDir).filter(name => name.endsWith('.json')).sort()
+            : [];
+        const orderedFiles = [
+            ...orderSlugs.map(slug => `${slug}.json`).filter(name => available.includes(name)),
+            ...available.filter(name => !orderSlugs.includes(name.slice(0, -5))),
+        ];
+        const regionKeys = [];
+        for (const file of orderedFiles) {
+            const key = `region:${file.slice(0, -5)}`;
+            const fullPath = join(regionesDir, file);
+            layers[key] = { file: fullPath, json: readJson(fullPath) };
+            regionKeys.push(key);
+        }
+        layers.comun = { file: comunFile, json: comunJson };
+        const originalFile = join(folder, 'original.json');
+        layers.original = { file: originalFile, json: existsSync(originalFile) ? readJson(originalFile) : {} };
+        const revRegions = [...regionKeys].reverse();
+        Object.defineProperties(layers, {
+            _order: { value: [...revRegions, 'comun', 'original'] },
+            _editable: { value: [...revRegions, 'comun'] },
+            _top: { value: 'comun' },
+        });
+        return layers;
+    }
     for (const layer of LAYERS) {
         const file = join(folder, `${layer}.json`);
         layers[layer] = { file, json: existsSync(file) ? readJson(file) : {} };
     }
+    Object.defineProperties(layers, {
+        _order: { value: [...LAYERS] },
+        _editable: { value: LAYERS.slice(0, 2) },
+        _top: { value: 'mejoras' },
+    });
     return layers;
 }
 
@@ -802,6 +837,9 @@ const ownPrefix = (/** @type {any} */ raw) => /^propio:\s*/.exec(String(raw ?? '
  * @returns {Plan|{error: string}}
  */
 function strahdPlan(pack, path, said, layers) {
+    const order = /** @type {string[]} */ (layers._order ?? LAYERS);
+    const editable = /** @type {string[]} */ (layers._editable ?? LAYERS.slice(0, 2));
+    const topLayer = /** @type {string} */ (layers._top ?? 'mejoras');
     const [section, index, field, ...rest] = path;
     const replaceIn = (/** @type {string} */ layer, /** @type {Array<string|number>} */ at) => {
         const raw = valueAt(layers[layer].json, at);
@@ -809,10 +847,10 @@ function strahdPlan(pack, path, said, layers) {
         if (cleanGemText(raw) !== valueAt(pack, path)) return { error: `${layer}.json no dice lo mismo que el paquete en ${showPath(at)}: vuelve a generar el paquete` };
         return { file: layers[layer].file, target: `${layer}:${showPath(at)}`, edit: { op: /** @type {const} */ ('replace'), path: at, expect: raw, value: `${ownPrefix(raw)}${said}` } };
     };
-    // Lo del original va encima, en la capa más alta que tenga esa lista (mejoras; si no, libro).
+    // Lo del original va encima, en la capa más alta que tenga esa lista.
     const overOriginal = (/** @type {string} */ list, /** @type {string} */ keyName, /** @type {string} */ key, /** @type {string} */ top, /** @type {Array<string|number>} */ inner) => {
-        const layer = LAYERS.slice(0, 2).find(name => Array.isArray(layers[name].json[list])) ?? '';
-        if (!layer) return { error: `${list} no está en mejoras.json ni en libro.json` };
+        const layer = editable.find(name => Array.isArray(layers[name].json[list])) ?? '';
+        if (!layer) return { error: `${list} no está en ninguna capa editable de Strahd` };
         const rows = layers[layer].json[list];
         const at = rows.map((/** @type {any} */ r, /** @type {number} */ k) => k).reverse()
             .find((/** @type {number} */ k) => String(rows[k]?.[keyName]).toLowerCase() === String(key).toLowerCase());
@@ -830,14 +868,14 @@ function strahdPlan(pack, path, said, layers) {
     };
 
     if (section === 'world') {
-        const layer = LAYERS.find(name => layers[name].json.world?.[path[1]] !== undefined);
+        const layer = order.find(name => layers[name].json.world?.[path[1]] !== undefined);
         if (!layer || layer === 'original' || path[1] === 'factions') return { error: 'este texto del mundo no se puede cambiar desde aquí' };
         return replaceIn(layer, path);
     }
     const keyName = LAYER_KEYS[/** @type {keyof typeof LAYER_KEYS} */ (String(section))];
     if (keyName) {
         const key = valueAt(pack, [section, index, keyName]);
-        for (const layer of LAYERS) {
+        for (const layer of order) {
             const rows = layers[layer].json[section];
             if (!Array.isArray(rows)) continue;
             // Dos filas con la misma clave se juntan en orden: manda la última que trae el campo.
@@ -850,21 +888,21 @@ function strahdPlan(pack, path, said, layers) {
         return { error: 'no sé de qué archivo de Strahd sale' };
     }
     if (section === 'plot') {
-        const over = layers.mejoras.json.plot ?? {};
-        if (path[1] !== 'milestones') return replaceIn('mejoras', path);
+        const over = layers[topLayer].json.plot ?? {};
+        if (path[1] !== 'milestones') return replaceIn(topLayer, path);
         const id = valueAt(pack, ['plot', 'milestones', path[2], 'id']);
         const mi = (over.milestones ?? []).findIndex((/** @type {any} */ m) => m?.id === id);
-        if (mi < 0) return { error: `el hito ${id} no está en mejoras.json` };
+        if (mi < 0) return { error: `el hito ${id} no está en ${topLayer}.json` };
         const fieldName = String(path[3]);
         const milestone = over.milestones[mi];
-        if (milestone[fieldName] !== undefined) return replaceIn('mejoras', ['plot', 'milestones', mi, ...path.slice(3)]);
+        if (milestone[fieldName] !== undefined) return replaceIn(topLayer, ['plot', 'milestones', mi, ...path.slice(3)]);
         // El título y la escena salen de su misión; la pista la escribe el juego: se pone en el hito.
         if (fieldName === 'title' || fieldName === 'scene') {
             const q = (pack.quests ?? []).findIndex((/** @type {any} */ quest) => quest?.id === milestone.quest);
             if (q >= 0) return strahdPlan(pack, ['quests', q, fieldName === 'title' ? 'name' : 'description'], said, layers);
         }
         return {
-            file: layers.mejoras.file, target: `mejoras:plot.milestones[${mi}].${fieldName}`,
+            file: layers[topLayer].file, target: `${topLayer}:plot.milestones[${mi}].${fieldName}`,
             edit: { op: 'add', path: ['plot', 'milestones', mi], key: fieldName, value: `propio: ${said}` },
         };
     }

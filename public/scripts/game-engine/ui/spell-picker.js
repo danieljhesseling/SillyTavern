@@ -37,7 +37,7 @@ export function spellLevelLabel(spell) {
  * @returns {{root: JQuery, value: () => string[], full: () => boolean}}
  */
 export function buildSpellPicker({ name, title, options, count, chosen = [], hint = '', onChange = () => {} }) {
-    const root = $('<div class="sp-picker"></div>').attr('data-picker', name);
+    const root = $('<div class="sp-picker gs-panel"></div>').attr('data-picker', name);
     const head = $('<div class="sp-head"></div>');
     head.append($('<span class="sp-title"></span>').text(title));
     const counter = $('<span class="sp-count"></span>');

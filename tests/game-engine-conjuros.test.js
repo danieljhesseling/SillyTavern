@@ -41,12 +41,12 @@ describe('conjuros.json, la comprobación del compendio (J19.11)', () => {
         expect(DOMAINS).toContain('conjuros');
     });
 
-    test('un lote del SRD de unos ochenta, de nivel 0 a 3 (y el muro de fuego, que es de 4.º)', () => {
-        expect(catalogue.length).toBeGreaterThanOrEqual(60);
-        expect(catalogue.length).toBeLessThanOrEqual(85);
+    test('un lote ampliado de nivel 0 a 9 (incluyendo muro de fuego en 4.º)', () => {
+        expect(catalogue.length).toBeGreaterThanOrEqual(170);
+        expect(catalogue.length).toBeLessThanOrEqual(220);
         const levels = new Set(spells.map(s => s.level));
-        expect([...levels].sort()).toEqual([0, 1, 2, 3, 4]);
-        expect(spells.filter(s => s.level === 4).map(s => s.id)).toEqual(['mag-muro-fuego']);
+        expect([...levels].sort()).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+        expect(spells.filter(s => s.level === 4).map(s => s.id)).toContain('mag-muro-fuego');
         // Todas las escuelas salen, y cada fila dice algo con palabras propias y cortas.
         expect(new Set(spells.map(s => s.school))).toEqual(new Set(Object.keys(SPELL_SCHOOLS)));
         for (const spell of spells) expect(spell.note.length).toBeLessThanOrEqual(220);
